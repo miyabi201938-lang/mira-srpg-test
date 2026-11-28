@@ -13,6 +13,25 @@
 
 
 
+# 🗺️ ステージMAP資料の場所（2026-11-29確認）
+
+- **対象リポジトリ：** `mira-srpg-test`（本番版ではない）
+- **第1章MAP設計ファイル：** `stages/stage-01-night-forest-ambush/map.md`
+- **GitHub URL：** https://github.com/miyabi201938-lang/mira-srpg-test/blob/main/stages/stage-01-night-forest-ambush/map.md
+- **MAPプレビュー：** `stages/stage-01-night-forest-ambush/map_preview.svg`
+- **ステージ設定：** `stages/stage-01-night-forest-ambush/settings.md`
+- **ステージ一覧・案内：** `stages/README.md`
+
+## MAP設計ファイルの概要（原本確認）
+- タイトル：第1章「ローデンの亡霊」マップ設計
+- 状態：骨格・迂回包囲案（未確定／ヘックス化前）
+- 22×16ヘックス候補。森林主体、中央より西側に小さな野営地、本隊は東～南東、騎兵は北西側から迂回して背後を塞ぐ挟撃案。
+- 本隊・騎兵ルートの隣接接続を確認した第1回検証記録あり。味方5体＋敵10体の初期配置案も記録。
+- CSS準拠のレビュー用SVGあり。正式地形タイル素材、ゲーム実装、ルート・配置の確定は未完。
+- **次回ステージMAP作業は必ず上記 `map.md` を開いて原本を確認してから開始する。** このパスを検索語として使い、別リポジトリ `mira-srpg-public` と混同しない。
+
+---
+
 # 🚨 作業開始時の必須手順（毎回・例外なし）
 - **作業を始める前に、必ずこの進捗記録（DEVELOPMENT_PROGRESS.md）を最初に読み直す。** 前回の会話の記憶や要約だけで開始しない。
 - 次に `PROJECT_INDEX.md` を読み、資料の場所・構成・関連ファイルを確認する。
