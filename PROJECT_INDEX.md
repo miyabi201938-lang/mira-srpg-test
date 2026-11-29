@@ -41,3 +41,34 @@
 
 ## 共通地形グラフィックマスター
 - [HEX_TERRAIN_MASTER.md](maps/terrain/HEX_TERRAIN_MASTER.md) — 複数ステージで再利用する地形ヘックス・オブジェクト素材の分類、画風／透過／寸法基準、制作手順（制作案・未完）。
+
+## ステージMAP（迷わず参照するための直接パス）
+- **第1章「ローデンの亡霊」MAP設計：** `stages/stage-01-night-forest-ambush/map.md`
+- **ステージ設定：** `stages/stage-01-night-forest-ambush/settings.md`
+- **SVGプレビュー：** `stages/stage-01-night-forest-ambush/map_preview.svg`
+- **ステージ一覧：** `stages/README.md`
+- GitHub MAP直リンク：https://github.com/miyabi201938-lang/mira-srpg-test/blob/main/stages/stage-01-night-forest-ambush/map.md
+
+## リポジトリ全体の資料入口（main・2026-11-29棚卸し）
+- `DEVELOPMENT_PROGRESS.md`：開発全体の進捗・作業開始ルール
+- `PROJECT_INDEX.md`：資料入口／索引
+- `world.md`：世界設定本文
+- `character-settings.txt`：キャラクター設定本文
+- `MIRA_ANIMATION_SPEC.md`：ミラのフィールドアニメーション仕様
+- `MIRA_FIELD_UNIT_GUIDELINES.md`：フィールドユニット動作指針
+- `maps/README.md`：地図資料の案内
+- `maps/terrain/HEX_TERRAIN_MASTER.md`：共通地形ヘックス基準案
+- `maps/territory_layers/README.md`：国別領土レイヤー一覧
+- `maps/reference_assets/README.md`・`maps/reference_assets/flags/README.md`：マスター地図／国旗の保管案内
+- `maps/map_effect_assets/README.md`：地図演出素材の分類
+- `field-map-masters/README.md`・`field-map-masters/hex-master.md`：フィールドマスター／ヘックス寸法
+- `field-map-masters/forest/README.md`・`progress.md`：森林マスターと作業進捗
+- `stages/README.md`・各ステージの `settings.md`／`map.md`：ステージ設定・マップ設計
+- `characters/README.md` と各人物フォルダのREADME：キャラクター素材の整理案内
+- `characters/mira/reference/README.md`：ミラ公式参考資料案内
+- `characters/mira/personality_reference/`：人物マスター作成指針・正面設定・参考画像
+- `music/README.md`：音楽素材の案内
+- ゲーム本体：`index.html`／`game.js`／`images.js`／`style.css`
+- ルート／フォルダ内の画像・音声：各地図、国旗、キャラクター参考画像、BGM等（バイナリ。文字資料として全文読めないものは画像・音声として別途目視／再生確認が必要）
+
+**検索時の約束：** 「ステージMAP」「第1章MAP」と言われたら、まず上記の直接パス `stages/stage-01-night-forest-ambush/map.md` を開く。名前の推測検索から始めない。作業前にこの索引と進捗を読み、関係する原本を開く。
