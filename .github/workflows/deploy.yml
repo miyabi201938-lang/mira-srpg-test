@@ -22,7 +22,7 @@ concurrency:
 
   group: pages
 
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
 
@@ -51,6 +51,8 @@ jobs:
         uses: actions/upload-pages-artifact@v3
 
         with:
+
+          name: github-pages
 
           path: .
 
