@@ -35,3 +35,11 @@ Status: Forest background candidate exists locally; alignment review is in progr
 
 ## Important
 The terrain classification overlay is not complete yet. Do not claim any cell positions, route, or obstacle locations as confirmed until the exact-grid overlay is reviewed.
+
+## Progress update — 2026-11-29 (camp layout/art)
+- User approved the dense-forest hex-grid base as the intended fixed background; forest and hex grid must not be redrawn or replaced.
+- User prefers camp objects noticeably smaller, roughly 1–4 hex footprints, to preserve free movement and forest atmosphere.
+- Compact visual concept approved: small tent, compact supplies, one horse tether, one small campfire; no large camp structures.
+- The generated compact-camp concept is a visual reference only: it was AI-redrawn and does NOT prove pixel-perfect compositing onto the approved forest base.
+- Tent highlighted-cell defect was noted earlier; do not carry over the malformed highlighted hexes.
+- Camp visual/footprint work is not yet integrated into the playable map. Keep base art fixed; next tangible step is compositing actual compact object sprites on the exact base/grid, then verify alignment before gameplay integration.
