@@ -1,57 +1,33 @@
 # Forest Terrain Work Progress
 
-Updated: 2026-11-28
+Updated: 2026-11-30
 
-## Current workflow decision
-- Use the existing 7-hex base as a single continuous canvas.
-- Paint/design one continuous forest across all seven hexes first, prioritizing seamless vegetation, canopy, shadows, and ground continuity.
-- Only after the full cluster is approved, crop/split into individual game hex tiles.
-- Reassemble the seven cropped tiles in the game's hex layout and inspect seams before approval.
+## Current workflow — single tile, exact game hex first (supersedes older 7-hex workflow)
+- **The official game hex shape must be established before drawing. Do not let image generation invent the tile outline or proportions.**
+- Start from a fixed 560×440 px transparent canvas. Create/use an exact mask for the game hex polygon at 10× scale: (140,0), (420,0), (560,220), (420,440), (140,440), (0,220). Outside the polygon must be fully transparent.
+- Draw/design the forest within this pre-established shape. Forest art must not define or distort the hex boundary. Tree canopies, branches, trunks, and objects must not be unintentionally cut off; edge vegetation must support tile connections.
+- Work one independent hex at a time. Do not use the former continuous 7-hex canvas as the active workflow. The old 7-hex approach is historical only and superseded.
+- After the tile is ready, arrange it using exact game spacing: horizontal pitch 420 px, vertical pitch 440 px, odd-column vertical offset 220 px. Run a 5×5 repeat QA and inspect edge seams/repetition. A gap or broken seam means fail.
+- No baked hex outline/border in final terrain master. The polygon is a transparent mask boundary, not a visible stroke.
 
-## Geometry reference (game CSS)
-- Hex tile: 560 x 440 px at 10x scale
-- Horizontal pitch: 420 px
-- Vertical pitch: 440 px
-- Odd columns offset vertically by 220 px
-- Polygon: (140,0), (420,0), (560,220), (420,440), (140,440), (0,220)
+## Geometry reference (game CSS; use before image creation)
+- Hex base: 56×44 px; production canvas at 10× scale: 560×440 px
+- Horizontal pitch: 42 px base / 420 px at 10×
+- Vertical pitch: 44 px base / 440 px at 10×
+- Odd columns offset vertically: 22 px base / 220 px at 10×
+- Exact 10× polygon: (140,0), (420,0), (560,220), (420,440), (140,440), (0,220)
 
 ## Current status
-- Continuous 7-hex forest draft generated (2026-11-28); visual QA failed: checkerboard background is baked into RGB (no alpha) and tile seam outlines/geometry are imperfect. This is a draft only, not a master.
-- Existing 7-hex base file: `field-map-masters/forest/forest-7hex-base.png`
-- Individual tile concept images exist, but edge continuity is not approved.
-- Center tile is the fixed reference; do not redraw or alter the center tile during edge-tile corrections.
-- The prior north-edge tile concepts were judged not seamlessly connected to the center.
+- 2026-11-30 dense forest interim PNG and 5×5 repeat test were made. QA failed due visible hex edge gaps. Neither file is approved or a master. PNGs are chat deliverables only, not uploaded to GitHub.
+- Existing forest-7hex-base.png and the old 7-hex method remain preserved as historical/reference material, not active workflow.
+- Prior candidates repeated noticeably and had poor seam continuity; rejected.
 
 ## Next task
-1. Start from the 7-hex base and create a single continuous forest illustration over the full cluster.
-2. Visually inspect the whole cluster before splitting.
-3. Once approved, crop seven tiles at exact CSS-aligned geometry.
-4. Seam-test reassembly; save only approved tiles with clear filenames.
+1. Use the exact polygon mask and canvas before drawing any forest.
+2. Rework edge vegetation so each tile's six edges can meet without visible gaps.
+3. Inspect the single tile for cut-off trees/branches and exact boundary.
+4. Rebuild a 5×5 test with correct game placement and inspect all seams and repeat patterns.
+5. Only after user visual approval and QA pass, mark it master and upload the PNG.
 
 ## Approval rule
-No tile or cluster is marked final until the user has visually checked it and the seam test passes.
-
-
-## 2026-11-30 昼森・単独ヘックス試作（未承認）
-- 画像生成を再開し、中央の大木を少し下側に配置、奥に2本の木で深さを出す方向の試作を作成。
-- 生成画像の外側に焼き込まれたチェック柄を除去するため、ヘックス形状でマスクし、ゲーム規格の560×440キャンバスに整えた。
-- 試作確認画像：ローカル作業ファイル `forest_day_hex_candidate_560x440.png`。GitHubにはPNG本体未アップロード。
-- 目視確認：中央の大木＋後方2本の配置は意図に近い。外周に草地の余白を確保するため縮小配置。葉がヘックス端で切れない構成を目指したが、まだユーザー承認前。
-- これは試作・確認用。正式マスター扱いせず、7ヘックス連続森林ワークフローの正式決定も変更しない。
-- 次：ユーザーが画像を確認し、必要な修正を指示。採用前に透明外周・輪郭・端の余白・接続性を再検証。
-
-
-## 2026-11-30 昼森タイル 5×5反復テスト（QA不合格）
-- GitHubの進捗・索引・森林関連設定・ゲームCSS/JSのヘックス寸法を再確認してからテストを実施。
-- 最新候補PNG（560×440 RGBA）をゲーム仕様の配置ピッチに従って5列×5行、合計25タイルに配置。奇数列を22px下へずらし、横42px／縦44pxピッチを使用。
-- 5×5テスト画像：ローカル `forest_day_5x5_test.png`（2240×2420）。GitHubには画像本体未登録。
-- **QA結果：不合格／未承認。** 25枚配置自体はできたが、同じタイルの繰り返しが強く目立ち、ヘックス間の縁／隙間も視覚的に目立つ。連続した森林として自然に見えない。正式マスターには採用しない。
-- 次：森の単独タイルを承認する前に、5×5反復時の継ぎ目と反復感を解消するタイル設計（接続用端／複数バリエーション）を検討。7ヘックス連続森林を先に描く既定ワークフローも維持し、今回の5×5は検証用のみ。
-
-
-## 2026-11-30 昼森単独ヘックス暫定PNG＋5×5テスト（QA未合格）
-- GitHub原本を確認：CSSのユニットヘックス形状は56×44px、配置は横42px／縦44px／奇数列22pxオフセット。森林progress.mdは旧7ヘックス連続制作方針が現状残っており、単独ヘックス方式と記録不一致。
-- 最新の密林画像から単独PNGを作成：`forest_dense_master_560x440_rgba.png`（560×440、RGBA、外周透明マスク）。画像はチャット納品のみ、GitHubにPNG本体は未アップロード。
-- 同PNGを5×5配置でテスト：`forest_dense_master_5x5_test.png`（2240×2222、横420px／縦440px、奇数列22px下）。
-- **QA：不合格／正式マスター未承認。** 5×5では六角形境界に隙間が目立つ。生成画像の六角形輪郭とゲームの規格形状の位置・比率が合わず、マスク／端接続の調整が必要。単独PNGは暫定出力であり採用扱いにしない。
-- 次：GitHubの森林単独タイル制作方針と旧7ヘックス方針の不一致を整理・明文化し、画像の輪郭をゲーム規格に合わせて調整後、5×5を再テストする。ユーザー承認前にマスター確定しない。
+No tile is final until exact game-hex mask, transparency, seam test, and user approval are verified.
