@@ -258,7 +258,8 @@ style.textContent=`
 /* タイトル画面：背景全面＋画像の上に実操作メニューを配置 */
 #titleScreen{position:fixed;inset:0;z-index:20000;background:#05070b;overflow:hidden;display:block;}
 .title-art{position:absolute;inset:0;width:100%;height:100dvh;min-height:100%;max-height:none;display:block;background:#05070b;}
-.title-background{display:block;width:100%;height:100%;object-fit:cover;object-position:center center;}
+.title-background{display:block;width:100%;height:100%;object-fit:contain;object-position:center top;background:#05070b;}
+@media(max-width:699px){.title-background{object-fit:contain;object-position:center top;}}
 #titleScreen::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(2,3,6,.05) 0%,rgba(2,3,6,0) 48%,rgba(2,3,6,.28) 67%,rgba(2,3,6,.74) 100%);}
 .title-menu{position:absolute;z-index:2;left:50%;bottom:calc(11vh + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(78vw,360px);display:flex;flex-direction:column;align-items:center;gap:10px;padding:0;box-sizing:border-box;}
 .title-menu button{width:100%;min-height:44px;padding:9px 12px;border:1px solid #c9a85b;border-radius:3px;background:linear-gradient(180deg,rgba(18,20,25,.91),rgba(5,7,12,.95));color:#f1d38c;font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-weight:bold;font-size:15px;letter-spacing:.12em;text-shadow:0 1px 4px #000;box-shadow:inset 0 0 0 1px rgba(255,224,151,.18),0 3px 10px rgba(0,0,0,.55);transition:filter .14s,transform .14s,box-shadow .14s,background .14s;}
