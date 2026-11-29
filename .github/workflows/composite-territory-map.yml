@@ -1,0 +1,62 @@
+name: Composite Territory Map
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  composite:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout test repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Pillow
+        run: python -m pip install Pillow
+
+      - name: Composite original PNG layers
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+
+          root = Path("maps/territory_layers")
+          names = [
+              "master_map.png",
+              "almeria_green.png",
+              "valdia_red.png",
+              "eastern_coalition_yellow.png",
+              "southern_purple.png",
+              "nordland_blue.png",
+              "borders.png",
+          ]
+
+          images = [Image.open(root / name).convert("RGBA") for name in names]
+          size = images[0].size
+          for name, img in zip(names, images):
+              if img.size != size:
+                  raise ValueError(f"Layer size mismatch: {name}={img.size}, expected {size}")
+
+          composite = images[0].copy()
+          for img in images[1:]:
+              composite = Image.alpha_composite(composite, img)
+
+          out = Path("/tmp/territory_map_composite.png")
+          composite.save(out, format="PNG")
+          print(f"Created {out}; size={size}; layers={len(images)}")
+          PY
+
+      - name: Upload temporary composite artifact (expires after 1 day)
+        uses: actions/upload-artifact@v4
+        with:
+          name: territory-map-composite
+          path: /tmp/territory_map_composite.png
+          retention-days: 1
+          if-no-files-found: error
