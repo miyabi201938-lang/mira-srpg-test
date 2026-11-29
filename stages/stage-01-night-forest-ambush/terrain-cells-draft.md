@@ -2,46 +2,46 @@
 
 状態：仮分類。未レビュー／未確定。2026-11-29
 
-- 全352セルを森林(F)で初期化。
-- 本隊ルートと騎兵ルートの通過セルを獣道(P)に仮指定。
-- 野営地の開け地(C)は5セルを小さな不規則候補として仮指定（施設なし）。
-- ルート周辺の森の縁(T)は次の工程で追加し、森林(F)主体を維持する。
-- 地形属性の移動コストは terrain-rules.md を参照。背景画像から通行可否を推測しない。
+**重要：** 前版のルート接続判定は列オフセットの計算を誤っていたため訂正。下記はゲームの実ヘックス中心位置から隣接を再計算した修正版。
+
+- 全352セルを森林(F)の基本として分類。
+- 本隊・騎兵の検証済み連続ルートを獣道(P)に仮指定。
+- ルート隣接セルを森の縁(T)に仮指定（ルート／野営地を優先して除外）。
+- 野営地予定の開け地(C)は5セルの小候補。施設は未配置。
+- 画像だけで通行可／不可を判断しない。セル属性は別データ。
 
 ## 本隊ルート（東～南東から西へ）
 - (17,13)
-- (17,12)
 - (16,12)
-- (15,11)
+- (15,12)
 - (14,11)
-- (13,10)
+- (13,11)
 - (12,10)
-- (11,9)
+- (11,10)
 - (10,9)
 
-隣接チェック：要修正
+隣接検証：**全区間OK**
 
-## 騎兵ルート（北西側から迂回）
+## 騎兵ルート（北西から迂回）
 - (3,2)
 - (3,3)
 - (3,4)
 - (3,5)
-- (4,6)
+- (4,5)
 - (5,6)
-- (6,7)
+- (6,6)
 - (7,7)
 
-隣接チェック：要修正
+隣接検証：**全区間OK**
 
 ## 野営地の開け地候補（施設未配置）
 - (8,8)
 - (8,9)
 - (9,8)
 - (9,9)
-- (10,9)
+- (10,8)
 
-## 全セル分類JSON
-
+## 352セルの仮分類
 ```json
 [
   {
@@ -52,17 +52,17 @@
   {
     "col": 2,
     "row": 1,
-    "terrain": "F"
+    "terrain": "T"
   },
   {
     "col": 3,
     "row": 1,
-    "terrain": "F"
+    "terrain": "T"
   },
   {
     "col": 4,
     "row": 1,
-    "terrain": "F"
+    "terrain": "T"
   },
   {
     "col": 5,
@@ -162,7 +162,7 @@
   {
     "col": 2,
     "row": 2,
-    "terrain": "F"
+    "terrain": "T"
   },
   {
     "col": 3,
@@ -172,7 +172,7 @@
   {
     "col": 4,
     "row": 2,
-    "terrain": "F"
+    "terrain": "T"
   },
   {
     "col": 5,
@@ -272,7 +272,7 @@
   {
     "col": 2,
     "row": 3,
-    "terrain": "F"
+    "terrain": "T"
   },
   {
     "col": 3,
@@ -282,7 +282,7 @@
   {
     "col": 4,
     "row": 3,
-    "terrain": "F"
+    "terrain": "T"
   },
   {
     "col": 5,
@@ -382,7 +382,7 @@
   {
     "col": 2,
     "row": 4,
-    "terrain": "F"
+    "terrain": "T"
   },
   {
     "col": 3,
@@ -392,12 +392,12 @@
   {
     "col": 4,
     "row": 4,
-    "terrain": "F"
+    "terrain": "T"
   },
   {
     "col": 5,
     "row": 4,
-    "terrain": "F"
+    "terrain": "T"
   },
   {
     "col": 6,
@@ -492,7 +492,7 @@
   {
     "col": 2,
     "row": 5,
-    "terrain": "F"
+    "terrain": "T"
   },
   {
     "col": 3,
@@ -502,22 +502,22 @@
   {
     "col": 4,
     "row": 5,
-    "terrain": "F"
+    "terrain": "P"
   },
   {
     "col": 5,
     "row": 5,
-    "terrain": "F"
+    "terrain": "T"
   },
   {
     "col": 6,
     "row": 5,
-    "terrain": "F"
+    "terrain": "T"
   },
   {
     "col": 7,
     "row": 5,
-    "terrain": "F"
+    "terrain": "T"
   },
   {
     "col": 8,
@@ -602,17 +602,17 @@
   {
     "col": 2,
     "row": 6,
-    "terrain": "F"
+    "terrain": "T"
   },
   {
     "col": 3,
     "row": 6,
-    "terrain": "F"
+    "terrain": "T"
   },
   {
     "col": 4,
     "row": 6,
-    "terrain": "P"
+    "terrain": "T"
   },
   {
     "col": 5,
@@ -622,17 +622,17 @@
   {
     "col": 6,
     "row": 6,
-    "terrain": "F"
+    "terrain": "P"
   },
   {
     "col": 7,
     "row": 6,
-    "terrain": "F"
+    "terrain": "T"
   },
   {
     "col": 8,
     "row": 6,
-    "terrain": "F"
+    "terrain": "T"
   },
   {
     "col": 9,
@@ -722,17 +722,17 @@
   {
     "col": 4,
     "row": 7,
-    "terrain": "F"
+    "terrain": "T"
   },
   {
     "col": 5,
     "row": 7,
-    "terrain": "F"
+    "terrain": "T"
   },
   {
     "col": 6,
     "row": 7,
-    "terrain": "P"
+    "terrain": "T"
   },
   {
     "col": 7,
@@ -742,7 +742,7 @@
   {
     "col": 8,
     "row": 7,
-    "terrain": "F"
+    "terrain": "T"
   },
   {
     "col": 9,
@@ -842,12 +842,12 @@
   {
     "col": 6,
     "row": 8,
-    "terrain": "F"
+    "terrain": "T"
   },
   {
     "col": 7,
     "row": 8,
-    "terrain": "F"
+    "terrain": "T"
   },
   {
     "col": 8,
@@ -862,12 +862,12 @@
   {
     "col": 10,
     "row": 8,
-    "terrain": "F"
+    "terrain": "C"
   },
   {
     "col": 11,
     "row": 8,
-    "terrain": "F"
+    "terrain": "T"
   },
   {
     "col": 12,
@@ -977,17 +977,17 @@
   {
     "col": 11,
     "row": 9,
-    "terrain": "P"
+    "terrain": "T"
   },
   {
     "col": 12,
     "row": 9,
-    "terrain": "F"
+    "terrain": "T"
   },
   {
     "col": 13,
     "row": 9,
-    "terrain": "F"
+    "terrain": "T"
   },
   {
     "col": 14,
@@ -1077,17 +1077,17 @@
   {
     "col": 9,
     "row": 10,
-    "terrain": "F"
+    "terrain": "T"
   },
   {
     "col": 10,
     "row": 10,
-    "terrain": "F"
+    "terrain": "T"
   },
   {
     "col": 11,
     "row": 10,
-    "terrain": "F"
+    "terrain": "P"
   },
   {
     "col": 12,
@@ -1097,17 +1097,17 @@
   {
     "col": 13,
     "row": 10,
-    "terrain": "P"
+    "terrain": "T"
   },
   {
     "col": 14,
     "row": 10,
-    "terrain": "F"
+    "terrain": "T"
   },
   {
     "col": 15,
     "row": 10,
-    "terrain": "F"
+    "terrain": "T"
   },
   {
     "col": 16,
@@ -1192,22 +1192,22 @@
   {
     "col": 10,
     "row": 11,
-    "terrain": "F"
+    "terrain": "T"
   },
   {
     "col": 11,
     "row": 11,
-    "terrain": "F"
+    "terrain": "T"
   },
   {
     "col": 12,
     "row": 11,
-    "terrain": "F"
+    "terrain": "T"
   },
   {
     "col": 13,
     "row": 11,
-    "terrain": "F"
+    "terrain": "P"
   },
   {
     "col": 14,
@@ -1217,17 +1217,17 @@
   {
     "col": 15,
     "row": 11,
-    "terrain": "P"
+    "terrain": "T"
   },
   {
     "col": 16,
     "row": 11,
-    "terrain": "F"
+    "terrain": "T"
   },
   {
     "col": 17,
     "row": 11,
-    "terrain": "F"
+    "terrain": "T"
   },
   {
     "col": 18,
@@ -1312,22 +1312,22 @@
   {
     "col": 12,
     "row": 12,
-    "terrain": "F"
+    "terrain": "T"
   },
   {
     "col": 13,
     "row": 12,
-    "terrain": "F"
+    "terrain": "T"
   },
   {
     "col": 14,
     "row": 12,
-    "terrain": "F"
+    "terrain": "T"
   },
   {
     "col": 15,
     "row": 12,
-    "terrain": "F"
+    "terrain": "P"
   },
   {
     "col": 16,
@@ -1337,12 +1337,12 @@
   {
     "col": 17,
     "row": 12,
-    "terrain": "P"
+    "terrain": "T"
   },
   {
     "col": 18,
     "row": 12,
-    "terrain": "F"
+    "terrain": "T"
   },
   {
     "col": 19,
@@ -1432,17 +1432,17 @@
   {
     "col": 14,
     "row": 13,
-    "terrain": "F"
+    "terrain": "T"
   },
   {
     "col": 15,
     "row": 13,
-    "terrain": "F"
+    "terrain": "T"
   },
   {
     "col": 16,
     "row": 13,
-    "terrain": "F"
+    "terrain": "T"
   },
   {
     "col": 17,
@@ -1452,7 +1452,7 @@
   {
     "col": 18,
     "row": 13,
-    "terrain": "F"
+    "terrain": "T"
   },
   {
     "col": 19,
@@ -1552,17 +1552,17 @@
   {
     "col": 16,
     "row": 14,
-    "terrain": "F"
+    "terrain": "T"
   },
   {
     "col": 17,
     "row": 14,
-    "terrain": "F"
+    "terrain": "T"
   },
   {
     "col": 18,
     "row": 14,
-    "terrain": "F"
+    "terrain": "T"
   },
   {
     "col": 19,
