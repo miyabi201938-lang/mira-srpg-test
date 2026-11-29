@@ -1,25 +1,37 @@
 # Stage 1 forest density/background progress
 Updated: 2026-11-29
-Status: New background candidate generated; hex overlay preview created locally; image not yet uploaded to repository.
+Status: Forest background candidate exists locally; alignment review is in progress; terrain classification rules saved to repository, per-cell map not yet done.
 
-## Design constraints
+## Design decisions
 - Stage: Almeria, Roden Forest.
-- Player movement is free; no fixed marching paths or routes.
-- Forest should feel difficult to traverse: dense woodland dominates.
-- Avoid an excessive network of visible trails/clearings.
-- Any paths are subtle, sparse natural animal trails, not map-guided lanes.
-- No camp facilities/structures are baked into background art.
-- Camp and other objects are separate overlays, with footprint size 1–4 hexes defined before art.
+- Player movement is free; no fixed routes.
+- Forest density dominates; avoid excessive trails and clearings.
+- Animal trails should be only a few subtle traces.
+- No camp facilities/structures embedded in background art.
+- Camp objects are separate overlays and footprint sizes must be defined first.
 
-## Candidate
-- Generated a dense dark fantasy woodland background, no buildings, tents, campfire, characters, or grid embedded.
-- File currently exists in the working session: `/mnt/data/stage1_dense_forest_background.png`
-- Exact 22x16 hex-grid review overlay exists locally: `/mnt/data/stage1_dense_forest_hex_review.png`
-- Image dimensions: 1388x1133, aspect ratio approximately matching 22x16 grid extents.
-- Grid overlay is a review layer only; the clean background file remains grid-free.
+## Local art files
+- Clean background: `/mnt/data/stage1_dense_forest_background.png`
+- Previous aligned review preview: `/mnt/data/stage1_dense_forest_hex_review_aligned.png`
+- Background image and preview are local to the working session; not uploaded to repository.
 
-## Next
-1. User review of background and exact-grid overlay.
-2. If approved, upload clean background PNG into repository assets (binary upload is not available through the current GitHub text-file connector; use a supported upload workflow or user upload).
-3. Adjust density/path openness if review requests changes.
-4. After background approval, continue to footprint map and separate camp objects.
+## Saved planning documents
+- `terrain-cells-draft.md`: previous route-based cell draft explicitly retired; coordinates are not authoritative.
+- `forest-terrain-classification-plan.md`: terrain category symbols, placement rules, and next steps.
+
+## Terrain-classification direction
+- D: Deep forest — dense core areas.
+- F: Normal forest — still forest-dominated, slightly less dense.
+- P: Animal trail — sparse, natural traces only; not fixed gameplay paths.
+- C: Small clearing — few and small.
+- R: Rocks — aligned with visible background rock formations.
+- L: Fallen logs/obstacles — only where clearly visible; gameplay passability determined separately.
+
+## Next actions
+1. Verify exact vertical alignment of the background with the 22×16 hex master (352 cells).
+2. Produce a color overlay using the exact grid and label coordinates for review.
+3. Revise cells with user feedback; only then finalize terrain-cell data.
+4. Review camp 4-hex footprint and object footprints separately; no structures are baked into forest art.
+
+## Important
+The terrain classification overlay is not complete yet. Do not claim any cell positions, route, or obstacle locations as confirmed until the exact-grid overlay is reviewed.
