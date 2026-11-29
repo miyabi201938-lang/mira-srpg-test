@@ -1,45 +1,47 @@
-# Stage 1 forest density/background progress
-Updated: 2026-11-29
-Status: Forest background candidate exists locally; alignment review is in progress; terrain classification rules saved to repository, per-cell map not yet done.
+# 第1ステージ 森林密度・背景制作の進捗
+更新日：2026-11-29
 
-## Design decisions
-- Stage: Almeria, Roden Forest.
-- Player movement is free; no fixed routes.
-- Forest density dominates; avoid excessive trails and clearings.
-- Animal trails should be only a few subtle traces.
-- No camp facilities/structures embedded in background art.
-- Camp objects are separate overlays and footprint sizes must be defined first.
+## 現状
+森林背景の候補画像は作成済み。背景と22×16ヘックス格子の位置合わせ確認中。地形分類ルールはリポジトリに保存済みだが、各ヘックスの地形データはまだ完成していない。
 
-## Local art files
-- Clean background: `/mnt/data/stage1_dense_forest_background.png`
-- Previous aligned review preview: `/mnt/data/stage1_dense_forest_hex_review_aligned.png`
-- Background image and preview are local to the working session; not uploaded to repository.
+## 決定事項
+- ステージ：アルメリア、ローデンの森
+- プレイヤーの移動は自由。固定ルートを設けない。
+- 森を主体にし、道や開けた場所を増やしすぎない。
+- 動物の踏み跡は少数で、目立たない自然なものにする。
+- 森林背景画像に野営設備を描き込まない。
+- 野営オブジェクトは別レイヤーに配置し、先に占有ヘックス数を決める。
 
-## Saved planning documents
-- `terrain-cells-draft.md`: previous route-based cell draft explicitly retired; coordinates are not authoritative.
-- `forest-terrain-classification-plan.md`: terrain category symbols, placement rules, and next steps.
+## 作業用画像
+- 森林のみの背景：`/mnt/data/stage1_dense_forest_background.png`
+- 以前の格子位置合わせ確認画像：`/mnt/data/stage1_dense_forest_hex_review_aligned.png`
+- 背景画像と確認用画像は作業環境内にあり、GitHubには未アップロード。
 
-## Terrain-classification direction
-- D: Deep forest — dense core areas.
-- F: Normal forest — still forest-dominated, slightly less dense.
-- P: Animal trail — sparse, natural traces only; not fixed gameplay paths.
-- C: Small clearing — few and small.
-- R: Rocks — aligned with visible background rock formations.
-- L: Fallen logs/obstacles — only where clearly visible; gameplay passability determined separately.
+## 保存済み資料
+- `terrain-cells-draft.md`：以前のルート前提の地形案は撤回済み。座標は確定扱いしない。
+- `forest-terrain-classification-plan.md`：地形記号、配置ルール、次の作業を記録。
 
-## Next actions
-1. Verify exact vertical alignment of the background with the 22×16 hex master (352 cells).
-2. Produce a color overlay using the exact grid and label coordinates for review.
-3. Revise cells with user feedback; only then finalize terrain-cell data.
-4. Review camp 4-hex footprint and object footprints separately; no structures are baked into forest art.
+## 地形分類の方針
+- D：深い森。密度の高い森林区域。
+- F：通常の森。森が主体だが少し密度を下げる。
+- P：動物の踏み跡。少数の自然な痕跡。ゲーム上の固定ルートにはしない。
+- C：小さな空き地。数を絞り、広くしない。
+- R：岩。背景画像に見える岩の位置に合わせる。
+- L：倒木・障害物。背景で明確に確認できる場所のみ。通行可否は別途ゲーム側で決める。
 
-## Important
-The terrain classification overlay is not complete yet. Do not claim any cell positions, route, or obstacle locations as confirmed until the exact-grid overlay is reviewed.
+## 次の作業
+1. 背景と22×16（352マス）のヘックス基準格子の縦位置を正確に確認する。
+2. 正確な格子を使い、座標ラベル付きの色分け確認レイヤーを作成する。
+3. ユーザーの修正指示を反映してから、地形データを確定する。
+4. 野営地は4ヘックス程度の小型サイズを基準に、オブジェクトごとの占有範囲を別々に確認する。森林背景には設備を描き込まない。
 
-## Progress update — 2026-11-29 (camp layout/art)
-- User approved the dense-forest hex-grid base as the intended fixed background; forest and hex grid must not be redrawn or replaced.
-- User prefers camp objects noticeably smaller, roughly 1–4 hex footprints, to preserve free movement and forest atmosphere.
-- Compact visual concept approved: small tent, compact supplies, one horse tether, one small campfire; no large camp structures.
-- The generated compact-camp concept is a visual reference only: it was AI-redrawn and does NOT prove pixel-perfect compositing onto the approved forest base.
-- Tent highlighted-cell defect was noted earlier; do not carry over the malformed highlighted hexes.
-- Camp visual/footprint work is not yet integrated into the playable map. Keep base art fixed; next tangible step is compositing actual compact object sprites on the exact base/grid, then verify alignment before gameplay integration.
+## 注意
+地形分類レイヤーは未完成。正確な格子で確認するまでは、各マスの地形・ルート・障害物位置を確定したと扱わない。
+
+## 進捗更新 — 2026-11-29（野営地の配置・オブジェクト）
+- 密林のヘックス格子付き背景を正式な下地候補としてユーザーが了承。森林も格子も描き直したり差し替えたりしない。
+- 野営地オブジェクトは大きすぎない小型サイズ（目安1～4ヘックス）を希望。移動の自由と森の雰囲気を優先。
+- 小型テント、少量の物資、馬1頭のつなぎ場、小さな焚き火のコンパクトな案を了承。大規模な設備は置かない。
+- 小型野営地の生成画像は見た目の参考案。元の森林画像にピクセル単位で正確に合成できたことを示すものではない。
+- 以前のテント周囲の色付きヘックスに形の崩れがあったため、その崩れた配置は引き継がない。
+- 野営地の絵と占有範囲は、まだ実際のプレイマップに統合されていない。次は元の森林・格子を固定したまま、小型オブジェクトを正確に合成し、位置合わせを確認してからゲームへ組み込む。
