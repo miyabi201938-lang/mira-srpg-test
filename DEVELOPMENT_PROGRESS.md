@@ -665,3 +665,12 @@
 - 修正版：`mira_3quarter_dark_hair_transparent_master_fixed.png` と `mira_3quarter_dark_hair_composite_fixed.png` を別ファイルで作成。
 - アルファチャンネルを再生成し、背景透明ピクセルとフェザー境界を作成。合成確認画像は修正版透過素材を同じキャンバスに実合成。
 - 前回の透過不良ファイルは使用しない。修正版2枚をユーザー確認に回す。正式マスター承認は未。
+
+
+## 2026-11-30 領土レイヤー合成用GitHub Actionsを追加
+- テストリポジトリ `mira-srpg-test` に `.github/workflows/composite-territory-map.yml` を追加。
+- 手動実行（Actionsの「Composite Territory Map」）で、元PNGを指定順に透明合成する仕組み。
+- 合成順：master_map → almeria_green → valdia_red → eastern_coalition_yellow → southern_purple → nordland_blue → borders（国境線を最上面）。各レイヤーの寸法一致をチェックし、不一致なら失敗する。
+- 出力はGitHub Actionsの一時Artifact `territory-map-composite` として1日間保存。PNGをリポジトリへコミットしないため、生成画像ファイルがGitHubのファイル一覧に増え続けることはない。追加された永続ファイルはワークフローYAML 1つのみ。
+- **未確認：** GitHub連携ツールにworkflow_dispatch実行操作がないため、ここから実行・成果物生成の成功までは未検証。ユーザーがActions画面から手動実行する必要あり。
+- 次回：ワークフローを実行し、成功後Artifactを取得して合成画像そのものを確認・提出する。
