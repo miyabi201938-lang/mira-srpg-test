@@ -255,17 +255,19 @@ style.textContent=`
 
 #intermissionPanel .intermission-start{width:90%;margin-top:12px;background:#d5bd83;font-size:15px;}
 
-/* タイトル画面：タイトル文字を枠内に収める */
-
-#titleScreen{position:fixed;inset:0;z-index:20000;background:#05070b;overflow-y:auto;display:flex;flex-direction:column;align-items:center;}
-.title-art{width:100%;height:42vh;min-height:220px;max-height:420px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;background:#05070b;}
-.title-background{display:block;width:100%;height:100%;object-fit:contain;object-position:center;}
-.title-menu{width:min(84%,440px);display:flex;flex-direction:column;gap:7px;padding:10px 0 20px;box-sizing:border-box;}
-.title-menu button{width:100%;min-height:48px;padding:10px 12px;border:2px double #c8b17b;border-radius:8px;background:linear-gradient(140deg,#263c5c,#0b1425);color:#f0dba5;font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-weight:bold;font-size:18px;letter-spacing:.08em;box-shadow:inset 0 1px 0 #ffffff20,0 2px 5px #0007;}
-.title-menu button:active{background:#514126;}
-.title-menu button:hover,.title-menu button:focus-visible{filter:brightness(1.35);transform:scale(1.015);box-shadow:0 0 14px #d7bd75, inset 0 1px 0 #ffffff45,0 3px 8px #0008;outline:none;}
+/* タイトル画面：背景全面＋画像の上に実操作メニューを配置 */
+#titleScreen{position:fixed;inset:0;z-index:20000;background:#05070b;overflow:hidden;display:block;}
+.title-art{position:absolute;inset:0;width:100%;height:100dvh;min-height:100%;max-height:none;display:block;background:#05070b;}
+.title-background{display:block;width:100%;height:100%;object-fit:cover;object-position:center center;}
+#titleScreen::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(2,3,6,.05) 0%,rgba(2,3,6,0) 48%,rgba(2,3,6,.28) 67%,rgba(2,3,6,.74) 100%);}
+.title-menu{position:absolute;z-index:2;left:50%;bottom:calc(11vh + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(78vw,360px);display:flex;flex-direction:column;align-items:center;gap:10px;padding:0;box-sizing:border-box;}
+.title-menu button{width:100%;min-height:44px;padding:9px 12px;border:1px solid #c9a85b;border-radius:3px;background:linear-gradient(180deg,rgba(18,20,25,.91),rgba(5,7,12,.95));color:#f1d38c;font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-weight:bold;font-size:15px;letter-spacing:.12em;text-shadow:0 1px 4px #000;box-shadow:inset 0 0 0 1px rgba(255,224,151,.18),0 3px 10px rgba(0,0,0,.55);transition:filter .14s,transform .14s,box-shadow .14s,background .14s;}
+.title-menu button:hover,.title-menu button:focus-visible{filter:brightness(1.5);transform:scale(1.025);box-shadow:0 0 18px rgba(226,190,104,.75),inset 0 0 0 1px rgba(255,236,178,.55),0 3px 10px #0009;outline:none;}
+.title-menu button:active{background:#735827;}
 .title-menu button.title-confirm-flash{animation:titleConfirmFlash .11s ease-in-out 3;}
-@keyframes titleConfirmFlash{0%,100%{filter:brightness(1);background:linear-gradient(140deg,#263c5c,#0b1425);}50%{filter:brightness(2);background:#e8d39a;color:#111;box-shadow:0 0 22px #f7df9b;}}
+@keyframes titleConfirmFlash{0%,100%{filter:brightness(1);background:linear-gradient(180deg,rgba(18,20,25,.91),rgba(5,7,12,.95));}50%{filter:brightness(2.1);background:#f0d18a;color:#18120a;box-shadow:0 0 24px #ffe6a3;}}
+@media(min-width:700px){.title-menu{bottom:9vh;width:min(32vw,360px);gap:12px}.title-menu button{min-height:50px;font-size:17px;}}
+@media(max-height:500px){.title-menu{bottom:5vh;gap:6px;width:min(55vw,320px)}.title-menu button{min-height:36px;padding:6px;font-size:13px;}}
 .title-music{position:fixed;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));top:auto;z-index:30000;width:58px;height:58px;border-radius:50%;border:2px solid #c8b17b;background:rgba(12,18,28,.96);color:#e8c879;font-size:30px;box-shadow:0 4px 14px #0009;display:flex;align-items:center;justify-content:center;}
 
 /* オープニング：地図全体を表示し、文章を画面下部の字幕帯に置く */
@@ -1368,15 +1370,15 @@ panel.appendChild(list);panel.appendChild(back);overlay.appendChild(panel);game.
 
 }
 
-/* タイトル画面：画像内メニューに透明な操作領域を重ねる */
+/* タイトル画面：背景全面、ボタンは画像に焼き込まずHTMLで実装 */
 const TITLE_IMAGE_URL="https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-public/main/%E3%82%BF%E3%82%A4%E3%83%88%E3%83%AB1.PNG";
 function playTitleDecisionSE(){
 try{
 const AudioContextClass=window.AudioContext||window.webkitAudioContext;if(!AudioContextClass)return;
 const ctx=new AudioContextClass();const osc=ctx.createOscillator(),gain=ctx.createGain();
-osc.type="sine";osc.frequency.setValueAtTime(880,ctx.currentTime);osc.frequency.exponentialRampToValueAtTime(1320,ctx.currentTime+.12);
-gain.gain.setValueAtTime(.0001,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.14,ctx.currentTime+.015);gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.18);
-osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.19);osc.onended=()=>ctx.close();
+osc.type="sine";osc.frequency.setValueAtTime(780,ctx.currentTime);osc.frequency.exponentialRampToValueAtTime(1180,ctx.currentTime+.13);
+gain.gain.setValueAtTime(.0001,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.13,ctx.currentTime+.018);gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.2);
+osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.21);osc.onended=()=>ctx.close();
 }catch(e){}
 }
 function bindTitleDecision(button,action){
@@ -1404,7 +1406,6 @@ bindTitleDecision(screen.querySelector("#titleNew"),startNew);
 bindTitleDecision(screen.querySelector("#titleLoad"),()=>{screen.remove();showTitleLoadMenu();});
 bindTitleDecision(screen.querySelector("#titleOptions"),()=>{showStory("設定","現在、設定項目はありません。","戻る",()=>showTitleScreen());});
 }
-
 
 function showIntermission(){
 
