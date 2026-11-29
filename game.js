@@ -263,6 +263,9 @@ style.textContent=`
 .title-menu{width:min(84%,440px);display:flex;flex-direction:column;gap:7px;padding:10px 0 20px;box-sizing:border-box;}
 .title-menu button{width:100%;min-height:48px;padding:10px 12px;border:2px double #c8b17b;border-radius:8px;background:linear-gradient(140deg,#263c5c,#0b1425);color:#f0dba5;font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-weight:bold;font-size:18px;letter-spacing:.08em;box-shadow:inset 0 1px 0 #ffffff20,0 2px 5px #0007;}
 .title-menu button:active{background:#514126;}
+.title-menu button:hover,.title-menu button:focus-visible{filter:brightness(1.35);transform:scale(1.015);box-shadow:0 0 14px #d7bd75, inset 0 1px 0 #ffffff45,0 3px 8px #0008;outline:none;}
+.title-menu button.title-confirm-flash{animation:titleConfirmFlash .11s ease-in-out 3;}
+@keyframes titleConfirmFlash{0%,100%{filter:brightness(1);background:linear-gradient(140deg,#263c5c,#0b1425);}50%{filter:brightness(2);background:#e8d39a;color:#111;box-shadow:0 0 22px #f7df9b;}}
 .title-music{position:fixed;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));top:auto;z-index:30000;width:58px;height:58px;border-radius:50%;border:2px solid #c8b17b;background:rgba(12,18,28,.96);color:#e8c879;font-size:30px;box-shadow:0 4px 14px #0009;display:flex;align-items:center;justify-content:center;}
 
 /* オープニング：地図全体を表示し、文章を画面下部の字幕帯に置く */
@@ -1367,6 +1370,22 @@ panel.appendChild(list);panel.appendChild(back);overlay.appendChild(panel);game.
 
 /* タイトル画面：画像内メニューに透明な操作領域を重ねる */
 const TITLE_IMAGE_URL="https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-public/main/%E3%82%BF%E3%82%A4%E3%83%88%E3%83%AB1.PNG";
+function playTitleDecisionSE(){
+try{
+const AudioContextClass=window.AudioContext||window.webkitAudioContext;if(!AudioContextClass)return;
+const ctx=new AudioContextClass();const osc=ctx.createOscillator(),gain=ctx.createGain();
+osc.type="sine";osc.frequency.setValueAtTime(880,ctx.currentTime);osc.frequency.exponentialRampToValueAtTime(1320,ctx.currentTime+.12);
+gain.gain.setValueAtTime(.0001,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.14,ctx.currentTime+.015);gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.18);
+osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.19);osc.onended=()=>ctx.close();
+}catch(e){}
+}
+function bindTitleDecision(button,action){
+let busy=false;
+button.addEventListener("click",()=>{
+if(busy)return;busy=true;playTitleDecisionSE();button.classList.add("title-confirm-flash");button.disabled=true;
+setTimeout(()=>{button.classList.remove("title-confirm-flash");action();},360);
+});
+}
 function showTitleScreen(){
 intermissionOpen=false;
 mapViewport.style.display="none";
@@ -1376,16 +1395,14 @@ info.style.display="none";
 const old=document.querySelector("#intermissionPanel");if(old)old.remove();
 const oldTitle=document.querySelector("#titleScreen");if(oldTitle)oldTitle.remove();
 const screen=document.createElement("div");screen.id="titleScreen";
-screen.innerHTML=`<div class="title-art"><img class="title-background" src="${TITLE_IMAGE_URL}" alt="興亡のヴァルディア タイトル背景"></div><div class="title-menu"><button id="titleNew">新しく始める</button><button id="titleContinue">続きから</button><button id="titleLoad">ロード</button><button id="titleOptions">設定</button><button id="titleCredits">クレジット</button></div>`;
+screen.innerHTML=`<div class="title-art"><img class="title-background" src="${TITLE_IMAGE_URL}" alt="興亡のヴァルディア タイトル背景"></div><div class="title-menu"><button id="titleNew">NEW GAME</button><button id="titleLoad">LOAD GAME</button><button id="titleOptions">OPTIONS</button></div>`;
 game.appendChild(screen);
 setMusicScene("title");
 screen.appendChild(makeMusicButton());
 const startNew=()=>{stopTitleBgm();screen.remove();resetBattle();stageNumber=1;showOpeningStory();};
-screen.querySelector("#titleNew").onclick=startNew;
-screen.querySelector("#titleContinue").onclick=()=>{const slots=readSaveSlots();let candidates=slots.map((slot,i)=>slot?{slot,i}:null).filter(Boolean).sort((a,b)=>(b.slot.savedAt||0)-(a.slot.savedAt||0));if(!candidates.length){alert("セーブデータがありません。");return;}const i=candidates[0].i;stopTitleBgm();screen.remove();intermissionOpen=true;loadFromSlot(i);showIntermission();};
-screen.querySelector("#titleLoad").onclick=()=>{screen.remove();showTitleLoadMenu();};
-screen.querySelector("#titleOptions").onclick=()=>{showStory("設定","現在、設定項目はありません。","戻る",()=>showTitleScreen());};
-screen.querySelector("#titleCredits").onclick=()=>{showStory("クレジット","興亡のヴァルディア\n企画・制作：個人制作","戻る",()=>showTitleScreen());};
+bindTitleDecision(screen.querySelector("#titleNew"),startNew);
+bindTitleDecision(screen.querySelector("#titleLoad"),()=>{screen.remove();showTitleLoadMenu();});
+bindTitleDecision(screen.querySelector("#titleOptions"),()=>{showStory("設定","現在、設定項目はありません。","戻る",()=>showTitleScreen());});
 }
 
 
