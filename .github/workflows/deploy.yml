@@ -1,3 +1,5 @@
+
+
 name: Deploy to GitHub Pages
 
 on:
@@ -52,7 +54,7 @@ jobs:
 
         with:
 
-          name: github-pages
+          name: github-pages-${{ github.run_attempt }}
 
           path: .
 
@@ -61,3 +63,7 @@ jobs:
         id: deployment
 
         uses: actions/deploy-pages@v4
+
+        with:
+
+          artifact_name: github-pages-${{ github.run_attempt }}
