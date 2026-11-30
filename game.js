@@ -11,7 +11,7 @@ const storyBgm=new Audio("https://raw.githubusercontent.com/miyabi201938-lang/mi
 const intermissionBgm=new Audio("https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-public/main/%E3%82%A4%E3%83%B3%E3%82%BF%E3%83%BC%E3%83%9F%E3%83%83%E3%82%B7%E3%83%A7%E3%83%B3.mp3");
 const battleBgm=new Audio("https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-public/main/Iron%20%26%20Dust%20-%20Instrumental%20Take%202.mp3");
 titleBgm.loop=true;storyBgm.loop=true;intermissionBgm.loop=true;battleBgm.loop=true;titleBgm.volume=0.55;storyBgm.volume=0.5;intermissionBgm.volume=0.5;battleBgm.volume=0.5;
-let musicEnabled=false;let musicScene="title";let musicPausedByLifecycle=false;
+let musicEnabled=new URLSearchParams(window.location.search).get("battlePreviewBgm")==="1";let musicScene="title";let musicPausedByLifecycle=false;
 function stopTitleBgm(){titleBgm.pause();titleBgm.currentTime=0;}
 function stopStoryBgm(){storyBgm.pause();storyBgm.currentTime=0;}
 function stopIntermissionBgm(){intermissionBgm.pause();intermissionBgm.currentTime=0;}
