@@ -1569,7 +1569,8 @@ units.forEach(u=>{u.moved=false;u.acted=false;u.waited=false;u.defending=false;}
 const captain=units.find(u=>u.side==="ally"&&u.role==="captain");
 
 /* カメラ位置を先に確定してから初回描画し、中央表示のちらつきを防ぐ */
-if(window.innerWidth<=700&&captain)centerMapOnUnit(captain);else centerMap();
+const mobileCameraMode=window.innerWidth<=1024||(window.matchMedia&&window.matchMedia("(pointer: coarse)").matches);
+if(mobileCameraMode&&captain)centerMapOnUnit(captain);else centerMap();
 
 refresh();
 
@@ -1577,7 +1578,7 @@ refresh();
 if(window.frameElement)window.frameElement.style.visibility="visible";
 
 /* スマホ：ミラの初期位置を見せてからカメラ全景へ */
-if(window.innerWidth<=700&&captain){await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));await new Promise(resolve=>setTimeout(resolve,1500));await animateBattlefieldOverview(captain);}
+if(mobileCameraMode&&captain){await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));await new Promise(resolve=>setTimeout(resolve,1500));await animateBattlefieldOverview(captain);}
 
 cameraBusy=false;cameraSkipRequested=false;info.innerHTML="<p>戦闘開始。ユニットを選択してね。</p>";refresh();
 
