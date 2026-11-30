@@ -889,3 +889,10 @@
 - A：`mira_deployment_pose_shout_transparent_master.png`（透過PNG）。B：`mira_deployment_pose_shout_composite_sample.jpg`（Aと同一寸法・配置で暗青灰背景に合成）。
 - アルファ統計：完全透明635,710px、部分透明936,293px、不透明513px。既存の細かな半透明境界を保持。合成サンプルを作成。
 - 2枚提出ルールを再適用。試作差分で正式マスター未承認。
+
+
+## 2026-11-30 出撃号令「いくぞー！」脇インナー白修正・2枚再出力
+- 指摘：右腕を上げたポーズの脇下インナーは白にする。前回の透過マスターと背景合成サンプルの両方を修正。
+- 生成画像の市松背景を再透過する方式では装甲/輪郭に誤透過の危険があったため、元の透明マスター `mira_deployment_pose_shout_transparent_master.png` の既存アルファを保持し、右袖/脇の淡い紫布部分を局所的に白灰色へ調整。その他の人物/装備/ポーズ/キャンバスは保持。
+- A：`mira_deployment_pose_shout_transparent_master_underarm_white.png`（透過RGBA）。B：`mira_deployment_pose_shout_composite_sample_underarm_white.jpg`（Aを同寸法・同位置で青灰背景に実合成）。両方1254×1254px。
+- 修正画像を実際に開いて合成確認。正式マスター未承認。
