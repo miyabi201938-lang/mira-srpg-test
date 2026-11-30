@@ -9,7 +9,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090b;color:#f5e4b2;font-family:Georgia,"Yu Mincho",serif}
 #screen{position:relative;width:100vw;height:100dvh;overflow:hidden;background:#08090b}
-#bg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;filter:brightness(.82);transform:none}
+#bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center center;filter:brightness(.82);transform:none}
 #shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.18),transparent 25%,rgba(0,0,0,.05) 55%,rgba(0,0,0,.35))}
 #logo{position:absolute;left:50%;top:3.5%;transform:translateX(-50%);width:min(74vw,760px);max-height:35vh;object-fit:contain}
 #menu{position:absolute;left:50%;top:49%;transform:translate(-50%,-4%);width:min(42vw,490px);display:flex;flex-direction:column;align-items:center;gap:clamp(4px,1.5vh,15px)}
@@ -27,7 +27,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090b;col
 #back{position:absolute;top:max(14px,env(safe-area-inset-top));left:14px;border:1px solid #b88b4a;background:#15120e;color:#f1d8a5;padding:8px 13px;border-radius:4px;display:none}
 #back.show{display:block}
 #toast{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font:12px system-ui;color:#e4c78c;opacity:.7}
-@media(max-width:700px){#logo{top:5%;width:94vw;max-height:31vh}#menu{top:48%;width:min(88vw,520px);gap:1vh}.menuBtn{width:100%}#bg{object-fit:contain;object-position:center;transform:none}}
+@media(max-width:700px){#logo{top:5%;width:94vw;max-height:31vh}#menu{top:48%;width:min(88vw,520px);gap:1vh}.menuBtn{width:100%}#bg{object-fit:cover;object-position:center center;transform:none}}
 @media(max-height:480px) and (orientation:landscape){#logo{top:2%;width:58vw;max-height:26vh}#menu{top:31%;width:min(43vw,420px);gap:0}#menu img{max-height:22vh} }
 </style>
 </head>
