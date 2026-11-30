@@ -1573,6 +1573,9 @@ if(window.innerWidth<=700&&captain)centerMapOnUnit(captain);else centerMap();
 
 refresh();
 
+/* 初期カメラ座標とマップ描画を確定してからiframeを見せる */
+if(window.frameElement)window.frameElement.style.visibility="visible";
+
 if(window.innerWidth<=700&&captain){await animateBattlefieldOverview(captain);}
 
 cameraBusy=false;cameraSkipRequested=false;info.innerHTML="<p>戦闘開始。ユニットを選択してね。</p>";refresh();
