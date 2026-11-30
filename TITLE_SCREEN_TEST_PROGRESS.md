@@ -437,3 +437,10 @@
 - `startBattleStageFromTitle` ブリッジに2回のrequestAnimationFrameと180msの短い待機を入れ、iframe表示・レイアウト確定後にstartStage()を実行するよう変更。
 - `game.js` コミット: 0e9514981bf762d05ce5d7938261b59758f4ec54。
 - GitHubからの再取得検証とiPhone実機テストはこれから。現時点で成功とは断定しない。
+
+
+## 2026-12-01 カメラ初動のチラつき改善
+- iPhone実機で「マップ中央からミラへ瞬間移動」のような切替が確認されたため、瞬間的なcenterMapOnUnit()を廃止。
+- スマホ戦闘開始時はまずcenterMap()でマップ中央から始め、ミラの位置へ850msの滑らかなカメラ移動（animateCameraTo）を行ってから、従来の戦場全景パノラマへ接続。
+- 目標順序：マップ中央 → 滑らかにミラへ → 戦場全景 → ミラへ戻る → 操作開始。
+- game.js コミット: 752250ffa81ce5f2018e98877e23347eac784902。GitHub再取得検証・実機確認はこれから。
