@@ -721,3 +721,11 @@
 - 2枚提出：`mira_3quarter_hairhalo_refined_transparent.png`（透過マスター）、`mira_3quarter_hairhalo_refined_composite.png`（同縮尺・同配置の暗色背景実合成確認）。両方1122×1402px。
 - アルファ確認：完全透明543,572px、部分透明8,952px。暗色背景で髪縁を確認。
 - 正式マスター未承認。ユーザー確認待ち。
+
+
+## 2026-11-30 ミラ反対側45度（既存画像の左右反転）
+- ユーザー指示：「次は逆の45度。反転でよい」
+- 新規描画せず、承認確認中の45度透過素材 `mira_3quarter_hairhalo_refined_transparent.png` を左右反転して作成。
+- 2枚提出：`mira_3quarter_opposite_mirrored_transparent.png`（保存用RGBA透過）と `mira_3quarter_opposite_mirrored_composite.png`（既存同縮尺合成サンプルも左右反転）。両ファイル1122×1402px。
+- 透過マスターアルファ：完全透明543,572px、部分透明8,952px。人物デザイン・サイズ・配置は左右反転のみ。
+- 反対向き45度は確認用。正式マスター承認待ち。
