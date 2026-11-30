@@ -429,3 +429,11 @@
 - BGMは引き続きタイトル側ユーザー操作から先に起動するため、iOS自動再生対策は維持。
 - game.js commit `a15951c411ac3fc207c20e678a22ee19642b484a`; title-preview.html commit `86fe128365e646bd63059bc339530f77df42e314`; index.html cache-bust commit `5ea8269f94b7cc0ef55b72790f645c7fa9b743dc`。
 - GitHub再取得で変更確認予定。実機でのカメラ演出確認は未実施。
+
+
+## 2026-11-30 戦闘開始カメラの表示タイミング修正（全景演出再調整）
+- 戦闘開始時の目標演出を「ミラ中央スタート → 戦場全体を見渡す → ミラへ戻る → 操作開始」に明確化。
+- 原因候補として、battle iframeをdisplay:blockにした直後にstartStage()を呼び、スマホでmapViewportの実寸が確定する前にカメラ位置を計算するタイミング競合を修正。
+- `startBattleStageFromTitle` ブリッジに2回のrequestAnimationFrameと180msの短い待機を入れ、iframe表示・レイアウト確定後にstartStage()を実行するよう変更。
+- `game.js` コミット: 0e9514981bf762d05ce5d7938261b59758f4ec54。
+- GitHubからの再取得検証とiPhone実機テストはこれから。現時点で成功とは断定しない。
