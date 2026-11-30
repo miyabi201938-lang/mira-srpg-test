@@ -179,8 +179,14 @@ function openStory(){
  type();
 }
 document.getElementById('new').addEventListener('click',e=>startMenuTransition(e.currentTarget,openPrologueLine));
-document.getElementById('load').addEventListener('click',e=>startMenuTransition(e.currentTarget,()=>{overlay.classList.add('show');back.classList.add('show');story.textContent='LOAD GAME\n\nセーブデータ読み込み画面（テスト用）';next.classList.remove('show')}));
-document.getElementById('options').addEventListener('click',e=>startMenuTransition(e.currentTarget,()=>{overlay.classList.add('show');back.classList.add('show');story.textContent='OPTIONS\n\nタイトル画面テスト版\n\n音量・画面設定は次の実装段階で接続します。';next.classList.remove('show')}));
+document.getElementById('load').addEventListener('click',e=>startMenuTransition(e.currentTarget,()=>{overlay.classList.add('show');back.classList.add('show');story.textContent=`LOAD GAME
+
+セーブデータ読み込み画面（テスト用）`;next.classList.remove('show')}));
+document.getElementById('options').addEventListener('click',e=>startMenuTransition(e.currentTarget,()=>{overlay.classList.add('show');back.classList.add('show');story.textContent=`OPTIONS
+
+タイトル画面テスト版
+
+音量・画面設定は次の実装段階で接続します。`;next.classList.remove('show')}));
 
 skipIntro.addEventListener('click',()=>{chime();goToIntermissionTest();});
 next.addEventListener('click',()=>{
