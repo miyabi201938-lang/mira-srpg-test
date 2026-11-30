@@ -94,6 +94,12 @@ const titleBgm=document.getElementById('titleBgm');
 const bgmToggle=document.getElementById('bgmToggle');
 let bgmOn=false;
 let seOn=true;
+let activeBgmTrack=titleBgm;
+function stopAllPreviewBgm(){[titleBgm,storyBgm,intermissionBgm].forEach(track=>{track.pause();try{track.currentTime=0;}catch(e){}});}
+function playPreviewTrack(track){stopAllPreviewBgm();activeBgmTrack=track;if(bgmOn&&track){track.volume=.62;track.play().catch(err=>console.warn('[Preview BGM] 再生失敗',err));}}
+function setPreviewScene(track){activeBgmTrack=track;stopAllPreviewBgm();if(bgmOn&&track){track.volume=.62;track.play().catch(err=>console.warn('[Preview BGM] 再生失敗',err));}}
+document.addEventListener('pagehide',stopAllPreviewBgm);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAllPreviewBgm();});
 const seToggle=document.getElementById('seToggle');
 seToggle.addEventListener('click',()=>{
  seOn=!seOn;
@@ -103,9 +109,9 @@ seToggle.addEventListener('click',()=>{
 });
 bgmToggle.addEventListener('click',async()=>{
  if(!bgmOn){
-  try{titleBgm.volume=0.65;await titleBgm.play();bgmOn=true;bgmToggle.textContent='♫ BGM：ON';bgmToggle.classList.remove('is-off');bgmToggle.classList.add('is-on');}
-  catch(err){bgmToggle.textContent='♫ BGM：再生失敗';bgmToggle.classList.remove('is-on');bgmToggle.classList.add('is-off');console.error('BGM playback failed',err);}
- }else{titleBgm.pause();titleBgm.currentTime=0;bgmOn=false;bgmToggle.textContent='♫ BGM：OFF';bgmToggle.classList.remove('is-on');bgmToggle.classList.add('is-off');}
+  try{bgmOn=true;activeBgmTrack=activeBgmTrack||titleBgm;stopAllPreviewBgm();activeBgmTrack.volume=0.62;await activeBgmTrack.play();bgmToggle.textContent='♫ BGM：ON';bgmToggle.classList.remove('is-off');bgmToggle.classList.add('is-on');}
+  catch(err){bgmOn=false;bgmToggle.textContent='♫ BGM：再生失敗';bgmToggle.classList.remove('is-on');bgmToggle.classList.add('is-off');console.error('BGM playback failed',err);}
+ }else{bgmOn=false;stopAllPreviewBgm();bgmToggle.textContent='♫ BGM：OFF';bgmToggle.classList.remove('is-on');bgmToggle.classList.add('is-off');}
 });
 titleBgm.addEventListener('error',()=>{bgmToggle.textContent='♫ BGM：読み込み失敗';});
 function chime(){
@@ -142,10 +148,10 @@ let introTimers=[];
 let worldStoryActive=false;
 function clearIntroTimers(){introTimers.forEach(clearTimeout);introTimers=[];}
 // iOS対策：世界情勢ストーリー開始後、最初の操作でBGMを再試行（文字の表示途中でも有効）
-function startStoryBgmFromGesture(){const storyBgm=document.getElementById('storyBgm');if(!worldStoryActive||!bgmOn||!storyBgm)return;storyBgm.volume=.62;storyBgm.play().catch(err=>console.warn('[Story BGM] 再生失敗',err));}
+function startStoryBgmFromGesture(){if(!worldStoryActive||!bgmOn||activeBgmTrack!==storyBgm)return;storyBgm.play().catch(err=>console.warn('[Story BGM] 再生失敗',err));}
 document.addEventListener('click',startStoryBgmFromGesture,{capture:true});
 document.addEventListener('touchend',startStoryBgmFromGesture,{capture:true,passive:true});
-function showIntermissionMock(){clearIntroTimers();const storyBgm=document.getElementById('storyBgm');if(storyBgm){storyBgm.pause();storyBgm.currentTime=0;}const intermissionBgm=document.getElementById('intermissionBgm');if(intermissionBgm){intermissionBgm.pause();intermissionBgm.currentTime=0;if(bgmOn){intermissionBgm.volume=.62;intermissionBgm.play().catch(()=>{});}}story.classList.remove('fadeOut');story.style.display='none';next.classList.remove('show');skipIntro.classList.remove('show');document.getElementById('intermissionMock').style.display='flex';document.querySelectorAll('#intermissionMock [data-prep]').forEach(btn=>btn.onclick=()=>{document.getElementById('intermissionMessage').textContent=btn.dataset.prep+'は、今後の更新で機能を追加する予定です。';});document.getElementById('intermissionSystem').onclick=()=>{document.getElementById('intermissionMessage').textContent='システムメニュー（仮画面）';};document.getElementById('intermissionStart').onclick=()=>{window.location.href='index.html?battlePreview=1&battlePreviewBgm='+ (bgmOn?'1':'0');};}
+function showIntermissionMock(){clearIntroTimers();const storyBgm=document.getElementById('storyBgm'),intermissionBgm=document.getElementById('intermissionBgm');if(intermissionBgm)setPreviewScene(intermissionBgm);story.classList.remove('fadeOut');story.style.display='none';next.classList.remove('show');skipIntro.classList.remove('show');document.getElementById('intermissionMock').style.display='flex';document.querySelectorAll('#intermissionMock [data-prep]').forEach(btn=>btn.onclick=()=>{document.getElementById('intermissionMessage').textContent=btn.dataset.prep+'は、今後の更新で機能を追加する予定です。';});document.getElementById('intermissionSystem').onclick=()=>{document.getElementById('intermissionMessage').textContent='システムメニュー（仮画面）';};document.getElementById('intermissionStart').onclick=()=>{stopAllPreviewBgm();window.location.href='index.html?battlePreview=1&battlePreviewBgm='+ (bgmOn?'1':'0');};}
 function startMenuTransition(btn,callback){
  if(menuTransitionBusy)return;
  menuTransitionBusy=true;
@@ -188,7 +194,7 @@ function openWorldStory(){
  worldStoryActive=true;
  story.className='';story.style.opacity='1';story.textContent='';
  const paragraphs=['戦乱続くエルノヴァ大陸に、いまだかつてない戦乱が起ころうとしていた。'];
- const storyBgm=document.getElementById('storyBgm');if(storyBgm&&bgmOn){storyBgm.volume=.62;storyBgm.play().catch(()=>{});}
+ const storyBgm=document.getElementById('storyBgm');if(storyBgm){setPreviewScene(storyBgm);}
  next.textContent='インターミッションへ';next.classList.remove('show');skipIntro.classList.add('show');
  let pi=0,ci=0;
  function typeStory(){if(pi>=paragraphs.length){next.classList.add('show');return;}const p=paragraphs[pi];if(ci<p.length){story.textContent+=p[ci++];setTimeout(typeStory,75);}else{story.textContent+='\\n\\n';pi++;ci=0;setTimeout(typeStory,750);}}
