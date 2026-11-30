@@ -834,3 +834,12 @@
 - 元生成画像はチェッカー背景が描き込みRGB画像だったため、背景の中立明色領域を抽出し外周連結領域を透明化。さらに首と髪に囲まれた隙間に残るチェッカー部分を局所除去。輪郭は軽いGaussian featherで処理。
 - A：`mira_front_deployment_pose_transparency_master.png`（RGBA PNG透過）。B：`mira_front_deployment_pose_transparency_sample.jpg`（Aを同寸法/同位置で暗青灰色背景へ合成）。1254×1254pxを維持。
 - 合成サンプルで外周と首/髪間の隙間を確認。なお画像生成による人物・装備の細部はマスター完全一致保証なし、試作未承認。
+
+
+## 2026-11-30 ポニーテール縮小・前髪整理：透過マスターと背景サンプルの2枚提出
+- 指示：ポニーテールのボリュームを下げ、前髪で顔を隠しすぎないよう修正。その他は可能な範囲で保持。
+- 作業開始前にGitHubのPROJECT_INDEX.md、DEVELOPMENT_PROGRESS.md、BUST_UP_MASTER_GUIDELINES.mdを再読。ガイド記載の必須2枚提出ルール（①透過RGBA保存マスター、②①と同一素材/縮尺/配置の背景合成確認画像）を再確認。
+- 生成画像はチェッカー模様がRGBに描き込まれているため、外周連結の明るい無彩色背景を透明化し、首/髪の内側の隙間も局所処理。合成確認画像で内部残留を確認し、追加マスク。
+- A：`mira_front_deployment_pony_reduced_transparent.png`（透過RGBA）。B：`mira_front_deployment_pony_reduced_composite.jpg`（Aを同じ1254×1254キャンバス/配置で暗青灰背景に合成）。
+- Alpha：transparent 687,410px / opaque 885,106px. 本処理は硬いalpha(0/255)で、部分フェザーなし。輪郭の滑らかさと白縁除去は別途拡大確認が必要。
+- 試作未承認。画像生成編集のため指定外の細部保持は保証なし。
