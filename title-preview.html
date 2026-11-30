@@ -164,7 +164,7 @@ function openPrologueLine(){
  story.className='prologueLine';story.style.opacity='1';story.textContent='';
  const line='誇りと信念の鎮魂のため、ここに記す';
  let i=0;
- function typeLine(){if(i<line.length){story.textContent+=line[i++];typewriterTick();introTimers.push(setTimeout(typeLine,420));}else introTimers.push(setTimeout(()=>{story.classList.add('fadeOut');introTimers.push(setTimeout(()=>openWorldStory(),5500));},4200));}
+ function typeLine(){if(i<line.length){const ch=line[i++];story.textContent+=ch;typewriterTick();introTimers.push(setTimeout(typeLine,ch==='、'||ch==='。'||ch==='！'||ch==='？'?420:270));}else introTimers.push(setTimeout(()=>{story.classList.add('fadeOut');introTimers.push(setTimeout(()=>openWorldStory(),5500));},3000));}
  typeLine();
 }
 function openWorldStory(){
