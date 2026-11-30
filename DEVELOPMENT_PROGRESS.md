@@ -705,3 +705,11 @@
 - 修正版2枚：`mira_3quarter_pony_volume_reduced_transparent_fixed2.png`（透過保存用）／`mira_3quarter_pony_volume_reduced_composite_fixed2.png`（同縮尺の背景合成確認用）。両者1122×1402px。
 - 確認：RGBA、角 alpha=0、完全透明534,347px、部分透明35,850px。合成見本を暗色背景で開いて背景残りを目視確認。
 - まだ髪の細い輪郭に背景色の残留がないかユーザー確認待ち。正式採用は未。
+
+
+## 2026-11-30 ミラ45度：髪紐・マント外側を黒寄りに、髪輪郭フェザー
+- 指示：髪紐とマント外側の色をもう少し黒寄りにし、髪輪郭はフェザー処理。
+- 新しい試作は黒寄りのチャコール／黒紫を基調に生成。人物画像はチェッカー背景が焼き込みだったため、四辺から接続する背景領域を処理で除去し、輪郭に軽いフェザーを適用。
+- 2枚出力：`mira_3quarter_dark_hair_tie_cloak_darker_feather_transparent.png`（RGBA透過マスター）と `mira_3quarter_dark_hair_tie_cloak_darker_feather_composite.png`（同サイズの背景合成確認用）。サイズ1122×1402px。
+- 透過確認：透明ピクセル533,594、部分透明28,953。背景合成サンプルを目視確認し、人物全体が収まっている。
+- 生成試作なので人物デザイン・色調全体は未承認。正式マスターにしない。
