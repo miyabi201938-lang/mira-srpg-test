@@ -159,7 +159,7 @@ function openPrologueLine(){
 function openWorldStory(){
  story.className='';story.style.opacity='1';story.textContent='';
  const paragraphs=['戦乱続くエルノヴァ大陸に、いまだかつてない戦乱が起ころうとしていた。'];
- const storyBgm=document.getElementById('storyBgm');if(storyBgm){storyBgm.volume=.62;storyBgm.play().catch(()=>{});}
+ const storyBgm=document.getElementById('storyBgm');if(storyBgm&&bgmOn){storyBgm.volume=.62;storyBgm.play().catch(()=>{});}
  next.textContent='インターミッションへ';next.classList.remove('show');
  let pi=0,ci=0;
  function typeStory(){if(pi>=paragraphs.length){next.classList.add('show');return;}const p=paragraphs[pi];if(ci<p.length){story.textContent+=p[ci++];setTimeout(typeStory,75);}else{story.textContent+='\\n\\n';pi++;ci=0;setTimeout(typeStory,750);}}
@@ -183,7 +183,8 @@ next.addEventListener('click',()=>{
   setTimeout(()=>{story.classList.remove('fadeOut');story.textContent='インターミッションへの接続テスト';next.classList.remove('show');},2400);
  }else{chime();story.textContent='インターミッションへの接続テスト\\n\\nこの画面はタイトル演出の仮テストです。';next.classList.remove('show')}
 });
-back.addEventListener('click',()=>{overlay.classList.remove('show');back.classList.remove('show');next.classList.remove('show');const storyBgm=document.getElementById('storyBgm');if(storyBgm){storyBgm.pause();storyBgm.currentTime=0;}document.getElementById('stage').classList.remove('titleFade');menuTransitionBusy=false;document.querySelectorAll('.menuBtn').forEach(b=>{b.classList.remove('selected','menuFlash');b.disabled=false})});
+back.addEventListener('click',()=>{overlay.classList.remove('show');back.classList.remove('show');next.classList.remove('show');const storyBgm=document.getElementById('storyBgm');if(storyBgm){storyBgm.pause();storyBgm.currentTime=0;}document.getElementById('stage').classList.remove('titleFade');menuTransitionBusy=false;
+ if(bgmOn){titleBgm.volume=.65;titleBgm.play().catch(()=>{});}document.querySelectorAll('.menuBtn').forEach(b=>{b.classList.remove('selected','menuFlash');b.disabled=false})});
 document.querySelectorAll('.menuBtn').forEach(btn=>{btn.addEventListener('mouseenter',()=>btn.classList.add('selected'));btn.addEventListener('mouseleave',()=>btn.classList.remove('selected'));btn.addEventListener('focus',()=>btn.classList.add('selected'));btn.addEventListener('blur',()=>btn.classList.remove('selected'))});
 </script>
 </body>
