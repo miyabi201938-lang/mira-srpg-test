@@ -768,3 +768,11 @@
 - A：`mira_front_bust_command_hand_transparent_revised.png`。B：`mira_front_bust_command_hand_composite_revised.png`。サイズ1199×1312、同一配置・縮尺。
 - アルファ統計：完全透明600,948px、部分透明7,555px、完全不透明964,585px。
 - 画像生成の再描画による鎧/体格/髪の細部差があるため、正式マスターには未採用。確認用試作。
+
+
+## 2026-11-30 出撃号令正面バストアップ：ダークブラウン・短いもみあげ・精悍な顔
+- ユーザー指定：髪色を黒に近いダークブラウン、もみあげをさらに短く、顔をより精悍に。
+- 生成画像を背景除去処理。白/灰チェック模様の背景を連結領域から除去し、髪周辺の境界を1.15px程度ソフト化。
+- A：保存用RGBA透過 `mira_front_bust_command_shorter_sideburns_dark_hair_transparent.png`。B：同縮尺・同配置の実合成確認 `mira_front_bust_command_shorter_sideburns_dark_hair_composite.png`。両方1199×1312px。
+- アルファ検証値：透明595,533px、部分透明37,762px、不透明939,793px。上側左右角alpha=0。下側角は人物/マント領域のため不透明。
+- この試作はユーザー確認待ち。正式マスター未承認。
