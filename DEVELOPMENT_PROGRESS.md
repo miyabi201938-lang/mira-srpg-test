@@ -729,3 +729,12 @@
 - 2枚提出：`mira_3quarter_opposite_mirrored_transparent.png`（保存用RGBA透過）と `mira_3quarter_opposite_mirrored_composite.png`（既存同縮尺合成サンプルも左右反転）。両ファイル1122×1402px。
 - 透過マスターアルファ：完全透明543,572px、部分透明8,952px。人物デザイン・サイズ・配置は左右反転のみ。
 - 反対向き45度は確認用。正式マスター承認待ち。
+
+
+## 2026-11-30：領土PNG合成ルートを確立・GitHubへ保存
+- GitHub Actionsの `Composite Territory Map` ワークフローで7枚の原本PNGを合成する実行を成功確認。
+- Run ID `46327811205`、Artifact `territory-map-composite`（Artifact ID `15336392832`）を取得。完成PNGをダウンロード・表示確認済み。
+- 手順を `maps/territory_layers/README.md` に追記し、PROJECT_INDEXから直接参照できるようにする。
+- Workflowのpush triggerを領土レイヤーPNGにも拡張し、対象PNG更新時も自動合成する。
+- 合成PNG自体はリポジトリに保存せず、期限1日のArtifactとして一時出力。原本を保全する。
+- 次回：PNGレイヤー更新後の自動実行を確認し、必要時にartifactを取得する。
