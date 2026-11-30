@@ -19,7 +19,9 @@ function stopBattleBgm(){battleBgm.pause();battleBgm.currentTime=0;}
 function getSceneTrack(){return musicScene==="title"?titleBgm:musicScene==="intermission"?intermissionBgm:musicScene==="battle"?battleBgm:storyBgm;}
 function stopAllBgm(){stopTitleBgm();stopStoryBgm();stopIntermissionBgm();stopBattleBgm();}
 function pauseAllBgmPreservePosition(){titleBgm.pause();storyBgm.pause();intermissionBgm.pause();battleBgm.pause();}
-function tryPlaySceneBgm(reason){if(!musicEnabled||musicPausedByLifecycle)return;const track=getSceneTrack();track.play().then(()=>{console.info("[BGM] 再生開始",musicScene,reason);}).catch(err=>{console.warn("[BGM] 再生失敗",musicScene,reason,err);});}\nfunction setMusicScene(scene){if(scene===musicScene){tryPlaySceneBgm("scene-refresh");return;}musicScene=scene;stopAllBgm();tryPlaySceneBgm("scene-change");}\n[titleBgm,storyBgm,intermissionBgm,battleBgm].forEach((track)=>{track.addEventListener("error",()=>console.error("[BGM] 音源読み込み失敗",track.src,track.error));track.addEventListener("canplay",()=>console.info("[BGM] 音源準備完了",track.src));});
+function tryPlaySceneBgm(reason){if(!musicEnabled||musicPausedByLifecycle)return;const track=getSceneTrack();track.play().then(()=>{console.info("[BGM] 再生開始",musicScene,reason);}).catch(err=>{console.warn("[BGM] 再生失敗",musicScene,reason,err);});}
+function setMusicScene(scene){if(scene===musicScene){tryPlaySceneBgm("scene-refresh");return;}musicScene=scene;stopAllBgm();tryPlaySceneBgm("scene-change");}
+[titleBgm,storyBgm,intermissionBgm,battleBgm].forEach((track)=>{track.addEventListener("error",()=>console.error("[BGM] 音源読み込み失敗",track.src,track.error));track.addEventListener("canplay",()=>console.info("[BGM] 音源準備完了",track.src));});
 // プレビュー戦闘BGM：スマホの自動再生制限を回避し、最初の操作で戦闘曲を再生
 const battlePreviewMode=new URLSearchParams(window.location.search).get("battlePreview")==="1";
 function startBattleBgmFromGesture(){if(!battlePreviewMode||!musicEnabled||musicScene!=="battle"||musicPausedByLifecycle)return;tryPlaySceneBgm("user-gesture-fallback");}
