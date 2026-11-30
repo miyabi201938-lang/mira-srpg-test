@@ -109,7 +109,7 @@ seToggle.addEventListener('click',()=>{
 });
 bgmToggle.addEventListener('click',async()=>{
  if(!bgmOn){
-  try{bgmOn=true;activeBgmTrack=activeBgmTrack||titleBgm;stopAllPreviewBgm();activeBgmTrack.volume=0.62;await activeBgmTrack.play();bgmToggle.textContent='♫ BGM：ON';bgmToggle.classList.remove('is-off');bgmToggle.classList.add('is-on');}
+  try{bgmOn=true;activeBgmTrack=activeBgmTrack||titleBgm;stopAllPreviewBgm();if(activeBgmTrack){activeBgmTrack.volume=0.62;await activeBgmTrack.play();}bgmToggle.textContent='♫ BGM：ON';bgmToggle.classList.remove('is-off');bgmToggle.classList.add('is-on');}
   catch(err){bgmOn=false;bgmToggle.textContent='♫ BGM：再生失敗';bgmToggle.classList.remove('is-on');bgmToggle.classList.add('is-off');console.error('BGM playback failed',err);}
  }else{bgmOn=false;stopAllPreviewBgm();bgmToggle.textContent='♫ BGM：OFF';bgmToggle.classList.remove('is-on');bgmToggle.classList.add('is-off');}
 });
@@ -182,7 +182,7 @@ function typewriterTick(){
 function openPrologueLine(){
  worldStoryActive=false;
  // 序文はBGMなし。BGM設定状態は変更せず、タイトル曲だけ一時停止する。
- titleBgm.pause();titleBgm.currentTime=0;
+ setPreviewScene(null);
  overlay.classList.add('show');back.classList.add('show');next.classList.remove('show');skipIntro.classList.add('show');clearIntroTimers();
  story.className='prologueLine';story.style.opacity='1';story.textContent='';
  const line='誇りと信念の鎮魂のため、ここに記す';
