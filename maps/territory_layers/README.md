@@ -45,3 +45,10 @@
 2. `territory-map-composite` artifactを取得し、ZIPを展開。
 3. PNGを表示して確認し、必要ならゲーム用素材として利用。
 4. 成果物が期限切れになる前に取得する（1日）。
+
+
+## 国旗を重ねたテスト合成（2026-11-30）
+- ワークフローは `maps/reference_assets/flags/` 内の国旗PNG5枚を使って、領土合成地図へ配置するテスト出力も生成する。
+- Artifact名：`territory-map-with-flags`（1日間）。
+- 2ファイルを出力：`territory_map_composite.png`（原版）と `territory_map_with_flags.png`（国旗配置版）。
+- 国旗の初期配置は視覚確認用の仮位置。国旗画像の黒背景・縁の見え方と、位置／大きさは要調整。原本レイヤーは編集しない。
