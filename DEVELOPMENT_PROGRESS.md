@@ -912,3 +912,11 @@
 - A：`mira_deployment_hair_outline_refined_v3.png`（透過RGBA）。B：`mira_deployment_hair_outline_refined_v3_composite.jpg`（Aと同じサイズ/配置で暗青灰背景へ合成）。1254×1254px。
 - Alpha統計：完全透明646,570px、部分透明31,742px、完全不透明894,204px。合成サンプルを実際に開き、髪外周の白縁を目視確認。
 - 試作版、正式マスター未承認。
+
+
+## 2026-11-30 髪透過輪郭の再調整 v4：ガタつき平滑化
+- ユーザー指摘：透過処理の輪郭がガタガタなのでやり直し。
+- 元の `mira_deployment_hair_outline_refined_v3.png` を直接処理。3×3 medianで孤立したアルファノイズを除き、Gaussian blur 0.7pxで透明境界を軽く平滑化。完全透明と完全不透明の大部分は維持し、縮尺/キャンバス/絵柄は変更なし。
+- A：`mira_deployment_hair_alpha_smooth_v4.png`（RGBA透過）。B：`mira_deployment_hair_alpha_smooth_v4_composite.jpg`（同一サイズ・位置、暗青灰背景合成）。1254×1254px。
+- Alpha実測：透明646,560px／部分透明31,758px／不透明894,198px。合成画像を開いて輪郭を確認。前版よりalpha境界の階段状/孤立ノイズを平滑化。
+- 正式マスター未承認。
