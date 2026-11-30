@@ -383,3 +383,10 @@
 - タイトルへ戻る処理で `#conditionMock` も明示的に `display:none` にするよう修正。新規ゲーム開始時に前回の条件画面が残らないようにした。
 - HTMLコミット：`6cff261eb5f2c761c6c40cb28f05aab7d74b569e`。
 - GitHubから再取得して修正を確認予定。実機Safariでの再操作確認は未実施。
+
+
+## 2026-11-30 条件画面が新旧で二重表示される不具合修正
+- 新 `title-preview.html` で戦況・作戦目標・勝利／敗北条件を表示した後、「戦闘開始」から `index.html?battlePreview=1` に遷移するが、`game.js` の battlePreview起動分岐でも `showCurrentSituation()` を呼んでおり、旧条件画面が再表示されていた。
+- battlePreview起動時は条件画面を再表示せず、`startStage()` を直接実行して戦場へ進むよう変更。タイトルからの通常起動は従来どおり `showTitleScreen()`。
+- `game.js` コミット：`a3a1e2411b607eac586ca21f0dd9926cc5d75cec`。
+- GitHub再取得で変更を確認予定。実機Safariでの戦闘開始確認は未実施。
