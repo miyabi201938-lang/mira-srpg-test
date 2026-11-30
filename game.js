@@ -1570,7 +1570,7 @@ refresh();
 
 const captain=units.find(u=>u.side==="ally"&&u.role==="captain");
 
-if(window.innerWidth<=700&&captain){centerMapOnUnit(captain);await animateBattlefieldOverview(captain);}else centerMap();
+if(window.innerWidth<=700&&captain){centerMap();const captainPos=position(captain.x,captain.y);const miraX=mapViewport.clientWidth/2-(captainPos.x+28);const miraY=mapViewport.clientHeight/2-(captainPos.y+22);await animateCameraTo(miraX,miraY,850);await animateBattlefieldOverview(captain);}else centerMap();
 
 cameraBusy=false;cameraSkipRequested=false;info.innerHTML="<p>戦闘開始。ユニットを選択してね。</p>";refresh();
 
