@@ -300,3 +300,10 @@
 - 前回、`showCurrentSituation()`呼び出しを復元しても実機で条件画面が出なかった報告を受けた。
 - 新規パネルを削除・追加する方式をやめ、既存 `#intermissionPanel` を再利用して内容を条件表示に差し替える。パネルを必ず表示状態にし、条件画面から「戦闘開始」「準備に戻る」のイベントを再設定。
 - game.jsコミット：`b93622ae7c60593b51ea3ad0997c6544dead14f1`。実機表示はユーザー確認待ち。
+
+
+## 2026-11-30 条件画面が実機に反映されない件：Safariキャッシュ対策
+- 最新GitHub上の game.js は「戦いへ」押下で showCurrentSituation() を呼び、条件画面HTMLを #intermissionPanel に設定する実装になっている。
+- それでも実機で条件画面が出ず、旧版では「戦いへ」から直接戦闘開始だったため、iPhone Safariが旧 game.js をキャッシュしている可能性がある（未確定の仮説）。
+- index.html の style.css / images.js / game.js にバージョンクエリを付けてキャッシュを回避し、最新ファイル取得を強制する。
+- index.htmlコミット：85f9e7c39d32f3af5727505e7a75a6a4fa6ca1df。GitHub再取得でURL更新を確認後、実機動作確認待ち。
