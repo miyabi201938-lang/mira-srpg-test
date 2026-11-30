@@ -802,3 +802,11 @@
 - 修正版A：`mira_command_pony_volume_slightly_reduced_transparent_corrected.png`（RGBA透過保存マスター）。修正版B：`mira_command_pony_volume_slightly_reduced_composite_corrected.jpg`（Aと同一サイズ・位置で青灰色背景に実合成）。1199×1312px。
 - アルファ統計：透明622,367px、部分透明20,786px、不透明929,935px。四隅は上2角alpha=0、下2角はマント/人物が占有するためalpha=255。
 - 合成画像で頭部周辺、左頬と髪の隙間、髪先を確認。なお完全除去の最終目視はユーザー確認待ち。正式マスター未承認。
+
+
+## 2026-11-30 透過残留の追加修正：首と髪の隙間／マント・髪輪郭の微小残り
+- ユーザー指摘：左首と髪に囲まれた領域、マントや髪の輪郭に小さな残りがある。
+- 前版を青灰色背景へ合成し、拡大して残留を確認。限定範囲で白/灰色の背景色ピクセルを選択除去し、顔・目・白インナーなど人物の色を保護。人物を再生成せず、局所的にアルファを修正。
+- 修正版A：`mira_command_pony_volume_slightly_reduced_transparent_corrected2.png`（透過マスター）。B：`mira_command_pony_volume_slightly_reduced_composite_corrected2.jpg`（Aと同じ素材・サイズ・配置で背景実合成）。サイズ1199×1312px。
+- アルファ統計：完全透明623,215px、部分透明20,378px、完全不透明929,495px。首/髪の囲まれ隙間とマント左輪郭の小残留を追加処理。
+- 合成サンプルを確認済み。髪の細部に残る可能性はユーザー確認待ち。正式マスター未承認。
