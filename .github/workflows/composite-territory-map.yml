@@ -2,6 +2,9 @@ name: Composite Territory Map
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/composite-territory-map.yml'
 
 permissions:
   contents: read
