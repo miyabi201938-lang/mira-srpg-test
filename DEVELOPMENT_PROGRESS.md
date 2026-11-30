@@ -1037,3 +1037,10 @@
 - A：`mira_front_pullback_neck_bangs_gap_fixed.png`。B：`mira_front_pullback_neck_bangs_gap_sample.jpg`（Aを同一1254×1254px・配置で森林背景合成）。
 - alpha実測：透明589,769px／部分透明16,795px／不透明965,952px。背景合成サンプルを実際に開いて対象隙間を確認。
 - 局所色選別による試作。正式マスター未承認。
+
+
+## 2026-12-01 両頬・前髪に囲まれた背景漏れを局所修正
+- 指摘箇所：左右の頬と前髪/もみあげの間に残る白い背景ピクセル。
+- 元ファイル `mira_front_pullback_neck_bangs_gap_fixed.png` を直接使用。左右の該当領域内に限定して、白～明灰色の低彩度背景ピクセル4200pxを透明化。境界の663pxはalphaを最大128へ軽く調整して輪郭を柔らかくした。顔/髪/鎧の形とキャンバスは変更しない。
+- A：`mira_front_pullback_both_cheek_bangs_leaks_fixed.png`（RGBA透過PNG）。B：`mira_front_pullback_both_cheek_bangs_sample.jpg`（Aを同一1254×1254px・同一配置で森林写真背景へ合成）。
+- 背景合成を開いて左右頬・前髪間を確認。正式マスター未承認。
