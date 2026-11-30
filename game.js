@@ -1566,16 +1566,18 @@ cameraBusy=true;cameraSkipRequested=false;battleEnded=false;combatAnimating=fals
 
 units.forEach(u=>{u.moved=false;u.acted=false;u.waited=false;u.defending=false;});
 
-refresh();
-
 const captain=units.find(u=>u.side==="ally"&&u.role==="captain");
 
-if(window.innerWidth<=700&&captain){centerMapOnUnit(captain);await animateBattlefieldOverview(captain);}else centerMap();
+/* カメラ位置を先に確定してから初回描画し、中央表示のちらつきを防ぐ */
+if(window.innerWidth<=700&&captain)centerMapOnUnit(captain);else centerMap();
+
+refresh();
+
+if(window.innerWidth<=700&&captain){await animateBattlefieldOverview(captain);}
 
 cameraBusy=false;cameraSkipRequested=false;info.innerHTML="<p>戦闘開始。ユニットを選択してね。</p>";refresh();
 
 }
-
 function checkBattleEnd(){
 
 const allyCaptain=units.find(u=>u.side==="ally"&&u.role==="captain"),enemyCaptain=units.find(u=>u.side==="enemy"&&u.role==="captain");
