@@ -207,7 +207,7 @@ function openWorldStory(){
  worldStoryActive=true;
  story.className='';story.style.opacity='1';story.textContent='';
  const paragraphs=['戦乱続くエルノヴァ大陸に、いまだかつてない戦乱が起ころうとしていた。'];
- const storyBgm=document.getElementById('storyBgm');if(storyBgm){setPreviewScene(storyBgm);}
+ const storyBgm=document.getElementById('storyBgm');if(storyBgm&&activeBgmTrack!==storyBgm){setPreviewScene(storyBgm);}
  next.textContent='インターミッションへ';next.classList.remove('show');skipIntro.classList.add('show');
  let pi=0,ci=0;
  function typeStory(){if(pi>=paragraphs.length){next.classList.add('show');return;}const p=paragraphs[pi];if(ci<p.length){story.textContent+=p[ci++];setTimeout(typeStory,75);}else{story.textContent+='\\n\\n';pi++;ci=0;setTimeout(typeStory,750);}}
