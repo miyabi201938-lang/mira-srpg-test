@@ -1462,9 +1462,10 @@ button.onclick=()=>{panel.querySelector("#intermissionMessage").textContent=butt
 panel.querySelector("#intermissionSystem").onclick=()=>{intermissionOpen=true;showSystemMenu();};
 
 panel.querySelector("#intermissionStart").onclick=()=>{
-// 「戦いへ」では戦闘前の作戦目標・勝利条件・敗北条件画面へ進む。
-console.info("[Battle] 戦いへ押下：showCurrentSituation()");
-showCurrentSituation();
+// 条件画面は新title-preview側に一本化。旧インターミッション経路では重複条件画面を出さず戦場へ進む。
+console.info("[Battle] 旧インターミッションから戦場へ：startStage()");
+panel.style.display="none";mapViewport.style.display="block";document.querySelector("#actionButtons").style.display="flex";document.querySelector("#turnControlsRow").style.display="flex";info.style.display="block";
+startStage().catch(err=>console.error("[Battle] 戦闘開始失敗",err));
 };
 
 }
