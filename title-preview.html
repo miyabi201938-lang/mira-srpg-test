@@ -26,10 +26,10 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090b;col
 #story{transition:opacity 2.4s ease;opacity:1;color:#d9b65d;font-family:"Yu Mincho",serif;font-weight:900;font-size:clamp(24px,5.6vw,58px);text-shadow:0 0 8px #8c5b16,0 0 22px #3d2608,2px 3px 2px #000;letter-spacing:.08em}
 #story.fadeOut{opacity:0}
 #story.prologueLine{max-width:none;width:96%;min-height:0;white-space:nowrap;font-size:clamp(20px,5.6vw,58px);letter-spacing:.08em;color:#e0b95b;font-weight:900;text-shadow:0 0 9px #b27a24,0 0 24px #5e3a0d,2px 3px 2px #000}
-#story.prologueLine{max-width:none;width:94%;min-height:0;white-space:nowrap;font-size:clamp(12px,3.2vw,30px);letter-spacing:.04em}
+#story.prologueLine{max-width:none;width:96%;min-height:0;white-space:normal;font-size:clamp(22px,6.2vw,68px);letter-spacing:.07em;line-height:1.8;transition:opacity 5.5s ease}
 #story{max-width:850px;font-family:"Yu Mincho",serif;font-size:clamp(18px,3vw,32px);line-height:2;white-space:pre-line;color:#e9dfcc;text-shadow:0 1px 7px #000;min-height:30vh}
 #next{margin-top:28px;padding:12px 28px;background:#18130c;border:1px solid #b98a3d;border-radius:5px;color:#f0d69a;font-size:16px;letter-spacing:.12em;display:none}
-#next.show{display:inline-block}
+#next.show{display:inline-block}\n#skipIntro{position:absolute;top:max(18px,env(safe-area-inset-top));right:18px;z-index:30;padding:10px 16px;border:1px solid #b98a3d;background:rgba(12,10,8,.82);border-radius:4px;color:#e8c77c;font-size:14px;letter-spacing:.08em;display:none}\n#skipIntro.show{display:block}
 #back{position:absolute;top:max(14px,env(safe-area-inset-top));left:14px;border:1px solid #b88b4a;background:#15120e;color:#f1d8a5;padding:8px 13px;border-radius:4px;display:none}
 #back.show{display:block}
 #toast{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font:12px system-ui;color:#e4c78c;opacity:.7;pointer-events:none}
@@ -60,7 +60,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090b;col
 <button class="menuBtn" id="options" aria-label="OPTIONS"><img src="assets/title-screen/Valdia_Menu_OPTIONS_Master.png" alt="OPTIONS"></button>
 </div>
 </div>
-<div id="overlay"><div><div id="story"></div><button id="next">インターミッションへ</button></div></div>
+<div id="overlay"><div><div id="story"></div><button id="next">インターミッションへ</button></div></div>\n<button id="skipIntro">▶ オープニングスキップ</button>
 <button id="back">← タイトルに戻る</button>
 <button id="bgmToggle" class="is-off" type="button" aria-label="BGM切り替え">♫ BGM：OFF</button>
 <button id="seToggle" class="is-on" type="button" aria-label="SE切り替え">♪ SE：ON</button>
@@ -118,7 +118,7 @@ function flashMenuButton(btn){
  btn.classList.add("menuFlash");
  setTimeout(()=>btn.classList.remove("menuFlash"),850);
 }
-const overlay=document.getElementById('overlay'),story=document.getElementById('story'),next=document.getElementById('next'),back=document.getElementById('back');
+const overlay=document.getElementById('overlay'),story=document.getElementById('story'),next=document.getElementById('next'),back=document.getElementById('back'),skipIntro=document.getElementById('skipIntro');\nlet introTimers=[];\nfunction clearIntroTimers(){introTimers.forEach(clearTimeout);introTimers=[];}\nfunction goToIntermissionTest(){clearIntroTimers();const storyBgm=document.getElementById('storyBgm');if(storyBgm){storyBgm.pause();storyBgm.currentTime=0;}story.classList.remove('fadeOut');story.textContent='インターミッションへの接続テスト';next.classList.remove('show');skipIntro.classList.remove('show');}
 function startMenuTransition(btn,callback){
  if(menuTransitionBusy)return;
  menuTransitionBusy=true;
@@ -149,18 +149,18 @@ function typewriterTick(){
 function openPrologueLine(){
  // 序文はBGMなし。BGM設定状態は変更せず、タイトル曲だけ一時停止する。
  titleBgm.pause();titleBgm.currentTime=0;
- overlay.classList.add('show');back.classList.add('show');next.classList.remove('show');
+ overlay.classList.add('show');back.classList.add('show');next.classList.remove('show');skipIntro.classList.add('show');clearIntroTimers();
  story.className='prologueLine';story.style.opacity='1';story.textContent='';
  const line='誇りと信念の鎮魂のため、ここに記す';
  let i=0;
- function typeLine(){if(i<line.length){story.textContent+=line[i++];typewriterTick();setTimeout(typeLine,230);}else setTimeout(()=>{story.classList.add('fadeOut');setTimeout(()=>openWorldStory(),2600);},1900);}
+ function typeLine(){if(i<line.length){story.textContent+=line[i++];typewriterTick();introTimers.push(setTimeout(typeLine,420));}else introTimers.push(setTimeout(()=>{story.classList.add('fadeOut');introTimers.push(setTimeout(()=>openWorldStory(),5500));},4200));}
  typeLine();
 }
 function openWorldStory(){
  story.className='';story.style.opacity='1';story.textContent='';
  const paragraphs=['戦乱続くエルノヴァ大陸に、いまだかつてない戦乱が起ころうとしていた。'];
  const storyBgm=document.getElementById('storyBgm');if(storyBgm&&bgmOn){storyBgm.volume=.62;storyBgm.play().catch(()=>{});}
- next.textContent='インターミッションへ';next.classList.remove('show');
+ next.textContent='インターミッションへ';next.classList.remove('show');skipIntro.classList.add('show');
  let pi=0,ci=0;
  function typeStory(){if(pi>=paragraphs.length){next.classList.add('show');return;}const p=paragraphs[pi];if(ci<p.length){story.textContent+=p[ci++];setTimeout(typeStory,75);}else{story.textContent+='\\n\\n';pi++;ci=0;setTimeout(typeStory,750);}}
  typeStory();
@@ -176,14 +176,14 @@ document.getElementById('new').addEventListener('click',e=>startMenuTransition(e
 document.getElementById('load').addEventListener('click',e=>startMenuTransition(e.currentTarget,()=>{overlay.classList.add('show');back.classList.add('show');story.textContent='LOAD GAME\n\nセーブデータ読み込み画面（テスト用）';next.classList.remove('show')}));
 document.getElementById('options').addEventListener('click',e=>startMenuTransition(e.currentTarget,()=>{overlay.classList.add('show');back.classList.add('show');story.textContent='OPTIONS\n\nタイトル画面テスト版\n\n音量・画面設定は次の実装段階で接続します。';next.classList.remove('show')}));
 
-next.addEventListener('click',()=>{
+skipIntro.addEventListener('click',()=>{chime();goToIntermissionTest();});\nnext.addEventListener('click',()=>{
  if(story.textContent.includes('戦乱続くエルノヴァ大陸')){
   const storyBgm=document.getElementById('storyBgm');if(storyBgm){storyBgm.pause();storyBgm.currentTime=0;}
   chime();story.classList.add('fadeOut');
   setTimeout(()=>{story.classList.remove('fadeOut');story.textContent='インターミッションへの接続テスト';next.classList.remove('show');},2400);
  }else{chime();story.textContent='インターミッションへの接続テスト\\n\\nこの画面はタイトル演出の仮テストです。';next.classList.remove('show')}
 });
-back.addEventListener('click',()=>{overlay.classList.remove('show');back.classList.remove('show');next.classList.remove('show');const storyBgm=document.getElementById('storyBgm');if(storyBgm){storyBgm.pause();storyBgm.currentTime=0;}document.getElementById('stage').classList.remove('titleFade');menuTransitionBusy=false;
+back.addEventListener('click',()=>{overlay.classList.remove('show');back.classList.remove('show');next.classList.remove('show');skipIntro.classList.remove('show');clearIntroTimers();const storyBgm=document.getElementById('storyBgm');if(storyBgm){storyBgm.pause();storyBgm.currentTime=0;}document.getElementById('stage').classList.remove('titleFade');menuTransitionBusy=false;
  if(bgmOn){titleBgm.volume=.65;titleBgm.play().catch(()=>{});}document.querySelectorAll('.menuBtn').forEach(b=>{b.classList.remove('selected','menuFlash');b.disabled=false})});
 document.querySelectorAll('.menuBtn').forEach(btn=>{btn.addEventListener('mouseenter',()=>btn.classList.add('selected'));btn.addEventListener('mouseleave',()=>btn.classList.remove('selected'));btn.addEventListener('focus',()=>btn.classList.add('selected'));btn.addEventListener('blur',()=>btn.classList.remove('selected'))});
 </script>
