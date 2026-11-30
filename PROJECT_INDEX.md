@@ -58,7 +58,7 @@
 - `MIRA_FIELD_UNIT_GUIDELINES.md`：フィールドユニット動作指針
 - `maps/README.md`：地図資料の案内
 - `maps/terrain/HEX_TERRAIN_MASTER.md`：共通地形ヘックス基準案
-- `maps/territory_layers/README.md`：国別領土レイヤー一覧
+- `maps/territory_layers/README.md`：国別領土レイヤー一覧・完成PNG自動合成手順（GitHub Actions）
 - `maps/reference_assets/README.md`・`maps/reference_assets/flags/README.md`：マスター地図／国旗の保管案内
 - `maps/map_effect_assets/README.md`：地図演出素材の分類
 - `field-map-masters/README.md`・`field-map-masters/hex-master.md`：フィールドマスター／ヘックス寸法
