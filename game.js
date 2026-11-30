@@ -257,8 +257,9 @@ style.textContent=`
 
 /* タイトル画面：背景全面＋画像の上に実操作メニューを配置 */
 #titleScreen{position:fixed;inset:0;z-index:20000;background:#05070b;overflow:hidden;display:block;}
-.title-art{position:absolute;inset:0;width:100%;height:100dvh;min-height:100%;max-height:none;display:block;background:#05070b;}
-.title-background{display:block;width:100%;height:100%;object-fit:contain;object-position:center top;background:#05070b;}
+.title-art{position:absolute;inset:0;width:100%;height:100dvh;min-height:100%;max-height:none;display:block;background:#05070b;overflow:hidden;}
+.title-art::before{content:"";position:absolute;inset:-5%;background-image:url("https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-public/main/%E3%82%BF%E3%82%A4%E3%83%88%E3%83%AB1.PNG");background-size:cover;background-position:center 35%;filter:blur(18px) brightness(.28);transform:scale(1.06);}
+.title-background{position:relative;z-index:1;display:block;width:100%;height:100%;object-fit:contain;object-position:center top;background:transparent;}
 @media(max-width:699px){.title-background{object-fit:contain;object-position:center top;}}
 @media(min-width:700px){.title-background{object-fit:cover;object-position:center center;}.title-menu{width:min(42vw,520px);bottom:8vh;gap:14px;}.title-menu button{min-height:60px;padding:14px 18px;font-size:20px;letter-spacing:.16em;}}
 #titleScreen::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(2,3,6,.05) 0%,rgba(2,3,6,0) 48%,rgba(2,3,6,.28) 67%,rgba(2,3,6,.74) 100%);}
@@ -267,7 +268,7 @@ style.textContent=`
 .title-menu button:hover,.title-menu button:focus-visible{border-color:#f2d58e;outline:none;}
 .title-menu button:hover span,.title-menu button:focus-visible span{color:#fff3c4;text-shadow:0 0 5px #ffe69b,0 0 12px #e9bd61,0 0 22px #d59b38;animation:titleTextGlow .85s ease-in-out infinite alternate;}
 .title-menu button:active{background:#735827;}
-.title-menu button.title-confirm-flash span{animation:titleConfirmTextFlash .11s ease-in-out 3;}
+.title-menu button.title-confirm-flash span{animation:titleConfirmTextFlash .18s ease-in-out 4;}
 @keyframes titleTextGlow{from{text-shadow:0 0 4px #ffe69b,0 0 9px #e9bd61;}to{text-shadow:0 0 8px #fff4bf,0 0 18px #e9bd61,0 0 28px #d59b38;}}
 @keyframes titleConfirmTextFlash{0%,100%{color:#f1d38c;text-shadow:0 1px 4px #000;}50%{color:#fff8d9;text-shadow:0 0 9px #fff,0 0 20px #ffe6a3,0 0 32px #e9bd61;}}
 @media(min-width:700px){.title-menu{bottom:9vh;width:min(32vw,360px);gap:12px}.title-menu button{min-height:50px;font-size:17px;}}
@@ -1389,7 +1390,7 @@ function bindTitleDecision(button,action){
 let busy=false;
 button.addEventListener("click",()=>{
 if(busy)return;busy=true;playTitleDecisionSE();button.classList.add("title-confirm-flash");button.disabled=true;
-setTimeout(()=>{button.classList.remove("title-confirm-flash");action();},360);
+setTimeout(()=>{button.classList.remove("title-confirm-flash");action();},850);
 });
 }
 function showTitleScreen(){
