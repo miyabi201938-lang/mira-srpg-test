@@ -843,3 +843,10 @@
 - A：`mira_front_deployment_pony_reduced_transparent.png`（透過RGBA）。B：`mira_front_deployment_pony_reduced_composite.jpg`（Aを同じ1254×1254キャンバス/配置で暗青灰背景に合成）。
 - Alpha：transparent 687,410px / opaque 885,106px. 本処理は硬いalpha(0/255)で、部分フェザーなし。輪郭の滑らかさと白縁除去は別途拡大確認が必要。
 - 試作未承認。画像生成編集のため指定外の細部保持は保証なし。
+
+
+## 2026-11-30 透過処理実数値の訂正：出撃ポーズ・縮小ポニーテール版
+- 前回の透過処理でcheckerの小残留が背景合成に見えたため、背景候補の閾値を拡げ、首/髪間の内側マスクも再処理。
+- 最終保存ファイル：`mira_front_deployment_pony_reduced_transparent.png` と `mira_front_deployment_pony_reduced_composite.jpg`。サイズ1254×1254維持。
+- 最終アルファ統計：透明692,577px、部分透明443px、不透明879,496px。
+- 注意：輪郭の部分透明は443pxのみで、ごく限定的。背景合成を確認したが、外周に微小残留がないと完全断言しない。正式マスター未承認。
