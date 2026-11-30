@@ -827,3 +827,10 @@
 - A：`mira_deployment_pose_ponytail_slightly_reduced_transparent.png`（透過PNG）。B：`mira_deployment_pose_ponytail_slightly_reduced_composite.jpg`（Aと同一サイズ・同位置で暗青灰背景に実合成）。サイズ1254×1254px。
 - アルファ統計：透明671,426px、部分透明12,225px、不透明888,865px。合成サンプルを確認。
 - 画像生成編集のため、ポニーテール以外の細部が完全に保持された保証はない。正式マスター未承認。
+
+
+## 2026-11-30 正面出撃ポーズ・縮尺維持／透過マスターと確認合成
+- 直前に再提示されたミラの正面/側面/背面マスター画像群を基準に、正面向き出撃号令ポーズ（手を前へ出す）を作成。
+- 元生成画像はチェッカー背景が描き込みRGB画像だったため、背景の中立明色領域を抽出し外周連結領域を透明化。さらに首と髪に囲まれた隙間に残るチェッカー部分を局所除去。輪郭は軽いGaussian featherで処理。
+- A：`mira_front_deployment_pose_transparency_master.png`（RGBA PNG透過）。B：`mira_front_deployment_pose_transparency_sample.jpg`（Aを同寸法/同位置で暗青灰色背景へ合成）。1254×1254pxを維持。
+- 合成サンプルで外周と首/髪間の隙間を確認。なお画像生成による人物・装備の細部はマスター完全一致保証なし、試作未承認。
