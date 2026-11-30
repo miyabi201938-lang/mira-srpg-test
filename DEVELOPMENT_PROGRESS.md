@@ -881,3 +881,11 @@
 - A：`mira_front_deployment_hair_outline_soft_transparent.png`（RGBA）。B：`mira_front_deployment_hair_outline_soft_composite.jpg`（Aと同じ素材/サイズ/配置で暗青灰背景合成）。1254×1254px。
 - Alpha統計：透明682,147px、部分透明25,367px、不透明881,451px。背景合成を目視確認、髪外周の白縁を目立ちにくくする狙い。
 - 試作作業版、正式採用未承認。
+
+
+## 2026-11-30 出撃号令「いくぞー！」表情差分：透過マスター＋合成確認の2枚
+- 元画像 `a_high_detail_anime_style_illustration_on_a_transp.png` を対象。目に力を入れ、口を号令として開いた出撃ポーズの差分。
+- 受領画像は既にRGBAアルファを持つため、背景再除去はせず既存アルファを保持。完全透明ピクセルの隠れRGBのみ黒に整理。キャンバス1254×1254px維持。
+- A：`mira_deployment_pose_shout_transparent_master.png`（透過PNG）。B：`mira_deployment_pose_shout_composite_sample.jpg`（Aと同一寸法・配置で暗青灰背景に合成）。
+- アルファ統計：完全透明635,710px、部分透明936,293px、不透明513px。既存の細かな半透明境界を保持。合成サンプルを作成。
+- 2枚提出ルールを再適用。試作差分で正式マスター未承認。
