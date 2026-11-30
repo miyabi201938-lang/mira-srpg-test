@@ -1473,12 +1473,10 @@ function showCurrentSituation(){
 
 intermissionOpen=false;systemMenuOpen=false;
 
-let old=document.querySelector("#intermissionPanel");if(old)old.remove();
-
 mapViewport.style.display="none";document.querySelector("#actionButtons").style.display="none";document.querySelector("#turnControlsRow").style.display="none";info.style.display="none";
 
-const panel=document.createElement("div");panel.id="intermissionPanel";
-
+let panel=document.querySelector("#intermissionPanel");
+if(!panel){panel=document.createElement("div");panel.id="intermissionPanel";game.appendChild(panel);}
 panel.innerHTML=`
 
 <h3>現在の状況</h3><p>第${stageNumber}戦</p>
@@ -1497,19 +1495,16 @@ panel.innerHTML=`
 
 <button class="intermission-start" id="situationStart">戦闘開始</button><button id="situationBack">準備に戻る</button>`;
 
-game.appendChild(panel);
-
+panel.style.display="block";
 panel.querySelector("#situationStart").onclick=()=>{
-
-// インターミッションから戦闘へ進む際、前画面のカメラ処理フラグが残っていても開始を妨げない。
 cameraBusy=false;cameraSkipRequested=false;
 panel.remove();intermissionOpen=false;mapViewport.style.display="block";document.querySelector("#actionButtons").style.display="flex";document.querySelector("#turnControlsRow").style.display="flex";info.style.display="block";
-console.info("[Battle] 戦闘開始ボタン押下：startStage()");startStage().catch(err=>console.error("[Battle] 戦闘開始失敗",err));
-
+console.info("[Battle] 条件画面の戦闘開始ボタン：startStage()");
+startStage().catch(err=>console.error("[Battle] 戦闘開始失敗",err));
 };
-
 panel.querySelector("#situationBack").onclick=()=>showIntermission();
 
+}
 } function animateBattlefieldOverview(captain){
 
 return new Promise(resolve=>{
