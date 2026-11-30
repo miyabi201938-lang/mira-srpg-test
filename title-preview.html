@@ -140,6 +140,10 @@ function flashMenuButton(btn){
 const overlay=document.getElementById('overlay'),story=document.getElementById('story'),next=document.getElementById('next'),back=document.getElementById('back'),skipIntro=document.getElementById('skipIntro');
 let introTimers=[];
 function clearIntroTimers(){introTimers.forEach(clearTimeout);introTimers=[];}
+// iOS等の自動再生制限対策：ストーリー表示中の最初のタップでストーリー曲を開始
+function startStoryBgmFromGesture(){const storyBgm=document.getElementById('storyBgm');if(!bgmOn||!storyBgm||!story.textContent.includes('戦乱続くエルノヴァ大陸'))return;storyBgm.volume=.62;storyBgm.play().catch(()=>{});}
+document.addEventListener('click',startStoryBgmFromGesture,{capture:true});
+document.addEventListener('touchend',startStoryBgmFromGesture,{capture:true,passive:true});
 function showIntermissionMock(){clearIntroTimers();const storyBgm=document.getElementById('storyBgm');if(storyBgm){storyBgm.pause();storyBgm.currentTime=0;}const intermissionBgm=document.getElementById('intermissionBgm');if(intermissionBgm){intermissionBgm.pause();intermissionBgm.currentTime=0;if(bgmOn){intermissionBgm.volume=.62;intermissionBgm.play().catch(()=>{});}}story.classList.remove('fadeOut');story.style.display='none';next.classList.remove('show');skipIntro.classList.remove('show');document.getElementById('intermissionMock').style.display='flex';document.querySelectorAll('#intermissionMock [data-prep]').forEach(btn=>btn.onclick=()=>{document.getElementById('intermissionMessage').textContent=btn.dataset.prep+'は、今後の更新で機能を追加する予定です。';});document.getElementById('intermissionSystem').onclick=()=>{document.getElementById('intermissionMessage').textContent='システムメニュー（仮画面）';};document.getElementById('intermissionStart').onclick=()=>{window.location.href='index.html?battlePreview=1&battlePreviewBgm='+ (bgmOn?'1':'0');};}
 function startMenuTransition(btn,callback){
  if(menuTransitionBusy)return;
