@@ -11,7 +11,7 @@ const storyBgm=new Audio("https://raw.githubusercontent.com/miyabi201938-lang/mi
 const intermissionBgm=new Audio("https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-public/main/%E3%82%A4%E3%83%B3%E3%82%BF%E3%83%BC%E3%83%9F%E3%83%83%E3%82%B7%E3%83%A7%E3%83%B3.mp3");
 const battleBgm=new Audio("https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-public/main/Iron%20%26%20Dust%20-%20Instrumental%20Take%202.mp3");
 titleBgm.loop=true;storyBgm.loop=true;intermissionBgm.loop=true;battleBgm.loop=true;titleBgm.volume=0.55;storyBgm.volume=0.5;intermissionBgm.volume=0.5;battleBgm.volume=0.5;
-let musicEnabled=new URLSearchParams(window.location.search).get("battlePreviewBgm")==="1";let musicScene="title";let musicPausedByLifecycle=false;
+const battlePreviewBgmParam=new URLSearchParams(window.location.search).get("battlePreviewBgm");let musicEnabled=battlePreviewBgmParam===null?true:battlePreviewBgmParam==="1";let musicScene="title";let musicPausedByLifecycle=false;
 function stopTitleBgm(){titleBgm.pause();titleBgm.currentTime=0;}
 function stopStoryBgm(){storyBgm.pause();storyBgm.currentTime=0;}
 function stopIntermissionBgm(){intermissionBgm.pause();intermissionBgm.currentTime=0;}
@@ -19,16 +19,16 @@ function stopBattleBgm(){battleBgm.pause();battleBgm.currentTime=0;}
 function getSceneTrack(){return musicScene==="title"?titleBgm:musicScene==="intermission"?intermissionBgm:musicScene==="battle"?battleBgm:storyBgm;}
 function stopAllBgm(){stopTitleBgm();stopStoryBgm();stopIntermissionBgm();stopBattleBgm();}
 function pauseAllBgmPreservePosition(){titleBgm.pause();storyBgm.pause();intermissionBgm.pause();battleBgm.pause();}
-function setMusicScene(scene){if(scene===musicScene){if(musicEnabled&&!musicPausedByLifecycle)getSceneTrack().play().catch(()=>{});return;}musicScene=scene;stopAllBgm();if(musicEnabled&&!musicPausedByLifecycle)getSceneTrack().play().catch(()=>{});}
+function tryPlaySceneBgm(reason){if(!musicEnabled||musicPausedByLifecycle)return;const track=getSceneTrack();track.play().then(()=>{console.info("[BGM] 再生開始",musicScene,reason);}).catch(err=>{console.warn("[BGM] 再生失敗",musicScene,reason,err);});}\nfunction setMusicScene(scene){if(scene===musicScene){tryPlaySceneBgm("scene-refresh");return;}musicScene=scene;stopAllBgm();tryPlaySceneBgm("scene-change");}\n[titleBgm,storyBgm,intermissionBgm,battleBgm].forEach((track)=>{track.addEventListener("error",()=>console.error("[BGM] 音源読み込み失敗",track.src,track.error));track.addEventListener("canplay",()=>console.info("[BGM] 音源準備完了",track.src));});
 // プレビュー戦闘BGM：スマホの自動再生制限を回避し、最初の操作で戦闘曲を再生
 const battlePreviewMode=new URLSearchParams(window.location.search).get("battlePreview")==="1";
-function startBattleBgmFromGesture(){if(!battlePreviewMode||!musicEnabled||musicScene!=="battle"||musicPausedByLifecycle)return;battleBgm.play().catch(()=>{});}
+function startBattleBgmFromGesture(){if(!battlePreviewMode||!musicEnabled||musicScene!=="battle"||musicPausedByLifecycle)return;tryPlaySceneBgm("user-gesture-fallback");}
 document.addEventListener("pointerdown",startBattleBgmFromGesture,{capture:true,once:true});
 document.addEventListener("touchstart",startBattleBgmFromGesture,{capture:true,once:true,passive:true});
-function makeMusicButton(){const b=document.createElement("button");b.className="music-toggle";b.type="button";function update(){b.textContent="♫";b.title=musicEnabled?"BGM ON":"BGM OFF";b.setAttribute("aria-label",b.title);b.style.opacity=musicEnabled?"1":"0.55";}update();b.onclick=()=>{musicEnabled=!musicEnabled;if(musicEnabled&&!musicPausedByLifecycle)getSceneTrack().play().catch(()=>{});else if(!musicEnabled)stopAllBgm();update();};return b;}
+function makeMusicButton(){const b=document.createElement("button");b.className="music-toggle";b.type="button";function update(){b.textContent="♫";b.title=musicEnabled?"BGM ON":"BGM OFF";b.setAttribute("aria-label",b.title);b.style.opacity=musicEnabled?"1":"0.55";}update();b.onclick=()=>{musicEnabled=!musicEnabled;if(musicEnabled&&!musicPausedByLifecycle)tryPlaySceneBgm("music-toggle-on");else if(!musicEnabled)stopAllBgm();update();};return b;}
 /* アプリがバックグラウンドへ移動したら停止し、戻ったら現在画面の曲を再開 */
 function suspendMusicForLifecycle(){if(musicPausedByLifecycle)return;musicPausedByLifecycle=true;pauseAllBgmPreservePosition();}
-function resumeMusicForLifecycle(){if(!musicPausedByLifecycle)return;musicPausedByLifecycle=false;if(musicEnabled)getSceneTrack().play().catch(()=>{});}
+function resumeMusicForLifecycle(){if(!musicPausedByLifecycle)return;musicPausedByLifecycle=false;tryPlaySceneBgm("resume-after-background");}
 document.addEventListener("visibilitychange",()=>{if(document.hidden)suspendMusicForLifecycle();else resumeMusicForLifecycle();});
 window.addEventListener("pagehide",suspendMusicForLifecycle);
 window.addEventListener("pageshow",()=>{if(!document.hidden)resumeMusicForLifecycle();});
