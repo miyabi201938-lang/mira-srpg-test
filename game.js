@@ -1502,7 +1502,7 @@ panel.remove();intermissionOpen=false;mapViewport.style.display="block";document
 console.info("[Battle] 条件画面の戦闘開始ボタン：startStage()");
 startStage().catch(err=>console.error("[Battle] 戦闘開始失敗",err));
 };
-panel.querySelector("#situationBack").onclick=()=>showIntermission();
+panel.querySelector("#situationBack").onclick=()=>{console.info("[Battle] 準備に戻る：タイトルプレビューのインターミッションへ戻る");window.history.back();};
 
 }
 
