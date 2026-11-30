@@ -946,3 +946,11 @@
 - A：`mira_deployment_underarm_white_restarted_master.png`。B：`mira_deployment_underarm_white_restarted_sample.jpg`（同じ1254×1254px素材を暗青灰色背景へ合成）。
 - アルファ統計：透明680,602px／部分透明25,367px／不透明866,547px。合成画像で対象箇所と輪郭を確認。
 - ただし対象布の境界は画像から推定した局所範囲であり、ユーザーの最終確認待ち。正式マスター未承認。
+
+
+## 2026-11-30 出撃ポーズ：輪郭の白マット色を再補正
+- ユーザー指摘：周囲の輪郭に白色が残っている。
+- 対象 `mira_deployment_underarm_white_restarted_master.png` のRGBAを直接処理。透明度/輪郭形状は完全保持し、部分透明ピクセルのRGBを近傍の完全不透明人物画素色に置換して白マット色を除去。絵の内容・ポーズ・サイズ変更なし。
+- A：`mira_deployment_underarm_white_edgefix.png`（透過RGBA）。B：`mira_deployment_underarm_white_edgefix_sample.jpg`（Aを同一寸法/配置で暗青灰色背景に合成）。1254×1254px。
+- Alphaチャンネルは元画像と完全一致を検証。輪郭RGBの白縁補正のみ。
+- 正式マスター未承認。
