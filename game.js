@@ -1495,7 +1495,10 @@ game.appendChild(panel);
 
 panel.querySelector("#situationStart").onclick=()=>{
 
-panel.remove();intermissionOpen=false;mapViewport.style.display="block";document.querySelector("#actionButtons").style.display="flex";document.querySelector("#turnControlsRow").style.display="flex";info.style.display="block";startStage();
+// インターミッションから戦闘へ進む際、前画面のカメラ処理フラグが残っていても開始を妨げない。
+cameraBusy=false;cameraSkipRequested=false;
+panel.remove();intermissionOpen=false;mapViewport.style.display="block";document.querySelector("#actionButtons").style.display="flex";document.querySelector("#turnControlsRow").style.display="flex";info.style.display="block";
+console.info("[Battle] 戦闘開始ボタン押下：startStage()");startStage().catch(err=>console.error("[Battle] 戦闘開始失敗",err));
 
 };
 
