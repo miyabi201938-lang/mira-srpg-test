@@ -421,3 +421,11 @@
 - `game.js` コミット：`2020ff7bb9ca3d8b8d99b9a4dee4cef010b2b6ec`。
 - `index.html` cache-bustコミット：`1fcc846763e1abb51337198082b89bfac1337880`。
 - GitHub再取得でコード反映確認予定。iPhone Safariでの実機BGM再生テストは未実施。
+
+
+## 2026-11-30 戦闘マップ見渡しカメラ演出の復旧
+- BGM先読みiframeの追加後、iframe内でbattlePreview起動時に `startStage()` が自動実行され、非表示中にカメラの見渡しアニメーションが消化されてしまう原因を確認。
+- `preload=1` の場合は読み込み時に戦闘開始・カメラ演出を走らせず待機。タイトル側の戦闘開始ボタンでiframe表示後、カメラ演出付き `startStage()` を呼ぶよう変更。
+- BGMは引き続きタイトル側ユーザー操作から先に起動するため、iOS自動再生対策は維持。
+- game.js commit `a15951c411ac3fc207c20e678a22ee19642b484a`; title-preview.html commit `86fe128365e646bd63059bc339530f77df42e314`; index.html cache-bust commit `5ea8269f94b7cc0ef55b72790f645c7fa9b743dc`。
+- GitHub再取得で変更確認予定。実機でのカメラ演出確認は未実施。
