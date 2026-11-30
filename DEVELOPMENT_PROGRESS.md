@@ -904,3 +904,11 @@
 - A：`mira_deployment_pose_shout_transparent_master_underarm_white_v2.png`（RGBA）。B：`mira_deployment_pose_shout_composite_sample_underarm_white_v2.jpg`（A同一寸法・配置で暗青灰色背景合成）。
 - Alpha統計：透明646,570px、部分透明31,742px、不透明894,204px。合成サンプルを目視確認し、首/髪間checker残留を追加除去。
 - 画像編集生成のため、指定箇所以外の細部完全保持は保証しない。正式マスター未承認。
+
+
+## 2026-11-30 髪輪郭の白縁軽減：元透過マスター直接処理
+- ユーザー指示：「もうちょい、髪の輪郭の透過処理漏れ、直して」。対象は `mira_deployment_pose_shout_transparent_master_underarm_white_v2.png`。
+- 元RGBA画像を直接編集。髪を含む外周の部分透明ピクセルのRGB色を最寄りの不透明人物画素から補正し、縁の白マット色を低減。輪郭 alpha の極細帯を軽く平滑化。ポーズ/描画内容/キャンバスは変更なし。
+- A：`mira_deployment_hair_outline_refined_v3.png`（透過RGBA）。B：`mira_deployment_hair_outline_refined_v3_composite.jpg`（Aと同じサイズ/配置で暗青灰背景へ合成）。1254×1254px。
+- Alpha統計：完全透明646,570px、部分透明31,742px、完全不透明894,204px。合成サンプルを実際に開き、髪外周の白縁を目視確認。
+- 試作版、正式マスター未承認。
