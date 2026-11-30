@@ -873,3 +873,11 @@
 - A：`mira_front_deployment_pony_reduced_transparent_neckfix2.png`。B：`mira_front_deployment_pony_reduced_composite_neckfix2.jpg`（同一素材・同寸法・同位置、暗青灰背景合成）。
 - 更新後アルファ：透明692,817px／部分透明443px／不透明879,256px。拡大合成で右首横の白灰残留を再確認し、除去を確認。
 - 未承認の作業版。
+
+
+## 2026-11-30 出撃ポーズ：髪輪郭の微細フェザー調整（元透過マスターから局所処理）
+- ユーザー指示：髪の輪郭も目立たなくする。
+- 直前の出撃ポーズ透過マスター `mira_front_deployment_pony_reduced_transparent_neckfix2.png` を直接使用。人物再生成・縮尺変更なし。外周2px程度の境界帯に限定しalphaを軽くGaussian feather（sigma 0.65）で調整。内部画素はそのまま保持。
+- A：`mira_front_deployment_hair_outline_soft_transparent.png`（RGBA）。B：`mira_front_deployment_hair_outline_soft_composite.jpg`（Aと同じ素材/サイズ/配置で暗青灰背景合成）。1254×1254px。
+- Alpha統計：透明682,147px、部分透明25,367px、不透明881,451px。背景合成を目視確認、髪外周の白縁を目立ちにくくする狙い。
+- 試作作業版、正式採用未承認。
