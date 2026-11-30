@@ -920,3 +920,10 @@
 - A：`mira_deployment_hair_alpha_smooth_v4.png`（RGBA透過）。B：`mira_deployment_hair_alpha_smooth_v4_composite.jpg`（同一サイズ・位置、暗青灰背景合成）。1254×1254px。
 - Alpha実測：透明646,560px／部分透明31,758px／不透明894,198px。合成画像を開いて輪郭を確認。前版よりalpha境界の階段状/孤立ノイズを平滑化。
 - 正式マスター未承認。
+
+
+## 2026-11-30 顔内・頬周辺への透過侵入を修正 v6
+- ユーザー指摘：顔の中など、透過処理が入り込んでいる。
+- v4透過画像と背景合成を拡大確認。頬左右、髪/顔/襟に接する内部ポケットに透明穴/チェッカー残留を確認。該当局所領域2948pxをRGB inpaintで色補修し、アルファを不透明に修正。キャンバス1254×1254維持。
+- A：`mira_deployment_face_alpha_holes_fixed_v6.png`。B：`mira_deployment_face_alpha_holes_fixed_v6_composite.jpg`（同一素材/サイズ/配置、暗青灰背景合成）。
+- Alpha実測：透明644,600px／部分透明30,770px／不透明897,146px。合成画像の顔/頬周辺を拡大確認。頬脇の穴を修復したが、RGB inpaint部に色再構成の痕跡があるため、ユーザー確認待ち・正式マスター未承認。
