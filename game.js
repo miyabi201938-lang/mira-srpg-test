@@ -26,6 +26,7 @@ function setMusicScene(scene){if(scene===musicScene){tryPlaySceneBgm("scene-refr
 const battlePreviewMode=new URLSearchParams(window.location.search).get("battlePreview")==="1";
 function startBattleBgmFromGesture(){if(!battlePreviewMode||musicPausedByLifecycle)return;musicEnabled=!!arguments[0];musicScene="battle";stopAllBgm();if(musicEnabled){battleBgm.volume=.5;battleBgm.play().then(()=>console.info("[BGM] title click gesture battle start")).catch(err=>console.warn("[BGM] gesture bridge playback failed",err));}else console.info("[BGM] disabled by title preview toggle");}
 window.startBattleBgmFromTitleGesture=startBattleBgmFromGesture;
+window.startBattleStageFromTitle=function(){if(!battlePreviewMode)return;startStage().catch(err=>console.error('[Battle] title gesture stage start failed',err));};
 document.addEventListener("pointerdown",startBattleBgmFromGesture,{capture:true,once:true});
 document.addEventListener("touchstart",startBattleBgmFromGesture,{capture:true,once:true,passive:true});
 function makeMusicButton(){const b=document.createElement("button");b.className="music-toggle";b.type="button";function update(){b.textContent="♫";b.title=musicEnabled?"BGM ON":"BGM OFF";b.setAttribute("aria-label",b.title);b.style.opacity=musicEnabled?"1":"0.55";}update();b.onclick=()=>{musicEnabled=!musicEnabled;if(musicEnabled&&!musicPausedByLifecycle)tryPlaySceneBgm("music-toggle-on");else if(!musicEnabled)stopAllBgm();update();};return b;}
@@ -2165,7 +2166,7 @@ info.innerHTML="<p>ユニットを選択してね。</p>";refresh();centerMap();
 
 /* title-preview側で戦況・勝敗条件を表示済み。battlePreview起動は条件画面を再表示せず戦場へ直行 */
 if(new URLSearchParams(window.location.search).get("battlePreview")==="1"){
-startStage();
+if(new URLSearchParams(window.location.search).get("preload")!=="1")startStage();
 }else{
 /* 起動時は戦場ではなくタイトル画面を表示 */
 showTitleScreen();
