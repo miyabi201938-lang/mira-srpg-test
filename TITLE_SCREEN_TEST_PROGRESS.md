@@ -404,3 +404,10 @@
 - `game.js` コミット：`af1dd16ab762b4dd2c874ff74567ac84124f059c`。
 - `index.html` のgame.jsキャッシュ識別子も更新：`game.js?v=20261130-1814-conditionfix3`。
 - GitHub再取得で変更確認予定。実機確認は未実施。
+
+
+## 2026-11-30 条件画面の二重表示・遷移不具合：実機確認完了
+- 旧インターミッションの「戦いへ」から旧 `showCurrentSituation()` が呼ばれる経路を修正し、条件画面の表示を新 `title-preview.html` 側に一本化。
+- `index.html` の `game.js` 読み込みURLもキャッシュ識別子更新済み。
+- ユーザーによるiPhone実機テストで、今回は条件画面を二重表示せず戦闘開始まで進めることを確認。修正完了として記録。
+- 修正コミット：`af1dd16ab762b4dd2c874ff74567ac84124f059c`（game.js）、`89c728a7d253c918a4611bbdc05e2652e0a44a91`（index.html）。
