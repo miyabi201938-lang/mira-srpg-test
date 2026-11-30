@@ -794,3 +794,11 @@
 - A：`mira_command_pony_volume_slightly_reduced_transparent.png`（1199×1312）B：`mira_command_pony_volume_slightly_reduced_composite.png`（同一素材・同寸法・同位置で暗色背景へ実合成）。
 - アルファ統計：完全透明622,367px、部分透明20,677px、完全不透明930,044px。上角透明、下角はマント領域のため不透明。合成サンプルを目視確認。
 - 正式マスター登録は未。ユーザー確認待ち。
+
+
+## 2026-11-30 出撃号令バストアップ：頬と髪の囲まれ領域・輪郭の透過漏れ再修正
+- ユーザー指摘：左頬と髪に囲まれた場所、髪輪郭に透過処理漏れがある。
+- 既存透過マスターを確認し、頭部領域内の明るい無彩色の残留ピクセルを顔・目の保護範囲を避けてアルファ減衰。境界マスクを軽くぼかし、RGBの白マットも少量補正。人物の描き直しはなし。
+- 修正版A：`mira_command_pony_volume_slightly_reduced_transparent_corrected.png`（RGBA透過保存マスター）。修正版B：`mira_command_pony_volume_slightly_reduced_composite_corrected.jpg`（Aと同一サイズ・位置で青灰色背景に実合成）。1199×1312px。
+- アルファ統計：透明622,367px、部分透明20,786px、不透明929,935px。四隅は上2角alpha=0、下2角はマント/人物が占有するためalpha=255。
+- 合成画像で頭部周辺、左頬と髪の隙間、髪先を確認。なお完全除去の最終目視はユーザー確認待ち。正式マスター未承認。
