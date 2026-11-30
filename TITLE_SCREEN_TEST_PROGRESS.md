@@ -411,3 +411,13 @@
 - `index.html` の `game.js` 読み込みURLもキャッシュ識別子更新済み。
 - ユーザーによるiPhone実機テストで、今回は条件画面を二重表示せず戦闘開始まで進めることを確認。修正完了として記録。
 - 修正コミット：`af1dd16ab762b4dd2c874ff74567ac84124f059c`（game.js）、`89c728a7d253c918a4611bbdc05e2652e0a44a91`（index.html）。
+
+
+## 2026-11-30 戦闘マップ移行時のBGM自動再生対策（プリロード＋操作連携）
+- 条件画面の「戦闘開始」クリックで別ページ遷移すると、iOS Safariの再生許可が移行先へ引き継がれず、戦闘マップで最初のタップが必要になる問題に対応。
+- `title-preview.html` に非表示の戦闘マップiframeを先行読み込み。戦闘開始のユーザー操作中にiframe内のBGM再生関数を直接呼び、battleBgmを再生してからiframeを表示する構成へ変更。ページ全体の遷移を避け、BGMのユーザー操作許可を利用する。
+- BGM OFFの場合は同じ操作で再生を起動しない。ゲーム側BGM設定もgesture bridgeでON/OFF状態を反映。
+- `title-preview.html` コミット：`98295f34df0e6519921d123cd43179b6a8d46b89`。
+- `game.js` コミット：`2020ff7bb9ca3d8b8d99b9a4dee4cef010b2b6ec`。
+- `index.html` cache-bustコミット：`1fcc846763e1abb51337198082b89bfac1337880`。
+- GitHub再取得でコード反映確認予定。iPhone Safariでの実機BGM再生テストは未実施。
