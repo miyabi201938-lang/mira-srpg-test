@@ -1577,7 +1577,7 @@ refresh();
 if(window.frameElement)window.frameElement.style.visibility="visible";
 
 /* スマホ：ミラの初期位置を見せてからカメラ全景へ */
-if(window.innerWidth<=700&&captain){await new Promise(resolve=>setTimeout(resolve,900));await animateBattlefieldOverview(captain);}
+if(window.innerWidth<=700&&captain){await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));await new Promise(resolve=>setTimeout(resolve,1500));await animateBattlefieldOverview(captain);}
 
 cameraBusy=false;cameraSkipRequested=false;info.innerHTML="<p>戦闘開始。ユニットを選択してね。</p>";refresh();
 
