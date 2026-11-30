@@ -20,6 +20,11 @@ function getSceneTrack(){return musicScene==="title"?titleBgm:musicScene==="inte
 function stopAllBgm(){stopTitleBgm();stopStoryBgm();stopIntermissionBgm();stopBattleBgm();}
 function pauseAllBgmPreservePosition(){titleBgm.pause();storyBgm.pause();intermissionBgm.pause();battleBgm.pause();}
 function setMusicScene(scene){if(scene===musicScene){if(musicEnabled&&!musicPausedByLifecycle)getSceneTrack().play().catch(()=>{});return;}musicScene=scene;stopAllBgm();if(musicEnabled&&!musicPausedByLifecycle)getSceneTrack().play().catch(()=>{});}
+// プレビュー戦闘BGM：スマホの自動再生制限を回避し、最初の操作で戦闘曲を再生
+const battlePreviewMode=new URLSearchParams(window.location.search).get("battlePreview")==="1";
+function startBattleBgmFromGesture(){if(!battlePreviewMode||!musicEnabled||musicScene!=="battle"||musicPausedByLifecycle)return;battleBgm.play().catch(()=>{});}
+document.addEventListener("pointerdown",startBattleBgmFromGesture,{capture:true,once:true});
+document.addEventListener("touchstart",startBattleBgmFromGesture,{capture:true,once:true,passive:true});
 function makeMusicButton(){const b=document.createElement("button");b.className="music-toggle";b.type="button";function update(){b.textContent="♫";b.title=musicEnabled?"BGM ON":"BGM OFF";b.setAttribute("aria-label",b.title);b.style.opacity=musicEnabled?"1":"0.55";}update();b.onclick=()=>{musicEnabled=!musicEnabled;if(musicEnabled&&!musicPausedByLifecycle)getSceneTrack().play().catch(()=>{});else if(!musicEnabled)stopAllBgm();update();};return b;}
 /* アプリがバックグラウンドへ移動したら停止し、戻ったら現在画面の曲を再開 */
 function suspendMusicForLifecycle(){if(musicPausedByLifecycle)return;musicPausedByLifecycle=true;pauseAllBgmPreservePosition();}
