@@ -26,6 +26,11 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090b;col
 #overlay.show{display:flex}
 #story{transition:opacity 2.4s ease;opacity:1;color:#d9b65d;font-family:"Yu Mincho",serif;font-weight:900;font-size:clamp(24px,5.6vw,58px);text-shadow:0 0 8px #8c5b16,0 0 22px #3d2608,2px 3px 2px #000;letter-spacing:.08em}
 #story.fadeOut{opacity:0}
+#story.prologueLine.fadeOut{opacity:1!important;animation:prologueSandWipe 2.8s ease-in forwards;clip-path:inset(0 0 0 0);position:relative;}
+#story.prologueLine.fadeOut::after{content:"";position:absolute;inset:-18% 0;background-image:radial-gradient(circle,rgba(220,190,135,.85) 0 1px,transparent 1.7px),radial-gradient(circle,rgba(180,145,95,.7) 0 1.4px,transparent 2px),radial-gradient(circle,rgba(245,220,170,.65) 0 1px,transparent 1.6px);background-size:19px 23px,31px 29px,13px 17px;background-position:0 0,9px 7px,4px 12px;opacity:.9;pointer-events:none;animation:prologueSandDrift 2.8s ease-out forwards;}
+@keyframes prologueSandWipe{0%{clip-path:inset(0 0 0 0);filter:brightness(1)}100%{clip-path:inset(0 0 0 100%);filter:brightness(.45)}}
+@keyframes prologueSandDrift{0%{transform:translateX(0);opacity:0}20%{opacity:.85}100%{transform:translateX(-35px);opacity:0}}
+
 #story.prologueLine{max-width:none;width:96%;min-height:0;white-space:nowrap;font-size:clamp(20px,5.6vw,58px);letter-spacing:.08em;color:#e0b95b;font-weight:900;text-shadow:0 0 9px #b27a24,0 0 24px #5e3a0d,2px 3px 2px #000}
 #story.prologueLine{max-width:none;width:96%;min-height:0;white-space:nowrap;font-size:clamp(12px,2.5vw,38px);letter-spacing:.02em;line-height:1.4;transition:opacity 5.5s ease}
 #story{max-width:850px;font-family:"Yu Mincho",serif;font-size:clamp(18px,3vw,32px);line-height:2;white-space:pre-line;color:#e9dfcc;text-shadow:0 1px 7px #000;min-height:30vh}
