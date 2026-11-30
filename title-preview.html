@@ -148,10 +148,12 @@ function flashMenuButton(btn){
 const overlay=document.getElementById('overlay'),story=document.getElementById('story'),next=document.getElementById('next'),back=document.getElementById('back'),skipIntro=document.getElementById('skipIntro');
 let introTimers=[];
 let worldStoryActive=false;
+let prologueReady=false;
 function clearIntroTimers(){introTimers.forEach(clearTimeout);introTimers=[];}
 // iOS対策：世界情勢ストーリー開始後、最初の操作でBGMを再試行（文字の表示途中でも有効）
 function startStoryBgmFromGesture(){if(!worldStoryActive||!bgmOn||activeBgmTrack!==storyBgm)return;storyBgm.play().catch(err=>console.warn('[Story BGM] 再生失敗',err));}
 document.addEventListener('click',startStoryBgmFromGesture,{capture:true});
+document.addEventListener('click',e=>{if(prologueReady&&story.classList.contains('prologueLine')&&!story.classList.contains('fadeOut'))fadeOutPrologueAndOpenStory();},{capture:true});
 document.addEventListener('touchend',startStoryBgmFromGesture,{capture:true,passive:true});
 function showIntermissionMock(){clearIntroTimers();const storyBgm=document.getElementById('storyBgm'),intermissionBgm=document.getElementById('intermissionBgm');if(intermissionBgm)setPreviewScene(intermissionBgm);story.classList.remove('fadeOut');story.style.display='none';next.classList.remove('show');skipIntro.classList.remove('show');document.getElementById('intermissionMock').style.display='flex';document.querySelectorAll('#intermissionMock [data-prep]').forEach(btn=>btn.onclick=()=>{document.getElementById('intermissionMessage').textContent=btn.dataset.prep+'は、今後の更新で機能を追加する予定です。';});document.getElementById('intermissionSystem').onclick=()=>{document.getElementById('intermissionMessage').textContent='システムメニュー（仮画面）';};document.getElementById('intermissionStart').onclick=()=>{stopAllPreviewBgm();window.location.href='index.html?battlePreview=1&battlePreviewBgm='+ (bgmOn?'1':'0');};}
 function startMenuTransition(btn,callback){
@@ -186,14 +188,15 @@ function openPrologueLine(){
  // 序文中はBGMなし。長い自動待機を廃止し、ユーザーのタップを次画面BGM再生の許可に使う。
  setPreviewScene(null);
  overlay.classList.add('show');back.classList.add('show');next.classList.remove('show');skipIntro.classList.add('show');clearIntroTimers();
+ prologueReady=false;
  story.className='prologueLine';story.style.opacity='1';story.textContent='';
  const line='誇りと信念の鎮魂のため、ここに記す';
  let i=0;
- function typeLine(){if(i<line.length){const ch=line[i++];const span=document.createElement('span');span.textContent=ch;span.style.setProperty('--char-index',i-1);story.appendChild(span);typewriterTick();introTimers.push(setTimeout(typeLine,ch==='、'||ch==='。'||ch==='！'||ch==='？'?420:270));}else{next.textContent='タップして進む';next.classList.add('show');}}
+ function typeLine(){if(i<line.length){const ch=line[i++];const span=document.createElement('span');span.textContent=ch;span.style.setProperty('--char-index',i-1);story.appendChild(span);typewriterTick();introTimers.push(setTimeout(typeLine,ch==='、'||ch==='。'||ch==='！'||ch==='？'?420:270));}else{prologueReady=true;next.classList.remove('show');}}
  typeLine();
 }
 function fadeOutPrologueAndOpenStory(){
- if(!story.classList.contains('prologueLine')||story.classList.contains('fadeOut'))return;
+ if(!story.classList.contains('prologueLine')||story.classList.contains('fadeOut')||!prologueReady)return;
  clearIntroTimers();
  // タップ直後にストーリーBGMの再生を試み、iOSのユーザー操作許可を確保する。
  const storyBgm=document.getElementById('storyBgm');
