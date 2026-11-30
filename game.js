@@ -2161,9 +2161,9 @@ selected=null;selectedEnemy=null;currentTurn="ally";turn=1;pendingMove=null;move
 
 info.innerHTML="<p>ユニットを選択してね。</p>";refresh();centerMap();
 
-/* プレビュー用URLではタイトルを経由せず、元の仮戦闘画面を直接起動 */
+/* プレビュー用URLでも通常の戦闘準備フローを通す。戦いへ→条件画面→戦闘開始 */
 if(new URLSearchParams(window.location.search).get("battlePreview")==="1"){
-mapViewport.style.display="block";document.querySelector("#actionButtons").style.display="flex";document.querySelector("#turnControlsRow").style.display="flex";info.style.display="block";startStage();
+showIntermission();
 }else{
 /* 起動時は戦場ではなくタイトル画面を表示 */
 showTitleScreen();
