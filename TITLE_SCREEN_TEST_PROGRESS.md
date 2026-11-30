@@ -396,3 +396,11 @@
 - GitHub上の最新版 `game.js` のbattlePreview起動分岐は `startStage()` 直呼びで、`showCurrentSituation()` を呼ばないことを再確認。
 - 実機で二重表示が残るため、Safariが同じURLの古い `game.js` を保持している可能性を考え、`index.html` のスクリプトURLに新しいバージョン識別子を付けてキャッシュ更新を強制。
 - `index.html` コミット：`7b444cb10451322a7e95c8b0e98c393a0f2d87a4`。再取得で新URL確認。実機での再検証待ち。
+
+
+## 2026-11-30 条件画面の二重表示再修正（旧インターミッション経路）
+- 二重表示の原因を追加調査。`showCurrentSituation()` は旧 `game.js` インターミッションの「戦いへ」クリック処理から呼ばれていた。前回の修正ではbattlePreview起動分岐を直したが、旧インターミッション側のクリック処理が残っていた。
+- 旧インターミッションの「戦いへ」では条件画面を表示せず、条件画面を新title-preview側に一本化。旧経路では戦場へ直接進むよう変更。
+- `game.js` コミット：`af1dd16ab762b4dd2c874ff74567ac84124f059c`。
+- `index.html` のgame.jsキャッシュ識別子も更新：`game.js?v=20261130-1814-conditionfix3`。
+- GitHub再取得で変更確認予定。実機確認は未実施。
