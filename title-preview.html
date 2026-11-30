@@ -195,7 +195,7 @@ document.getElementById('options').addEventListener('click',e=>startMenuTransiti
 
 音量・画面設定は次の実装段階で接続します。`;next.classList.remove('show')}));
 
-skipIntro.addEventListener('click',()=>{chime();goToIntermissionTest();});
+skipIntro.addEventListener('click',()=>{if(window.confirm('オープニングをスキップしますか？')){chime();goToIntermissionTest();}});
 next.addEventListener('click',()=>{
  if(story.textContent.includes('戦乱続くエルノヴァ大陸')){
   const storyBgm=document.getElementById('storyBgm');if(storyBgm){storyBgm.pause();storyBgm.currentTime=0;}
