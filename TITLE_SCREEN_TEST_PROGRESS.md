@@ -237,3 +237,12 @@
 - 元ゲーム `game.js` のBGM管理はプレビュー用クエリで初期ON/OFFを設定。BGM ONで遷移した場合は既存 `startStage()` の `setMusicScene("battle")` が戦闘曲を再生し、OFFなら無音のまま。タイトル曲は停止して戦闘曲へ切替。
 - HTMLコミット：39222a78facce4812e23e6a7e383c3188ca461dc。JSコミット：fb90ead6d5a4688fe88b4e1b293b8e3dd8f1e562。
 - GitHub再取得でURLパラメータとBGM初期設定を確認。実ブラウザ音声テストは未実施。
+
+
+## 2026-11-30 BGM配置の整理（ストーリー／インターミッション／戦闘）
+- `Storm Before the Battle.mp3` は「戦乱続くエルノヴァ大陸に…」の世界情勢ストーリー場面専用に維持。
+- ストーリーからインターミッションへ進む時、Stormを停止し、既存の「インターミッション」BGMを再生する（BGM ON時のみ）。タイトルBGMも停止。
+- 「戦いへ」は従来の `index.html?battlePreview=1&battlePreviewBgm=...` への遷移を維持。戦闘側の既存 `game.js` の戦闘BGM切替（`startStage()` → `setMusicScene("battle")`）を使う。
+- タイトルに戻る時はストーリー／インターミッションBGMを停止し、タイトルBGMのみ設定ONなら再開。
+- HTMLをGitHub mainに更新し、再取得で音源タグ・遷移・停止／再生処理を確認。ブラウザ実機で音声動作は未テスト（自動再生制限の影響を受ける可能性あり）。
+- HTMLコミット：dd76b44ef9656a71f2e60ff55a8adbe42f61051f。
