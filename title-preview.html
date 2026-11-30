@@ -23,6 +23,8 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090b;col
 #stage{transition:opacity 1.15s ease}#stage.titleFade{opacity:0}#screen.transitionLock{pointer-events:none}
 #overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.9);padding:6vw;text-align:center}
 #overlay.show{display:flex}
+#story{transition:opacity 1.6s ease;opacity:1}#story.fadeOut{opacity:0}
+#story.prologueLine{max-width:none;width:94%;min-height:0;white-space:nowrap;font-size:clamp(12px,3.2vw,30px);letter-spacing:.04em}
 #story{max-width:850px;font-family:"Yu Mincho",serif;font-size:clamp(18px,3vw,32px);line-height:2;white-space:pre-line;color:#e9dfcc;text-shadow:0 1px 7px #000;min-height:30vh}
 #next{margin-top:28px;padding:12px 28px;background:#18130c;border:1px solid #b98a3d;border-radius:5px;color:#f0d69a;font-size:16px;letter-spacing:.12em;display:none}
 #next.show{display:inline-block}
@@ -128,6 +130,30 @@ function startMenuTransition(btn,callback){
   },650);
  },320);
 }
+function typewriterTick(){
+ if(!seOn)return;
+ try{
+  audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==="suspended")audioCtx.resume();
+  const t=audioCtx.currentTime,o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.type="square";o.frequency.setValueAtTime(1250+Math.random()*300,t);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.025,t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+.025);
+  o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+.028);
+ }catch(e){}
+}
+function openPrologueLine(){
+ titleBgm.pause();titleBgm.currentTime=0;bgmOn=false;
+ bgmToggle.textContent='♫ BGM：OFF';bgmToggle.classList.remove('is-on');bgmToggle.classList.add('is-off');
+ overlay.classList.add('show');back.classList.add('show');next.classList.remove('show');
+ story.className='prologueLine';story.style.opacity='1';story.textContent='';
+ const line='誇りと信念の鎮魂のため、ここに記す';
+ let i=0;
+ function typeLine(){
+  if(i<line.length){story.textContent+=line[i++];typewriterTick();setTimeout(typeLine,105);}
+  else next.classList.add('show');
+ }
+ typeLine();
+}
 function openStory(){
  overlay.classList.add('show');back.classList.add('show');next.classList.remove('show');story.textContent='';
  const lines=['誇りと信念の鎮魂歌として、ここに記す。','戦乱続くエルノヴァ大陸に、いまだかつてない戦乱が起ころうとしていた。'];
@@ -135,11 +161,16 @@ function openStory(){
  function type(){if(li>=lines.length){next.classList.add('show');return}if(ci<lines[li].length){story.textContent+=lines[li][ci++];setTimeout(type,65)}else{story.textContent+='\n\n';li++;ci=0;setTimeout(type,850)}}
  type();
 }
-document.getElementById('new').addEventListener('click',e=>startMenuTransition(e.currentTarget,openStory));
+document.getElementById('new').addEventListener('click',e=>startMenuTransition(e.currentTarget,openPrologueLine));
 document.getElementById('load').addEventListener('click',e=>startMenuTransition(e.currentTarget,()=>{overlay.classList.add('show');back.classList.add('show');story.textContent='LOAD GAME\n\nセーブデータ読み込み画面（テスト用）';next.classList.remove('show')}));
 document.getElementById('options').addEventListener('click',e=>startMenuTransition(e.currentTarget,()=>{overlay.classList.add('show');back.classList.add('show');story.textContent='OPTIONS\n\nタイトル画面テスト版\n\n音量・画面設定は次の実装段階で接続します。';next.classList.remove('show')}));
 
-next.addEventListener('click',()=>{chime();story.textContent='インターミッションへの接続テスト\n\nこの画面はタイトル演出の仮テストです。';next.classList.remove('show')});
+next.addEventListener('click',()=>{
+ if(story.classList.contains('prologueLine')){
+  next.classList.remove('show');story.classList.add('fadeOut');
+  setTimeout(()=>{story.classList.remove('fadeOut');story.className='';openStory();},1650);
+ }else{chime();story.textContent='インターミッションへの接続テスト\n\nこの画面はタイトル演出の仮テストです。';next.classList.remove('show')}
+});
 back.addEventListener('click',()=>{overlay.classList.remove('show');back.classList.remove('show');next.classList.remove('show');document.getElementById('stage').classList.remove('titleFade');menuTransitionBusy=false;document.querySelectorAll('.menuBtn').forEach(b=>{b.classList.remove('selected','menuFlash');b.disabled=false})});
 document.querySelectorAll('.menuBtn').forEach(btn=>{btn.addEventListener('mouseenter',()=>btn.classList.add('selected'));btn.addEventListener('mouseleave',()=>btn.classList.remove('selected'));btn.addEventListener('focus',()=>btn.classList.add('selected'));btn.addEventListener('blur',()=>btn.classList.remove('selected'))});
 </script>
