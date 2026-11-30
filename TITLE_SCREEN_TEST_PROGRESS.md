@@ -345,3 +345,10 @@
 - 「戻る」操作でタイトル画面へ戻る際、`activeBgmTrack` がストーリー／インターミッションBGMのまま残るため、OFF→ONで前画面の曲が再生される不具合を確認。
 - タイトルへ戻る処理内で `activeBgmTrack=titleBgm` を明示設定してからタイトルBGMを再生するよう修正。
 - `title-preview.html` コミット `980cd088fe988ffc533adb85d1015c155db77aeb`。再取得して該当コード確認済み。実機確認は未実施。
+
+
+## 2026-11-30 BGM ON/OFFを停止・再開方式へ変更
+- BGM OFF時は再生対象の `pause()` のみ呼び、再生位置をリセットしない。
+- BGM ON時は `activeBgmTrack` をそのまま再生し、`stopAllPreviewBgm()` を呼ばないため停止位置から再開。
+- 場面切替時の曲変更・リセット処理は既存のまま。
+- `title-preview.html` コミット `b1fab5200dbcdc30b5280c1065338a412d5e05e3`。再取得で切替コードを確認済み。実機テストは未実施。
