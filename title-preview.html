@@ -36,6 +36,8 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090b;col
 #story.fadeOut{opacity:0}
 #story.prologueLine.fadeOut{opacity:1!important;clip-path:none!important;animation:none!important;position:relative;}
 #story.prologueLine.fadeOut span{display:inline-block;position:relative;animation:prologueCharSand 620ms ease-out forwards;animation-delay:calc(var(--char-index)*65ms);}
+@keyframes prologueFadeLeftRight{to{opacity:0;transform:translateX(18px);filter:blur(2px)}}
+#story.prologueLine.fadeOut span{display:inline-block;position:relative;animation:prologueFadeLeftRight 420ms ease-out forwards;animation-delay:calc(var(--char-index)*42ms);}
 #story.prologueLine.fadeOut span::after{content:"";position:absolute;inset:0;background-image:radial-gradient(circle,rgba(220,190,135,.9) 0 1px,transparent 1.7px),radial-gradient(circle,rgba(180,145,95,.7) 0 1.4px,transparent 2px);background-size:11px 13px,17px 19px;opacity:0;pointer-events:none;animation:prologueCharDust 620ms ease-out forwards;animation-delay:calc(var(--char-index)*65ms);}
 @keyframes prologueCharSand{0%{opacity:1;transform:translateX(0) translateY(0);filter:blur(0)}100%{opacity:0;transform:translateX(9px) translateY(-4px);filter:blur(3px)}}
 @keyframes prologueCharDust{0%{opacity:0;transform:translateX(0)}35%{opacity:.85}100%{opacity:0;transform:translateX(12px) translateY(-7px)}}
@@ -181,14 +183,25 @@ function typewriterTick(){
 }
 function openPrologueLine(){
  worldStoryActive=false;
- // 序文はBGMなし。BGM設定状態は変更せず、タイトル曲だけ一時停止する。
+ // 序文中はBGMなし。長い自動待機を廃止し、ユーザーのタップを次画面BGM再生の許可に使う。
  setPreviewScene(null);
  overlay.classList.add('show');back.classList.add('show');next.classList.remove('show');skipIntro.classList.add('show');clearIntroTimers();
  story.className='prologueLine';story.style.opacity='1';story.textContent='';
  const line='誇りと信念の鎮魂のため、ここに記す';
  let i=0;
- function typeLine(){if(i<line.length){const ch=line[i++];const span=document.createElement('span');span.textContent=ch;span.style.setProperty('--char-index',i-1);story.appendChild(span);typewriterTick();introTimers.push(setTimeout(typeLine,ch==='、'||ch==='。'||ch==='！'||ch==='？'?420:270));}else introTimers.push(setTimeout(()=>{story.classList.add('fadeOut');introTimers.push(setTimeout(()=>openWorldStory(),5500));},3000));}
+ function typeLine(){if(i<line.length){const ch=line[i++];const span=document.createElement('span');span.textContent=ch;span.style.setProperty('--char-index',i-1);story.appendChild(span);typewriterTick();introTimers.push(setTimeout(typeLine,ch==='、'||ch==='。'||ch==='！'||ch==='？'?420:270));}else{next.textContent='タップして進む';next.classList.add('show');}}
  typeLine();
+}
+function fadeOutPrologueAndOpenStory(){
+ if(!story.classList.contains('prologueLine')||story.classList.contains('fadeOut'))return;
+ clearIntroTimers();
+ // タップ直後にストーリーBGMの再生を試み、iOSのユーザー操作許可を確保する。
+ const storyBgm=document.getElementById('storyBgm');
+ if(storyBgm&&bgmOn){setPreviewScene(storyBgm);}
+ next.classList.remove('show');
+ story.classList.add('fadeOut');
+ const fadeDuration= Math.max(420,story.querySelectorAll('span').length*42+500);
+ introTimers.push(setTimeout(()=>{story.classList.remove('fadeOut');openWorldStory();},fadeDuration));
 }
 function openWorldStory(){
  worldStoryActive=true;
@@ -219,6 +232,7 @@ document.getElementById('options').addEventListener('click',e=>startMenuTransiti
 
 skipIntro.addEventListener('click',()=>{if(window.confirm('オープニングをスキップしますか？')){chime();showIntermissionMock();}});
 next.addEventListener('click',()=>{
+ if(story.classList.contains('prologueLine')){fadeOutPrologueAndOpenStory();return;}
  if(story.textContent.includes('戦乱続くエルノヴァ大陸')){
   const storyBgm=document.getElementById('storyBgm');if(storyBgm){storyBgm.pause();storyBgm.currentTime=0;}
   chime();story.classList.add('fadeOut');
