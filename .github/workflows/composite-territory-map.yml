@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - '.github/workflows/composite-territory-map.yml'
+      - 'maps/territory_layers/*.png'
 
 permissions:
   contents: read
