@@ -22,6 +22,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090b;col
 .menuBtn.selected img{filter:drop-shadow(0 0 8px #ffd76a) drop-shadow(0 0 18px #c78024)}
 .menuBtn.menuFlash img{animation:menuFlashPulse .82s ease-in-out 3;filter:brightness(1.65) drop-shadow(0 0 13px #fff3bd) drop-shadow(0 0 28px #ffc94c)!important}\n@keyframes menuFlashPulse{0%,100%{filter:brightness(1.05) drop-shadow(0 0 3px #e6bd52)}30%,60%{filter:brightness(2) drop-shadow(0 0 16px #fff7d4) drop-shadow(0 0 32px #ffcc55)}}
 #stage{transition:opacity 1.15s ease}#stage.titleFade{opacity:0}#screen.transitionLock{pointer-events:none}
+#battleFrame{position:fixed;inset:0;width:100vw;height:100dvh;border:0;background:#08090b;display:none;z-index:99999;}
 #intermissionMock{width:min(94vw,520px);height:clamp(500px,66dvh,680px);margin:12px auto;padding:18px 16px 24px;box-sizing:border-box;border:3px double #c6a45e;border-radius:12px;background:linear-gradient(160deg,#243955,#101a2b);color:#f4e8c8;text-align:center;font-family:"Yu Mincho","Hiragino Mincho ProN",serif;box-shadow:inset 0 0 0 1px #ffffff14,0 3px 8px #0005;display:none;flex-direction:column;justify-content:flex-start;overflow:hidden;}
 #intermissionMock h3{font-size:19px;color:#f0d99b;margin:5px 0 8px;flex:none;}
 #intermissionMock p{font-size:12px;line-height:1.6;margin:8px 0;flex:none;}
@@ -157,7 +158,7 @@ document.addEventListener('click',e=>{if(prologueReady&&story.classList.contains
 document.addEventListener('touchend',startStoryBgmFromGesture,{capture:true,passive:true});
 function showIntermissionMock(){clearIntroTimers();const storyBgm=document.getElementById('storyBgm'),intermissionBgm=document.getElementById('intermissionBgm');if(intermissionBgm)setPreviewScene(intermissionBgm);story.classList.remove('fadeOut');story.style.display='none';next.classList.remove('show');skipIntro.classList.remove('show');document.getElementById('intermissionMock').style.display='flex';document.querySelectorAll('#intermissionMock [data-prep]').forEach(btn=>btn.onclick=()=>{document.getElementById('intermissionMessage').textContent=btn.dataset.prep+'は、今後の更新で機能を追加する予定です。';});document.getElementById('intermissionSystem').onclick=()=>{document.getElementById('intermissionMessage').textContent='システムメニュー（仮画面）';};document.getElementById('intermissionStart').onclick=()=>{chime();document.getElementById('intermissionMock').style.display='none';document.getElementById('conditionMock').style.display='flex';};}
 document.getElementById('conditionBack').onclick=()=>{chime();document.getElementById('conditionMock').style.display='none';document.getElementById('intermissionMock').style.display='flex';};
-document.getElementById('conditionBattleStart').onclick=()=>{stopAllPreviewBgm();window.location.href='index.html?battlePreview=1&battlePreviewBgm='+ (bgmOn?'1':'0');};
+document.getElementById('conditionBattleStart').onclick=()=>{chime();stopAllPreviewBgm();const battleFrame=document.getElementById('battleFrame');try{if(battleFrame.contentWindow&&typeof battleFrame.contentWindow.startBattleBgmFromTitleGesture==='function'){battleFrame.contentWindow.startBattleBgmFromTitleGesture(bgmOn);}else console.warn('[Battle] preload frame not ready; BGM gesture bridge unavailable');}catch(err){console.warn('[Battle] gesture bridge failed',err);}battleFrame.style.display='block';};
 function startMenuTransition(btn,callback){
  if(menuTransitionBusy)return;
  menuTransitionBusy=true;
@@ -252,5 +253,6 @@ back.addEventListener('click',()=>{document.getElementById('intermissionMock').s
  activeBgmTrack=titleBgm;if(bgmOn){titleBgm.volume=.65;titleBgm.play().catch(()=>{});}document.querySelectorAll('.menuBtn').forEach(b=>{b.classList.remove('selected','menuFlash');b.disabled=false})});
 document.querySelectorAll('.menuBtn').forEach(btn=>{btn.addEventListener('mouseenter',()=>btn.classList.add('selected'));btn.addEventListener('mouseleave',()=>btn.classList.remove('selected'));btn.addEventListener('focus',()=>btn.classList.add('selected'));btn.addEventListener('blur',()=>btn.classList.remove('selected'))});
 </script>
+<iframe id="battleFrame" title="戦闘マップ" src="index.html?battlePreview=1&battlePreviewBgm=0&preload=1"></iframe>
 </body>
 </html>
