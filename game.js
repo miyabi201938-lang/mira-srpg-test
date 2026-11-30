@@ -24,7 +24,8 @@ function setMusicScene(scene){if(scene===musicScene){tryPlaySceneBgm("scene-refr
 [titleBgm,storyBgm,intermissionBgm,battleBgm].forEach((track)=>{track.addEventListener("error",()=>console.error("[BGM] 音源読み込み失敗",track.src,track.error));track.addEventListener("canplay",()=>console.info("[BGM] 音源準備完了",track.src));});
 // プレビュー戦闘BGM：スマホの自動再生制限を回避し、最初の操作で戦闘曲を再生
 const battlePreviewMode=new URLSearchParams(window.location.search).get("battlePreview")==="1";
-function startBattleBgmFromGesture(){if(!battlePreviewMode||!musicEnabled||musicScene!=="battle"||musicPausedByLifecycle)return;tryPlaySceneBgm("user-gesture-fallback");}
+function startBattleBgmFromGesture(){if(!battlePreviewMode||musicPausedByLifecycle)return;musicEnabled=!!arguments[0];musicScene="battle";stopAllBgm();if(musicEnabled){battleBgm.volume=.5;battleBgm.play().then(()=>console.info("[BGM] title click gesture battle start")).catch(err=>console.warn("[BGM] gesture bridge playback failed",err));}else console.info("[BGM] disabled by title preview toggle");}
+window.startBattleBgmFromTitleGesture=startBattleBgmFromGesture;
 document.addEventListener("pointerdown",startBattleBgmFromGesture,{capture:true,once:true});
 document.addEventListener("touchstart",startBattleBgmFromGesture,{capture:true,once:true,passive:true});
 function makeMusicButton(){const b=document.createElement("button");b.className="music-toggle";b.type="button";function update(){b.textContent="♫";b.title=musicEnabled?"BGM ON":"BGM OFF";b.setAttribute("aria-label",b.title);b.style.opacity=musicEnabled?"1":"0.55";}update();b.onclick=()=>{musicEnabled=!musicEnabled;if(musicEnabled&&!musicPausedByLifecycle)tryPlaySceneBgm("music-toggle-on");else if(!musicEnabled)stopAllBgm();update();};return b;}
