@@ -750,3 +750,13 @@
 - Artifact内に2枚：`territory_map_composite.png`（旗なし原版）／`territory_map_with_flags.png`（旗付きテスト）。
 - PNGはリポジトリにコミットせず、1日間のActions Artifactとして一時出力。国旗PNGまたは領土PNG、ワークフロー更新時に自動実行する。
 - 次回：旗付きPNGを見て旗の背景・位置・サイズを調整。必要なら旗画像の黒背景を透明化処理するが、原本PNGは変更しない。
+
+
+## 2026-11-30 正面マスター基準・出撃号令バストアップ修正／透過2枚提出
+- 作業開始前にGitHub原本を再確認：DEVELOPMENT_PROGRESS.md、PROJECT_INDEX.md、BUST_UP_MASTER_GUIDELINES.md、MIRA_FRONT_BUSTUP_SHORT_PONYTAIL_SETTINGS.md、character-settings.txtのミラ外見・制作関連節（人物/外見、正面バストアップ固定要素、角度展開共通仕様、髪・装備固定、透過/2枚提出ルール）を読んで照合。
+- 目的：正面マスター基準の出撃号令ポーズ（前へ手を突き出す）。修正点：ポニーテールと前髪を短め・コンパクトに、目の間隔をマスターより詰めすぎない。
+- 生成試作：`a_highly_detailed_anime_style_illustration_center.png`（白背景RGB 1199×1312）。生成画像は未承認で、髪の長さ・目の間隔・装甲細部のマスター一致は未完確認。
+- 透過処理：白背景の連結領域を画像処理で除去、縁を約0.75px Gaussian feather、白混色を補正してRGBA保存。
+- 2枚提出：`mira_front_bust_command_hand_transparent.png`（保存用透過マスター）と `mira_front_bust_command_hand_composite.png`（同じ素材を同寸法の暗色背景に実合成）。両方1199×1312px、配置・サイズ同一、人物全体の素材キャンバスを維持。
+- アルファ確認：完全透明637,491px、部分透明24,597px、完全不透明911,000px、角alpha=0。BはAの同一RGBA素材から合成。
+- 正式採用・マスター登録は未。ユーザー確認待ち。
