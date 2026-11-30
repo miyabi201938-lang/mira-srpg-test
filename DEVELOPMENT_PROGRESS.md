@@ -996,3 +996,9 @@
 - プレビュー起動時は直接戦闘開始せず、showIntermission() を表示するよう変更。通常フローの「戦いへ」→ showCurrentSituation() →「戦闘開始」→ startStage() に戻す。
 - game.jsコミット：7d402d79619cee5388d1ca506971832406d9e37b。GitHub再取得で修正分岐を検証済み。
 - 実ブラウザ／スマホでの実操作テストは未実施。
+
+
+## 2026-11-30 インターミッション重複表示を修正
+- 原因：タイトルプレビュー側ですでにインターミッションを表示しているのに、battlePreview=1 で遷移したゲーム側でも showIntermission() を呼んでいた。
+- battlePreview起動時はゲーム側の2回目のインターミッションを省略し、showCurrentSituation()（作戦目標・勝利条件・敗北条件）から開始するよう変更。
+- game.jsコミット：14290d97427bd1a118cc2ba1c4e8e33b716765eb。GitHub再取得で修正分岐を確認予定。実機確認は未実施。
