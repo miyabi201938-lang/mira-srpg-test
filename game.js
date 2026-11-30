@@ -264,10 +264,12 @@ style.textContent=`
 #titleScreen::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(2,3,6,.05) 0%,rgba(2,3,6,0) 48%,rgba(2,3,6,.28) 67%,rgba(2,3,6,.74) 100%);}
 .title-menu{position:absolute;z-index:2;left:50%;bottom:calc(11vh + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(78vw,360px);display:flex;flex-direction:column;align-items:center;gap:10px;padding:0;box-sizing:border-box;}
 .title-menu button{width:100%;min-height:44px;padding:9px 12px;border:1px solid #c9a85b;border-radius:3px;background:linear-gradient(180deg,rgba(18,20,25,.91),rgba(5,7,12,.95));color:#f1d38c;font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-weight:bold;font-size:15px;letter-spacing:.12em;text-shadow:0 1px 4px #000;box-shadow:inset 0 0 0 1px rgba(255,224,151,.18),0 3px 10px rgba(0,0,0,.55);transition:filter .14s,transform .14s,box-shadow .14s,background .14s;}
-.title-menu button:hover,.title-menu button:focus-visible{filter:brightness(1.5);transform:scale(1.025);box-shadow:0 0 18px rgba(226,190,104,.75),inset 0 0 0 1px rgba(255,236,178,.55),0 3px 10px #0009;outline:none;}
+.title-menu button:hover,.title-menu button:focus-visible{border-color:#f2d58e;outline:none;}
+.title-menu button:hover span,.title-menu button:focus-visible span{color:#fff3c4;text-shadow:0 0 5px #ffe69b,0 0 12px #e9bd61,0 0 22px #d59b38;animation:titleTextGlow .85s ease-in-out infinite alternate;}
 .title-menu button:active{background:#735827;}
-.title-menu button.title-confirm-flash{animation:titleConfirmFlash .11s ease-in-out 3;}
-@keyframes titleConfirmFlash{0%,100%{filter:brightness(1);background:linear-gradient(180deg,rgba(18,20,25,.91),rgba(5,7,12,.95));}50%{filter:brightness(2.1);background:#f0d18a;color:#18120a;box-shadow:0 0 24px #ffe6a3;}}
+.title-menu button.title-confirm-flash span{animation:titleConfirmTextFlash .11s ease-in-out 3;}
+@keyframes titleTextGlow{from{text-shadow:0 0 4px #ffe69b,0 0 9px #e9bd61;}to{text-shadow:0 0 8px #fff4bf,0 0 18px #e9bd61,0 0 28px #d59b38;}}
+@keyframes titleConfirmTextFlash{0%,100%{color:#f1d38c;text-shadow:0 1px 4px #000;}50%{color:#fff8d9;text-shadow:0 0 9px #fff,0 0 20px #ffe6a3,0 0 32px #e9bd61;}}
 @media(min-width:700px){.title-menu{bottom:9vh;width:min(32vw,360px);gap:12px}.title-menu button{min-height:50px;font-size:17px;}}
 @media(max-height:500px){.title-menu{bottom:5vh;gap:6px;width:min(55vw,320px)}.title-menu button{min-height:36px;padding:6px;font-size:13px;}}
 .title-music{position:fixed;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));top:auto;z-index:30000;width:58px;height:58px;border-radius:50%;border:2px solid #c8b17b;background:rgba(12,18,28,.96);color:#e8c879;font-size:30px;box-shadow:0 4px 14px #0009;display:flex;align-items:center;justify-content:center;}
@@ -1399,7 +1401,7 @@ info.style.display="none";
 const old=document.querySelector("#intermissionPanel");if(old)old.remove();
 const oldTitle=document.querySelector("#titleScreen");if(oldTitle)oldTitle.remove();
 const screen=document.createElement("div");screen.id="titleScreen";
-screen.innerHTML=`<div class="title-art"><img class="title-background" src="${TITLE_IMAGE_URL}" alt="興亡のヴァルディア タイトル背景"></div><div class="title-menu"><button id="titleNew">NEW GAME</button><button id="titleLoad">LOAD GAME</button><button id="titleOptions">OPTIONS</button></div>`;
+screen.innerHTML=`<div class="title-art"><img class="title-background" src="${TITLE_IMAGE_URL}" alt="興亡のヴァルディア タイトル背景"></div><div class="title-menu"><button id="titleNew"><span>NEW GAME</span></button><button id="titleLoad"><span>LOAD GAME</span></button><button id="titleOptions"><span>OPTIONS</span></button></div>`;
 game.appendChild(screen);
 setMusicScene("title");
 screen.appendChild(makeMusicButton());
