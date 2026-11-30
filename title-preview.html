@@ -122,7 +122,8 @@ function flashMenuButton(btn){
 }
 const overlay=document.getElementById('overlay'),story=document.getElementById('story'),next=document.getElementById('next'),back=document.getElementById('back'),skipIntro=document.getElementById('skipIntro');
 let introTimers=[];
-function clearIntroTimers(){introTimers.forEach(clearTimeout);introTimers=[];}\nfunction goToIntermissionTest(){clearIntroTimers();const storyBgm=document.getElementById('storyBgm');if(storyBgm){storyBgm.pause();storyBgm.currentTime=0;}story.classList.remove('fadeOut');story.textContent='インターミッションへの接続テスト';next.classList.remove('show');skipIntro.classList.remove('show');}
+function clearIntroTimers(){introTimers.forEach(clearTimeout);introTimers=[];}
+function goToIntermissionTest(){clearIntroTimers();const storyBgm=document.getElementById('storyBgm');if(storyBgm){storyBgm.pause();storyBgm.currentTime=0;}story.classList.remove('fadeOut');story.textContent='インターミッションへの接続テスト';next.classList.remove('show');skipIntro.classList.remove('show');}
 function startMenuTransition(btn,callback){
  if(menuTransitionBusy)return;
  menuTransitionBusy=true;
