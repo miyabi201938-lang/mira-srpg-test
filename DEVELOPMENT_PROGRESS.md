@@ -896,3 +896,11 @@
 - 生成画像の市松背景を再透過する方式では装甲/輪郭に誤透過の危険があったため、元の透明マスター `mira_deployment_pose_shout_transparent_master.png` の既存アルファを保持し、右袖/脇の淡い紫布部分を局所的に白灰色へ調整。その他の人物/装備/ポーズ/キャンバスは保持。
 - A：`mira_deployment_pose_shout_transparent_master_underarm_white.png`（透過RGBA）。B：`mira_deployment_pose_shout_composite_sample_underarm_white.jpg`（Aを同寸法・同位置で青灰背景に実合成）。両方1254×1254px。
 - 修正画像を実際に開いて合成確認。正式マスター未承認。
+
+
+## 2026-11-30 上げ腕の脇インナー白修正（添付出撃ポーズ）
+- ユーザー指摘：「こちらの上げてる腕の脇の下のインナーも白く」。今回添付の `mira_front_deployment_hair_outline_soft_transparent.png` を対象に、首のインナーに合わせ脇側の布を白/ライトグレーへ修正。
+- 新規生成編集画像を元にcheckerboard背景を除去。外周連結の明るい無彩色領域を透明化し、首/髪の内側のchecker残りを局所的に除去。キャンバス1254×1254px維持。
+- A：`mira_deployment_pose_shout_transparent_master_underarm_white_v2.png`（RGBA）。B：`mira_deployment_pose_shout_composite_sample_underarm_white_v2.jpg`（A同一寸法・配置で暗青灰色背景合成）。
+- Alpha統計：透明646,570px、部分透明31,742px、不透明894,204px。合成サンプルを目視確認し、首/髪間checker残留を追加除去。
+- 画像編集生成のため、指定箇所以外の細部完全保持は保証しない。正式マスター未承認。
