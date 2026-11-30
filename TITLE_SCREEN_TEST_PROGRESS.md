@@ -230,3 +230,10 @@
 - 変更ファイル：`title-preview.html` と `game.js`（テストリポジトリのみ）。
 - HTMLコミット：7fbfad27ae35ff21546851540d4db8a4eff2ff04。JSコミット：4af746fb4ffc2415b6895d468f6854c99eec7fce。
 - GitHub再取得でURL遷移と起動分岐を確認。実ブラウザ／実機プレイテストは未実施。
+
+
+## 2026-11-30 タイトルBGM設定を戦闘プレビューへ引き継ぎ
+- 「戦いへ」から `battlePreviewBgm=1/0` をタイトル画面のBGM ON/OFF状態に応じて渡す。
+- 元ゲーム `game.js` のBGM管理はプレビュー用クエリで初期ON/OFFを設定。BGM ONで遷移した場合は既存 `startStage()` の `setMusicScene("battle")` が戦闘曲を再生し、OFFなら無音のまま。タイトル曲は停止して戦闘曲へ切替。
+- HTMLコミット：39222a78facce4812e23e6a7e383c3188ca461dc。JSコミット：fb90ead6d5a4688fe88b4e1b293b8e3dd8f1e562。
+- GitHub再取得でURLパラメータとBGM初期設定を確認。実ブラウザ音声テストは未実施。
