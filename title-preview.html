@@ -19,7 +19,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090b;col
 .menuBtn:hover{transform:scale(1.025)}
 .menuBtn:hover img{filter:drop-shadow(0 0 9px #ffe6a6) drop-shadow(0 0 18px #c78625)}
 .menuBtn:active{transform:scale(.985)}
-.menuBtn.selected img{filter:drop-shadow(0 0 8px #ffd76a) drop-shadow(0 0 18px #c78024)}
+.menuBtn.selected img{filter:drop-shadow(0 0 8px #ffd76a) drop-shadow(0 0 18px #c78024)}\n.menuBtn.menuFlash img{animation:menuFlashPulse .82s ease-in-out 3;filter:brightness(1.65) drop-shadow(0 0 13px #fff3bd) drop-shadow(0 0 28px #ffc94c)!important}\n@keyframes menuFlashPulse{0%,100%{filter:brightness(1.05) drop-shadow(0 0 3px #e6bd52)}30%,60%{filter:brightness(2) drop-shadow(0 0 16px #fff7d4) drop-shadow(0 0 32px #ffcc55)}}
 #overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.9);padding:6vw;text-align:center}
 #overlay.show{display:flex}
 #story{max-width:850px;font-family:"Yu Mincho",serif;font-size:clamp(18px,3vw,32px);line-height:2;white-space:pre-line;color:#e9dfcc;text-shadow:0 1px 7px #000;min-height:30vh}
@@ -73,14 +73,28 @@ function chime(){
   audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
   if(audioCtx.state==="suspended")audioCtx.resume();
   const t=audioCtx.currentTime;
-  [[880,0],[1175,.09]].forEach(([freq,delay])=>{
-   const o=audioCtx.createOscillator(),g=audioCtx.createGain();
-   o.type="sine";o.frequency.setValueAtTime(freq,t+delay);
-   g.gain.setValueAtTime(.0001,t+delay);g.gain.exponentialRampToValueAtTime(.12,t+delay+.012);
-   g.gain.exponentialRampToValueAtTime(.0001,t+delay+.24);
-   o.connect(g);g.connect(audioCtx.destination);o.start(t+delay);o.stop(t+delay+.25);
+  // シンバル風のジャーン：ノイズ＋金属的な倍音を短く重ねる
+  const length=Math.floor(audioCtx.sampleRate*.9),buffer=audioCtx.createBuffer(1,length,audioCtx.sampleRate),data=buffer.getChannelData(0);
+  for(let i=0;i<length;i++)data[i]=(Math.random()*2-1);
+  const noise=audioCtx.createBufferSource();noise.buffer=buffer;
+  const hp=audioCtx.createBiquadFilter();hp.type="highpass";hp.frequency.setValueAtTime(3800,t);
+  const ng=audioCtx.createGain();ng.gain.setValueAtTime(.0001,t);ng.gain.exponentialRampToValueAtTime(.28,t+.012);ng.gain.exponentialRampToValueAtTime(.0001,t+.82);
+  noise.connect(hp);hp.connect(ng);ng.connect(audioCtx.destination);noise.start(t);noise.stop(t+.85);
+  [310,477,713,1021,1490].forEach((freq,i)=>{
+   const o=audioCtx.createOscillator(),g=audioCtx.createGain(),f=audioCtx.createBiquadFilter();
+   o.type="triangle";o.frequency.setValueAtTime(freq,t);
+   f.type="highpass";f.frequency.setValueAtTime(250,t);
+   const peak=.045/(i+1);
+   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+.5+i*.04);
+   o.connect(f);f.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+.55+i*.04);
   });
  }catch(e){}
+}
+function flashMenuButton(btn){
+ btn.classList.remove("menuFlash");
+ void btn.offsetWidth;
+ btn.classList.add("menuFlash");
+ setTimeout(()=>btn.classList.remove("menuFlash"),850);
 }
 const overlay=document.getElementById('overlay'),story=document.getElementById('story'),next=document.getElementById('next'),back=document.getElementById('back');
 function openStory(){
@@ -96,7 +110,7 @@ document.getElementById('load').addEventListener('click',()=>{chime();overlay.cl
 document.getElementById('options').addEventListener('click',()=>{chime();overlay.classList.add('show');back.classList.add('show');story.textContent='OPTIONS\n\nタイトル画面テスト版\n\n音量・画面設定は次の実装段階で接続します。';next.classList.remove('show')});
 next.addEventListener('click',()=>{chime();story.textContent='インターミッションへの接続テスト\n\nこの画面はタイトル演出の仮テストです。';next.classList.remove('show')});
 back.addEventListener('click',()=>{overlay.classList.remove('show');back.classList.remove('show');next.classList.remove('show');document.querySelectorAll('.menuBtn').forEach(b=>b.classList.remove('selected'))});
-document.querySelectorAll('.menuBtn').forEach(btn=>{btn.addEventListener('mouseenter',()=>btn.classList.add('selected'));btn.addEventListener('mouseleave',()=>btn.classList.remove('selected'));btn.addEventListener('focus',()=>btn.classList.add('selected'));btn.addEventListener('blur',()=>btn.classList.remove('selected'))});
+document.querySelectorAll('.menuBtn').forEach(btn=>{btn.addEventListener('click',()=>flashMenuButton(btn));btn.addEventListener('mouseenter',()=>btn.classList.add('selected'));btn.addEventListener('mouseleave',()=>btn.classList.remove('selected'));btn.addEventListener('focus',()=>btn.classList.add('selected'));btn.addEventListener('blur',()=>btn.classList.remove('selected'))});
 </script>
 </body>
 </html>
