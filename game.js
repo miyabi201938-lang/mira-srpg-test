@@ -1462,11 +1462,9 @@ button.onclick=()=>{panel.querySelector("#intermissionMessage").textContent=butt
 panel.querySelector("#intermissionSystem").onclick=()=>{intermissionOpen=true;showSystemMenu();};
 
 panel.querySelector("#intermissionStart").onclick=()=>{
-// 「戦いへ」から現在の状況画面を挟まず、直接戦闘を開始する。
-cameraBusy=false;cameraSkipRequested=false;panel.remove();intermissionOpen=false;
-mapViewport.style.display="block";document.querySelector("#actionButtons").style.display="flex";document.querySelector("#turnControlsRow").style.display="flex";info.style.display="block";
-console.info("[Battle] 戦いへ押下：直接startStage()");
-startStage().catch(err=>console.error("[Battle] 戦闘開始失敗",err));
+// 「戦いへ」では戦闘前の作戦目標・勝利条件・敗北条件画面へ進む。
+console.info("[Battle] 戦いへ押下：showCurrentSituation()");
+showCurrentSituation();
 };
 
 }
