@@ -20,6 +20,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090b;col
 .menuBtn:hover img{filter:drop-shadow(0 0 9px #ffe6a6) drop-shadow(0 0 18px #c78625)}
 .menuBtn:active{transform:scale(.985)}
 .menuBtn.selected img{filter:drop-shadow(0 0 8px #ffd76a) drop-shadow(0 0 18px #c78024)}\n.menuBtn.menuFlash img{animation:menuFlashPulse .82s ease-in-out 3;filter:brightness(1.65) drop-shadow(0 0 13px #fff3bd) drop-shadow(0 0 28px #ffc94c)!important}\n@keyframes menuFlashPulse{0%,100%{filter:brightness(1.05) drop-shadow(0 0 3px #e6bd52)}30%,60%{filter:brightness(2) drop-shadow(0 0 16px #fff7d4) drop-shadow(0 0 32px #ffcc55)}}
+#stage{transition:opacity 1.15s ease}#stage.titleFade{opacity:0}#screen.transitionLock{pointer-events:none}
 #overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.9);padding:6vw;text-align:center}
 #overlay.show{display:flex}
 #story{max-width:850px;font-family:"Yu Mincho",serif;font-size:clamp(18px,3vw,32px);line-height:2;white-space:pre-line;color:#e9dfcc;text-shadow:0 1px 7px #000;min-height:30vh}
@@ -58,6 +59,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090b;col
 </div>
 <script>
 let audioCtx;
+let menuTransitionBusy=false;
 const titleBgm=document.getElementById('titleBgm');
 const bgmToggle=document.getElementById('bgmToggle');
 let bgmOn=false;
@@ -73,20 +75,20 @@ function chime(){
   audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
   if(audioCtx.state==="suspended")audioCtx.resume();
   const t=audioCtx.currentTime;
-  // シンバル風のジャーン：ノイズ＋金属的な倍音を短く重ねる
-  const length=Math.floor(audioCtx.sampleRate*.9),buffer=audioCtx.createBuffer(1,length,audioCtx.sampleRate),data=buffer.getChannelData(0);
+  // 長めのシンバル風ジャーン：高域ノイズと金属倍音の余韻を約1.7秒
+  const length=Math.floor(audioCtx.sampleRate*1.75),buffer=audioCtx.createBuffer(1,length,audioCtx.sampleRate),data=buffer.getChannelData(0);
   for(let i=0;i<length;i++)data[i]=(Math.random()*2-1);
   const noise=audioCtx.createBufferSource();noise.buffer=buffer;
-  const hp=audioCtx.createBiquadFilter();hp.type="highpass";hp.frequency.setValueAtTime(3800,t);
-  const ng=audioCtx.createGain();ng.gain.setValueAtTime(.0001,t);ng.gain.exponentialRampToValueAtTime(.28,t+.012);ng.gain.exponentialRampToValueAtTime(.0001,t+.82);
-  noise.connect(hp);hp.connect(ng);ng.connect(audioCtx.destination);noise.start(t);noise.stop(t+.85);
-  [310,477,713,1021,1490].forEach((freq,i)=>{
+  const hp=audioCtx.createBiquadFilter();hp.type="highpass";hp.frequency.setValueAtTime(3200,t);
+  const ng=audioCtx.createGain();ng.gain.setValueAtTime(.0001,t);ng.gain.exponentialRampToValueAtTime(.32,t+.018);ng.gain.exponentialRampToValueAtTime(.0001,t+1.65);
+  noise.connect(hp);hp.connect(ng);ng.connect(audioCtx.destination);noise.start(t);noise.stop(t+1.7);
+  [290,431,667,947,1297,1733].forEach((freq,i)=>{
    const o=audioCtx.createOscillator(),g=audioCtx.createGain(),f=audioCtx.createBiquadFilter();
    o.type="triangle";o.frequency.setValueAtTime(freq,t);
-   f.type="highpass";f.frequency.setValueAtTime(250,t);
-   const peak=.045/(i+1);
-   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+.5+i*.04);
-   o.connect(f);f.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+.55+i*.04);
+   f.type="highpass";f.frequency.setValueAtTime(220,t);
+   const peak=.06/(i+1);
+   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+1.1+i*.08);
+   o.connect(f);f.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+1.2+i*.08);
   });
  }catch(e){}
 }
@@ -97,20 +99,34 @@ function flashMenuButton(btn){
  setTimeout(()=>btn.classList.remove("menuFlash"),850);
 }
 const overlay=document.getElementById('overlay'),story=document.getElementById('story'),next=document.getElementById('next'),back=document.getElementById('back');
+function startMenuTransition(btn,callback){
+ if(menuTransitionBusy)return;
+ menuTransitionBusy=true;
+ document.querySelectorAll('.menuBtn').forEach(b=>{b.classList.remove('selected');b.disabled=true});
+ flashMenuButton(btn);
+ setTimeout(()=>{
+  chime();
+  // ジャーンの立ち上がりを聴かせてからタイトルをフェード
+  setTimeout(()=>{
+   document.getElementById('stage').classList.add('titleFade');
+   setTimeout(callback,1200);
+  },650);
+ },320);
+}
 function openStory(){
- chime();document.querySelectorAll('.menuBtn').forEach(b=>b.classList.remove('selected'));
  overlay.classList.add('show');back.classList.add('show');next.classList.remove('show');story.textContent='';
  const lines=['誇りと信念の鎮魂歌として、ここに記す。','戦乱続くエルノヴァ大陸に、いまだかつてない戦乱が起ころうとしていた。'];
  let li=0,ci=0;
  function type(){if(li>=lines.length){next.classList.add('show');return}if(ci<lines[li].length){story.textContent+=lines[li][ci++];setTimeout(type,65)}else{story.textContent+='\n\n';li++;ci=0;setTimeout(type,850)}}
  type();
 }
-document.getElementById('new').addEventListener('click',openStory);
-document.getElementById('load').addEventListener('click',()=>{chime();overlay.classList.add('show');back.classList.add('show');story.textContent='LOAD GAME\n\nセーブデータ読み込み画面（テスト用）';next.classList.remove('show')});
-document.getElementById('options').addEventListener('click',()=>{chime();overlay.classList.add('show');back.classList.add('show');story.textContent='OPTIONS\n\nタイトル画面テスト版\n\n音量・画面設定は次の実装段階で接続します。';next.classList.remove('show')});
+document.getElementById('new').addEventListener('click',e=>startMenuTransition(e.currentTarget,openStory));
+document.getElementById('load').addEventListener('click',e=>startMenuTransition(e.currentTarget,()=>{overlay.classList.add('show');back.classList.add('show');story.textContent='LOAD GAME\n\nセーブデータ読み込み画面（テスト用）';next.classList.remove('show')}));
+document.getElementById('options').addEventListener('click',e=>startMenuTransition(e.currentTarget,()=>{overlay.classList.add('show');back.classList.add('show');story.textContent='OPTIONS\n\nタイトル画面テスト版\n\n音量・画面設定は次の実装段階で接続します。';next.classList.remove('show')}));
+
 next.addEventListener('click',()=>{chime();story.textContent='インターミッションへの接続テスト\n\nこの画面はタイトル演出の仮テストです。';next.classList.remove('show')});
 back.addEventListener('click',()=>{overlay.classList.remove('show');back.classList.remove('show');next.classList.remove('show');document.querySelectorAll('.menuBtn').forEach(b=>b.classList.remove('selected'))});
-document.querySelectorAll('.menuBtn').forEach(btn=>{btn.addEventListener('click',()=>flashMenuButton(btn));btn.addEventListener('mouseenter',()=>btn.classList.add('selected'));btn.addEventListener('mouseleave',()=>btn.classList.remove('selected'));btn.addEventListener('focus',()=>btn.classList.add('selected'));btn.addEventListener('blur',()=>btn.classList.remove('selected'))});
+document.querySelectorAll('.menuBtn').forEach(btn=>{btn.addEventListener('mouseenter',()=>btn.classList.add('selected'));btn.addEventListener('mouseleave',()=>btn.classList.remove('selected'));btn.addEventListener('focus',()=>btn.classList.add('selected'));btn.addEventListener('blur',()=>btn.classList.remove('selected'))});
 </script>
 </body>
 </html>
