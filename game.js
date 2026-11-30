@@ -1505,7 +1505,8 @@ startStage().catch(err=>console.error("[Battle] 戦闘開始失敗",err));
 panel.querySelector("#situationBack").onclick=()=>showIntermission();
 
 }
-} function animateBattlefieldOverview(captain){
+
+function animateBattlefieldOverview(captain){
 
 return new Promise(resolve=>{
 
