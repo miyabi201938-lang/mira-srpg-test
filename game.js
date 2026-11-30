@@ -2161,9 +2161,9 @@ selected=null;selectedEnemy=null;currentTurn="ally";turn=1;pendingMove=null;move
 
 info.innerHTML="<p>ユニットを選択してね。</p>";refresh();centerMap();
 
-/* title-preview側に最初のインターミッションがあるため、battlePreview起動では重複表示せず条件画面から開始 */
+/* title-preview側で戦況・勝敗条件を表示済み。battlePreview起動は条件画面を再表示せず戦場へ直行 */
 if(new URLSearchParams(window.location.search).get("battlePreview")==="1"){
-showCurrentSituation();
+startStage();
 }else{
 /* 起動時は戦場ではなくタイトル画面を表示 */
 showTitleScreen();
