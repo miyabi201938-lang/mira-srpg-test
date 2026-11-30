@@ -713,3 +713,11 @@
 - 2枚出力：`mira_3quarter_dark_hair_tie_cloak_darker_feather_transparent.png`（RGBA透過マスター）と `mira_3quarter_dark_hair_tie_cloak_darker_feather_composite.png`（同サイズの背景合成確認用）。サイズ1122×1402px。
 - 透過確認：透明ピクセル533,594、部分透明28,953。背景合成サンプルを目視確認し、人物全体が収まっている。
 - 生成試作なので人物デザイン・色調全体は未承認。正式マスターにしない。
+
+
+## 2026-11-30 ミラ髪輪郭の白線を追加除去（マット補正）
+- ユーザー指示：髪輪郭の白線をもう少し消す。
+- 既存の髪halo除去試作を元に、背景に接続したチェッカー色領域を検出・除去し、縁の白/灰色混色をマット補正。境界の透明度を内側へ約1.8px調整し、髪先の細さを維持しながら縁を整えた。
+- 2枚提出：`mira_3quarter_hairhalo_refined_transparent.png`（透過マスター）、`mira_3quarter_hairhalo_refined_composite.png`（同縮尺・同配置の暗色背景実合成確認）。両方1122×1402px。
+- アルファ確認：完全透明543,572px、部分透明8,952px。暗色背景で髪縁を確認。
+- 正式マスター未承認。ユーザー確認待ち。
