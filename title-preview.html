@@ -34,8 +34,13 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090b;col
 #bgmToggle.is-off{color:#8d8779;background:rgba(18,16,14,.9);border-color:#55504a;box-shadow:0 2px 8px #0009;filter:brightness(.7)}
 #bgmToggle.is-off::after{content:"";position:absolute;left:8%;top:50%;width:84%;height:2px;background:#b8afa1;transform:rotate(-24deg);box-shadow:0 0 2px #000;pointer-events:none}
 #bgmToggle:active{transform:scale(.96)}
+#seToggle{position:fixed;z-index:20;right:max(16px,env(safe-area-inset-right));bottom:max(66px,calc(env(safe-area-inset-bottom) + 66px));padding:10px 14px;border:1px solid rgba(210,170,90,.75);border-radius:999px;background:rgba(15,13,10,.82);font:14px system-ui;letter-spacing:.04em;box-shadow:0 3px 12px #0008;touch-action:manipulation;transition:background .2s,color .2s,filter .2s;position:fixed;overflow:hidden}
+#seToggle.is-on{color:#ffe7a1;background:rgba(72,49,9,.92);border-color:#ffdc77;box-shadow:0 0 8px #ffcf5a,0 0 20px #b47a1b;filter:brightness(1.25)}
+#seToggle.is-off{color:#8d8779;background:rgba(18,16,14,.9);border-color:#55504a;box-shadow:0 2px 8px #0009;filter:brightness(.7)}
+#seToggle.is-off::after{content:"";position:absolute;left:8%;top:50%;width:84%;height:2px;background:#b8afa1;transform:rotate(-24deg);box-shadow:0 0 2px #000;pointer-events:none}
+#seToggle:active{transform:scale(.96)}
 @media(max-width:700px){#logo{width:105%;top:4%;max-height:48%}#menu{width:35%;top:53%;gap:1.3%}}
-@media(max-width:700px) and (orientation:portrait){#bgmToggle{right:10px;bottom:calc((100dvh - 56.25vw)/2 - 70px);}}
+@media(max-width:700px) and (orientation:portrait){#bgmToggle{right:10px;bottom:calc((100dvh - 56.25vw)/2 - 70px);}#seToggle{right:10px;bottom:calc((100dvh - 56.25vw)/2 - 126px);}}
 @media(max-height:480px) and (orientation:landscape){#logo{top:3%;width:85%;max-height:45%}#menu{top:50%;width:31%;gap:1%}}
 </style>
 </head>
@@ -54,6 +59,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090b;col
 <div id="overlay"><div><div id="story"></div><button id="next">インターミッションへ</button></div></div>
 <button id="back">← タイトルに戻る</button>
 <button id="bgmToggle" class="is-off" type="button" aria-label="BGM切り替え">♫ BGM：OFF</button>
+<button id="seToggle" class="is-on" type="button" aria-label="SE切り替え">♪ SE：ON</button>
 <audio id="titleBgm" src="https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-test/main/%E5%B8%9D%E5%9B%BD%E3%81%AE%E9%BB%84%E6%98%8F.mp3" loop preload="none"></audio>
 <div id="toast">タイトル画面操作テスト（画像素材はGitHubマスターを使用）</div>
 </div>
@@ -63,6 +69,14 @@ let menuTransitionBusy=false;
 const titleBgm=document.getElementById('titleBgm');
 const bgmToggle=document.getElementById('bgmToggle');
 let bgmOn=false;
+let seOn=true;
+const seToggle=document.getElementById('seToggle');
+seToggle.addEventListener('click',()=>{
+ seOn=!seOn;
+ seToggle.textContent=seOn?'♪ SE：ON':'♪ SE：OFF';
+ seToggle.classList.toggle('is-on',seOn);seToggle.classList.toggle('is-off',!seOn);
+ if(seOn)chime();
+});
 bgmToggle.addEventListener('click',async()=>{
  if(!bgmOn){
   try{titleBgm.volume=0.65;await titleBgm.play();bgmOn=true;bgmToggle.textContent='♫ BGM：ON';bgmToggle.classList.remove('is-off');bgmToggle.classList.add('is-on');}
@@ -71,6 +85,7 @@ bgmToggle.addEventListener('click',async()=>{
 });
 titleBgm.addEventListener('error',()=>{bgmToggle.textContent='♫ BGM：読み込み失敗';});
 function chime(){
+ if(!seOn)return;
  try{
   audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
   if(audioCtx.state==="suspended")audioCtx.resume();
