@@ -1029,3 +1029,11 @@
 - A：`mira_front_pullback_transparent_master.png`（RGBA）。B：`mira_front_pullback_composite_sample.jpg`（Aを同一サイズ・同一位置で生成した森林写真背景に合成）。1254×1254px。
 - Alpha統計：完全透明589,106px／部分透明16,795px／完全不透明966,615px。透明マスターのアルファチャンネル確認済み。合成サンプルを実際に開いて確認し、背景のcheckerboard残りなし。
 - 背景除去は色/連結領域方式で、細部の髪・指先・鎧の縁に誤透過がないか最終目視確認は必要。試作、正式マスター未承認。
+
+
+## 2026-12-01 顔・首・前髪に囲まれた背景漏れの局所修正
+- 指摘箇所：顔と首の左側、前髪/もみあげに囲まれたchecker背景漏れ。
+- `mira_front_pullback_transparent_master.png` を元に、該当ポケットの狭い領域内の高明度ニュートラルcheckerピクセルだけを選択してalpha=0へ。顔/首/髪/装甲のRGBやアルファは範囲外で変更しない。
+- A：`mira_front_pullback_neck_bangs_gap_fixed.png`。B：`mira_front_pullback_neck_bangs_gap_sample.jpg`（Aを同一1254×1254px・配置で森林背景合成）。
+- alpha実測：透明589,769px／部分透明16,795px／不透明965,952px。背景合成サンプルを実際に開いて対象隙間を確認。
+- 局所色選別による試作。正式マスター未承認。
