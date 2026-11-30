@@ -314,3 +314,13 @@
 - `showCurrentSituation()` の直後に余分な閉じ括弧 `}` があり、loadイベントのブロックを途中で閉じて後続コードと末尾の `});` の構造を壊す可能性が高いと判断。
 - 余分な閉じ括弧を削除し、関数境界を修正してGitHub mainに保存（コミット `e7eed65e10b95dc1c600655817a61ac40176f25b`）。
 - GitHub再取得で修正後の並びを確認。ブラウザでの構文・実機起動テストは未実施（この環境から実機ブラウザ確認不可）。
+
+
+---
+
+# 🚦開発場所の固定ルール追記（2026-11-30）
+- **作業・開発・修正対象は `mira-srpg-test` のみ。** テスト確認URLは `https://miyabi201938-lang.github.io/mira-srpg-test/title-preview.html`。
+- **`mira-srpg-public` は公開用。明確な指示がない限り編集・実験・コミットしない。** 公開URLは `https://miyabi201938-lang.github.io/mira-srpg-public/`。
+- `title-preview.html` はテストリポジトリ内の入口であり、別の作業場所ではない。追跡クエリ付きURLは使わず、上記URLに統一。
+- 詳細ルールは同じテストリポジトリの `WORKSPACE_RULES.md` を必ず作業開始時に読む。
+- 作業前に最新原本を確認し、保存後は再取得検証。実機未確認は未確認として記録する。
