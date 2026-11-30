@@ -390,3 +390,9 @@
 - battlePreview起動時は条件画面を再表示せず、`startStage()` を直接実行して戦場へ進むよう変更。タイトルからの通常起動は従来どおり `showTitleScreen()`。
 - `game.js` コミット：`a3a1e2411b607eac586ca21f0dd9926cc5d75cec`。
 - GitHub再取得で変更を確認予定。実機Safariでの戦闘開始確認は未実施。
+
+
+## 2026-11-30 条件画面二重表示が残る報告：キャッシュ再対策
+- GitHub上の最新版 `game.js` のbattlePreview起動分岐は `startStage()` 直呼びで、`showCurrentSituation()` を呼ばないことを再確認。
+- 実機で二重表示が残るため、Safariが同じURLの古い `game.js` を保持している可能性を考え、`index.html` のスクリプトURLに新しいバージョン識別子を付けてキャッシュ更新を強制。
+- `index.html` コミット：`7b444cb10451322a7e95c8b0e98c393a0f2d87a4`。再取得で新URL確認。実機での再検証待ち。
