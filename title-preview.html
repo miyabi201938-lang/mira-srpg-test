@@ -186,42 +186,18 @@ function startMenuTransition(btn,callback){
   },650);
  },320);
 }
+// 実録の鉛筆音を使用。フェリックスがためらいながら書くよう、音量・再生長・間を字ごとに揺らす。
+const pencilSampleSrc="data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYxLjcuMTAzAAAAAAAAAAAAAAD/81jAAAAAAAAAAAAASW5mbwAAAA8AAAApAAAGeAAhISYmLCwsMjI3Nzc9PUJCQkhITU1TU1NZWV5eXmRkaWlpb290dHR6eoCAhYWFi4uQkJCWlpubn6GhpqasrKyysre3t729wsLCyMjNzc3T09nZ3t7e5OTp6env7/T09Pr6//8AAAAATGF2YzYxLjE5AAAAAAAAAAAAAAAAJAKAAAAAAAAABnjijofbAAAAAAAAAAAAAAD/8xjEAAT4AlgBQRgABAMYOAgCAIOBCXB8HAQd+UDHB96qXBX/8xjEAwXAGpQBiBgA2JAuEKB4eaNO3arux/0+z+19n+kRCWv/8xjEAwT4VpQBxgAAXv/z7iWyySrfJT/9tzX6v9MMsggwwlFj/8xjEBgWwGpAAGMYA+CYjBIPMevbo+iKavR03r6FlEMIqPKT/8xjEBgZADpQwEEYADRoBbSi6R/1A0tUiPPK/1b3oklEDWJX/8xjEBAUoDowIeEYAcgGA+JxAlgnvLv//qZ//uLoQDi0lWq3/8xjEBgX4SpAASExgxpCzHJDUQUHnCzlij9ujkTc19IaZqMP/8xjEBQUQUpQoSEYALPjGs8CZphTZFFP9P//klSEAbnMMDBz/8xjEBwSoFoAIYIYACyTofCRxH1f//u9S4Dj4IAgh4yZOhX//8xjECwTwCpAIYMQC/9A2pldN8lQiCgzALiM61swu370MOmv/8xjEDgUADpBQYEYA/51lTP/pFcP/hny87K4SB3DZtznf277/8xjEEQSgToQAeIYAvrqkIFQQMeCwxYdehGLMv/2mf8n6KkD/8xjEFQTQFoQIOMAARoEDi12o7PBUYk+1///0Gj9foqQ7QJX/8xjEGATwKngIYIIgtgUk+z///9TYpPPsYvpVANoQExyJiCn/8xjEGwS4DpS4SEYA//50ArsVW/Z/671alRCzraCY+Rg8Ja//8xjEHwUQEpBYMEAAZe1Cah9KMR20udgWE2tdt4mQ0RGELKv/8xjEIQPoGnQAeYQAe0xfoilcV2/G21SYeRI8U+MOtoFHX+j/8xjEKAUwLmgBWAAArYp/2lezOC9vlOgrAmjwYm5/LaVyvXX/8xjEKge4MngBjxAAJfdKzHCxwx0CtTfp///UCZuxqITIDDz/8xjEIgZ4SmgBzwAAAnjXpJst1U9G7q/Wz1dKvqF6Bh3g8pr/8xjEHwZgEnxQeIYAsI5mdfuLcyCH/8LrFAXMCjvnEmxrCJf/8xjEHAf4SoTQeIYMeTPtIfAYM8Bpk6ZmDnUBRgrl2pq/Wab/8xjEw==";
 function typewriterTick(ch){
- if(!seOn)return;
- try{
-  audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
-  if(audioCtx.state==="suspended")audioCtx.resume();
-  const t=audioCtx.currentTime;
-  // 字ごとの画数を筆運び数に換算。画数が多い字ほど、ゆっくり複数回擦る。
-  const strokeMap={"誇":13,"り":2,"と":2,"信":9,"念":8,"に":2,"生":5,"き":4,"た":4,"者":8,"達":12,"へ":1,"の":1,"鎮":18,"魂":14,"め":2,"て":2,"ら":3,"。":1,"、":1};
-  const count=strokeMap[ch]||({"あ":3,"い":2,"う":2,"え":2,"お":3,"か":3,"き":3,"く":1,"け":3,"こ":2,"さ":3,"し":1,"す":2,"せ":3,"そ":2,"ち":2,"つ":1,"な":4,"ぬ":2,"ね":2,"の":1,"は":3,"ひ":2,"ふ":1,"へ":1,"ほ":4,"ま":3,"み":2,"む":3,"め":2,"も":3,"や":3,"ゆ":2,"よ":2,"ら":2,"る":1,"れ":2,"ろ":1,"わ":2,"を":3,"ん":2}[ch]||2);
-  // 実画数そのままでは速すぎるため、筆運びをまとまりにして自然な速度へ。
-  const motions=Math.max(1,Math.min(5,Math.ceil(count/3.2)));
-  const duration=.28+motions*.12+Math.random()*.12;
-  const len=Math.floor(audioCtx.sampleRate*duration);
-  const buf=audioCtx.createBuffer(1,len,audioCtx.sampleRate),d=buf.getChannelData(0);
-  const segs=[];let cursor=.035;
-  for(let s=0;s<motions;s++){
-   const span=.12+Math.random()*.12;
-   segs.push({a:cursor,b:Math.min(duration-.02,cursor+span),strength:.55+Math.random()*.45});
-   cursor+=span+.045+Math.random()*.09;
-  }
-  for(let i=0;i<len;i++){
-   const time=i/audioCtx.sampleRate;let env=0;
-   for(const seg of segs)if(time>=seg.a&&time<=seg.b){
-    const p=(time-seg.a)/(seg.b-seg.a);
-    // ゆっくり押し当てて擦り、筆圧を抜く。短いクリック音にはしない。
-    const shape=Math.pow(Math.sin(Math.PI*p),.7)*(.7+.3*Math.sin(p*Math.PI*2));
-    env=Math.max(env,shape*seg.strength);
-   }
-   d[i]=(Math.random()*2-1)*env;
-  }
-  const src=audioCtx.createBufferSource();src.buffer=buf;
-  const bp=audioCtx.createBiquadFilter();bp.type="bandpass";bp.frequency.value=1400+Math.random()*900;bp.Q.value=.3+Math.random()*.25;
-  const lp=audioCtx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=3200+Math.random()*900;
-  const gain=audioCtx.createGain(),peak=.012+Math.random()*.009;
-  gain.gain.setValueAtTime(.0001,t);gain.gain.linearRampToValueAtTime(peak,t+.035);gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
-  src.connect(bp);bp.connect(lp);lp.connect(gain);gain.connect(audioCtx.destination);src.start(t);src.stop(t+duration);
+ if(!seOn)return; try{
+  const sample=new Audio(pencilSampleSrc);
+  const heavy=/[誇信念生者達鎮魂]/.test(ch);
+  sample.volume=.045+Math.random()*.025;
+  sample.playbackRate=heavy?.78+Math.random()*.12: .9+Math.random()*.16;
+  const duration=heavy?.42+Math.random()*.18:.24+Math.random()*.14;
+  sample.currentTime=.04+Math.random()*.05;
+  sample.play().catch(()=>{});
+  setTimeout(()=>{sample.pause();try{sample.currentTime=0;}catch(e){}},duration*1000);
  }catch(e){}
 }
 function openPrologueLine(){
