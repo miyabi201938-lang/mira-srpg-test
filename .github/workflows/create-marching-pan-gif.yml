@@ -42,7 +42,7 @@ jobs:
 
               # Dramatic, slower reveal with a gradual acceleration.
               # Ease-in curve: very slow at first, increasingly faster later.
-              ease = t * t * t
+              ease = t * t * (3.0 - 2.0 * t)  # smooth acceleration and deceleration
 
               # Pull back more gently over the whole shot.
               zoom = 2.35 - 1.35 * ease
