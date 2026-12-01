@@ -45,6 +45,9 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090b;col
 
 #story.prologueLine{max-width:none;width:96%;min-height:0;white-space:nowrap;font-size:clamp(20px,5.6vw,58px);letter-spacing:.08em;color:#e0b95b;font-weight:900;text-shadow:0 0 9px #b27a24,0 0 24px #5e3a0d,2px 3px 2px #000}
 #story.prologueLine{max-width:none;width:96%;min-height:0;white-space:nowrap;font-size:clamp(12px,2.5vw,38px);letter-spacing:.02em;line-height:1.4;transition:opacity 5.5s ease}
+#story.prologueLine span{display:inline-block;opacity:0;animation:prologueCharFadeIn 680ms ease-out forwards;animation-delay:calc(var(--char-index)*90ms)}
+@keyframes prologueCharFadeIn{from{opacity:0;filter:blur(3px);transform:translateY(2px)}to{opacity:1;filter:blur(0);transform:translateY(0)}}
+
 #story{max-width:850px;font-family:"Yu Mincho",serif;font-size:clamp(18px,3vw,32px);line-height:2;white-space:pre-line;color:#e9dfcc;text-shadow:0 1px 7px #000;min-height:30vh}
 #next{margin-top:28px;padding:12px 28px;background:#18130c;border:1px solid #b98a3d;border-radius:5px;color:#f0d69a;font-size:16px;letter-spacing:.12em;display:none}
 #next.show{display:inline-block}
@@ -234,7 +237,7 @@ function openPrologueLine(){
  const line='誇りと信念に生きた者達への、鎮魂のために。';
  startProloguePencil();
  let i=0;
- function typeLine(){if(i<line.length){if(pencilResumeAfterPunctuation){pencilResumeAfterPunctuation=false;startProloguePencil();}const ch=line[i++];const span=document.createElement('span');span.textContent=ch;span.style.setProperty('--char-index',i-1);story.appendChild(span);const strokes={'誇':13,'信':9,'念':8,'生':5,'者':8,'達':12,'鎮':18,'魂':14};const n=strokes[ch]||2;const wait=Math.max(300,Math.min(680,300+Math.ceil(n/3)*65));if(ch==='、'){stopProloguePencil(true);pencilResumeAfterPunctuation=true;introTimers.push(setTimeout(typeLine,520));}else if(ch==='。'||ch==='！'||ch==='？'){stopProloguePencil(true);pencilResumeAfterPunctuation=false;introTimers.push(setTimeout(typeLine,520));}else{introTimers.push(setTimeout(typeLine,wait));}}else{stopProloguePencil(true);pencilResumeAfterPunctuation=false;prologueReady=true;next.classList.remove('show');}}
+ function typeLine(){if(i<line.length){if(pencilResumeAfterPunctuation){pencilResumeAfterPunctuation=false;startProloguePencil();}const ch=line[i++];const span=document.createElement('span');span.textContent=ch;span.style.setProperty('--char-index',i-1);story.appendChild(span);if(ch==='、'){stopProloguePencil(true);pencilResumeAfterPunctuation=true;introTimers.push(setTimeout(typeLine,520));}else if(ch==='。'||ch==='！'||ch==='？'){stopProloguePencil(true);pencilResumeAfterPunctuation=false;introTimers.push(setTimeout(typeLine,520));}else{introTimers.push(setTimeout(typeLine,90));}}else{stopProloguePencil(true);pencilResumeAfterPunctuation=false;prologueReady=true;next.classList.remove('show');}}
  // 序文の文字出現を開始音から0.3秒遅らせる
  introTimers.push(setTimeout(typeLine,300));
 }
