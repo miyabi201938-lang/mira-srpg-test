@@ -186,47 +186,42 @@ function startMenuTransition(btn,callback){
   },650);
  },320);
 }
-function typewriterTick(){
+function typewriterTick(ch){
  if(!seOn)return;
  try{
   audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
   if(audioCtx.state==="suspended")audioCtx.resume();
   const t=audioCtx.currentTime;
-  // 一文字を複数の筆運びに分け、速度・筆圧・擦れ・間を毎回変える自然な鉛筆音。
-  const duration=.12+Math.random()*.11;
+  // 字ごとの画数を筆運び数に換算。画数が多い字ほど、ゆっくり複数回擦る。
+  const strokeMap={"誇":13,"り":2,"と":2,"信":9,"念":8,"に":2,"生":5,"き":4,"た":4,"者":8,"達":12,"へ":1,"の":1,"鎮":18,"魂":14,"め":2,"て":2,"ら":3,"。":1,"、":1};
+  const count=strokeMap[ch]||({"あ":3,"い":2,"う":2,"え":2,"お":3,"か":3,"き":3,"く":1,"け":3,"こ":2,"さ":3,"し":1,"す":2,"せ":3,"そ":2,"ち":2,"つ":1,"な":4,"ぬ":2,"ね":2,"の":1,"は":3,"ひ":2,"ふ":1,"へ":1,"ほ":4,"ま":3,"み":2,"む":3,"め":2,"も":3,"や":3,"ゆ":2,"よ":2,"ら":2,"る":1,"れ":2,"ろ":1,"わ":2,"を":3,"ん":2}[ch]||2);
+  // 実画数そのままでは速すぎるため、筆運びをまとまりにして自然な速度へ。
+  const motions=Math.max(1,Math.min(5,Math.ceil(count/3.2)));
+  const duration=.28+motions*.12+Math.random()*.12;
   const len=Math.floor(audioCtx.sampleRate*duration);
   const buf=audioCtx.createBuffer(1,len,audioCtx.sampleRate),d=buf.getChannelData(0);
-  const strokes=2+Math.floor(Math.random()*4);
-  const marks=[];
-  let cursor=0;
-  for(let s=0;s<strokes;s++){
-   const start=cursor+Math.random()*.008;
-   const span=(.018+Math.random()*.038)*(s===0?1.15:.8+Math.random()*.5);
-   marks.push({start,end:Math.min(duration,start+span),strength:.35+Math.random()*.85,tilt:Math.random()});
-   cursor=start+span+.004+Math.random()*.012;
+  const segs=[];let cursor=.035;
+  for(let s=0;s<motions;s++){
+   const span=.12+Math.random()*.12;
+   segs.push({a:cursor,b:Math.min(duration-.02,cursor+span),strength:.55+Math.random()*.45});
+   cursor+=span+.045+Math.random()*.09;
   }
   for(let i=0;i<len;i++){
-   const time=i/audioCtx.sampleRate;
-   let env=0,tilt=.5;
-   for(const m of marks){
-    if(time>=m.start&&time<=m.end){
-     const p=(time-m.start)/(m.end-m.start);
-     const shape=Math.pow(Math.sin(Math.PI*p),.35)*(0.55+0.45*Math.sin(p*Math.PI*2+Math.random()*.2));
-     if(shape*m.strength>env){env=shape*m.strength;tilt=m.tilt;}
-    }
+   const time=i/audioCtx.sampleRate;let env=0;
+   for(const seg of segs)if(time>=seg.a&&time<=seg.b){
+    const p=(time-seg.a)/(seg.b-seg.a);
+    // ゆっくり押し当てて擦り、筆圧を抜く。短いクリック音にはしない。
+    const shape=Math.pow(Math.sin(Math.PI*p),.7)*(.7+.3*Math.sin(p*Math.PI*2));
+    env=Math.max(env,shape*seg.strength);
    }
-   const grit=(Math.random()*2-1)*(.65+Math.random()*.35);
-   d[i]=grit*env;
+   d[i]=(Math.random()*2-1)*env;
   }
   const src=audioCtx.createBufferSource();src.buffer=buf;
-  const bp=audioCtx.createBiquadFilter();bp.type="bandpass";bp.frequency.value=1800+Math.random()*2400;bp.Q.value=.35+Math.random()*.65;
-  const hp=audioCtx.createBiquadFilter();hp.type="highpass";hp.frequency.value=500+Math.random()*700;
-  const gain=audioCtx.createGain(),peak=.025+Math.random()*.025;
-  gain.gain.setValueAtTime(.0001,t);gain.gain.linearRampToValueAtTime(peak,t+.006);gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
-  bp.frequency.setValueAtTime(1700+Math.random()*1800,t);
-  bp.frequency.linearRampToValueAtTime(2400+Math.random()*2200,t+duration*.55);
-  bp.frequency.linearRampToValueAtTime(1300+Math.random()*1600,t+duration);
-  src.connect(hp);hp.connect(bp);bp.connect(gain);gain.connect(audioCtx.destination);src.start(t);src.stop(t+duration);
+  const bp=audioCtx.createBiquadFilter();bp.type="bandpass";bp.frequency.value=1400+Math.random()*900;bp.Q.value=.3+Math.random()*.25;
+  const lp=audioCtx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=3200+Math.random()*900;
+  const gain=audioCtx.createGain(),peak=.012+Math.random()*.009;
+  gain.gain.setValueAtTime(.0001,t);gain.gain.linearRampToValueAtTime(peak,t+.035);gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
+  src.connect(bp);bp.connect(lp);lp.connect(gain);gain.connect(audioCtx.destination);src.start(t);src.stop(t+duration);
  }catch(e){}
 }
 function openPrologueLine(){
@@ -238,7 +233,7 @@ function openPrologueLine(){
  story.className='prologueLine';story.style.opacity='1';story.textContent='';
  const line='誇りと信念に生きた者達への、鎮魂のために。';
  let i=0;
- function typeLine(){if(i<line.length){const ch=line[i++];const span=document.createElement('span');span.textContent=ch;span.style.setProperty('--char-index',i-1);story.appendChild(span);typewriterTick();introTimers.push(setTimeout(typeLine,ch==='、'||ch==='。'||ch==='！'||ch==='？'?420:270));}else{prologueReady=true;next.classList.remove('show');}}
+ function typeLine(){if(i<line.length){const ch=line[i++];const span=document.createElement('span');span.textContent=ch;span.style.setProperty('--char-index',i-1);story.appendChild(span);typewriterTick(ch);const strokes={'誇':13,'信':9,'念':8,'生':5,'者':8,'達':12,'鎮':18,'魂':14};const n=strokes[ch]||2;const wait=Math.max(300,Math.min(680,300+Math.ceil(n/3)*65));introTimers.push(setTimeout(typeLine,ch==='、'||ch==='。'||ch==='！'||ch==='？'?520:wait));}else{prologueReady=true;next.classList.remove('show');}}
  typeLine();
 }
 function fadeOutPrologueAndOpenStory(){
