@@ -118,13 +118,13 @@ seToggle.addEventListener('click',()=>{
  seOn=!seOn;
  seToggle.textContent=seOn?'♪ SE：ON':'♪ SE：OFF';
  seToggle.classList.toggle('is-on',seOn);seToggle.classList.toggle('is-off',!seOn);
- if(seOn)chime();
+ // SE切替ボタンでは効果音を鳴らさない。
 });
 bgmToggle.addEventListener('click',async()=>{
  if(!bgmOn){
-  try{bgmOn=true;if(activeBgmTrack){activeBgmTrack.volume=0.62;await activeBgmTrack.play();}bgmToggle.textContent='♫ BGM：ON';bgmToggle.classList.remove('is-off');bgmToggle.classList.add('is-on');}
+  try{bgmOn=true;if(activeBgmTrack){activeBgmTrack.volume=activeBgmTrack===document.getElementById('openingMvAudio')?0.82:0.62;await activeBgmTrack.play();}bgmToggle.textContent='♫ BGM：ON';bgmToggle.classList.remove('is-off');bgmToggle.classList.add('is-on');}
   catch(err){bgmOn=false;bgmToggle.textContent='♫ BGM：再生失敗';bgmToggle.classList.remove('is-on');bgmToggle.classList.add('is-off');console.error('BGM playback failed',err);}
- }else{bgmOn=false;if(activeBgmTrack)activeBgmTrack.pause();bgmToggle.textContent='♫ BGM：OFF';bgmToggle.classList.remove('is-on');bgmToggle.classList.add('is-off');}
+ }else{bgmOn=false;[titleBgm,storyBgm,intermissionBgm,document.getElementById('openingMvAudio')].forEach(track=>{if(track)track.pause();});bgmToggle.textContent='♫ BGM：OFF';bgmToggle.classList.remove('is-on');bgmToggle.classList.add('is-off');}
 });
 titleBgm.addEventListener('error',()=>{bgmToggle.textContent='♫ BGM：読み込み失敗';});
 function chime(){
@@ -167,7 +167,7 @@ function clearIntroTimers(){introTimers.forEach(clearTimeout);introTimers=[];}
 // iOS対策：世界情勢ストーリー開始後、最初の操作でBGMを再試行（文字の表示途中でも有効）
 function startStoryBgmFromGesture(){if(!worldStoryActive||!bgmOn||activeBgmTrack!==storyBgm)return;storyBgm.play().catch(err=>console.warn('[Story BGM] 再生失敗',err));}
 document.addEventListener('click',e=>{if(openingMvActive){if(e.target.closest('#back,#skipIntro,#bgmToggle,#seToggle'))return;e.preventDefault();e.stopImmediatePropagation();return;}startStoryBgmFromGesture();},{capture:true});
-document.addEventListener('click',e=>{if(prologueReady&&story.classList.contains('prologueLine')&&!story.classList.contains('fadeOut'))fadeOutPrologueAndOpenStory();},{capture:true});
+document.addEventListener('click',e=>{if(openingMvActive||e.target.closest('#back,#skipIntro,#bgmToggle,#seToggle'))return;if(prologueReady&&story.classList.contains('prologueLine')&&!story.classList.contains('fadeOut'))fadeOutPrologueAndOpenStory();},{capture:true});
 document.addEventListener('touchend',startStoryBgmFromGesture,{capture:true,passive:true});
 function showIntermissionMock(){clearIntroTimers();const storyBgm=document.getElementById('storyBgm'),intermissionBgm=document.getElementById('intermissionBgm');if(intermissionBgm)setPreviewScene(intermissionBgm);story.classList.remove('fadeOut');story.style.display='none';next.classList.remove('show');skipIntro.classList.remove('show');document.getElementById('intermissionMock').style.display='flex';document.querySelectorAll('#intermissionMock [data-prep]').forEach(btn=>btn.onclick=()=>{document.getElementById('intermissionMessage').textContent=btn.dataset.prep+'は、今後の更新で機能を追加する予定です。';});document.getElementById('intermissionSystem').onclick=()=>{document.getElementById('intermissionMessage').textContent='システムメニュー（仮画面）';};document.getElementById('intermissionStart').onclick=()=>{chime();document.getElementById('intermissionMock').style.display='none';document.getElementById('conditionMock').style.display='flex';};}
 document.getElementById('conditionBack').onclick=()=>{chime();document.getElementById('conditionMock').style.display='none';document.getElementById('intermissionMock').style.display='flex';};
@@ -225,6 +225,7 @@ function fadeOutPrologueAndOpenStory(){
 function startOpeningMv(){
  if(openingMvActive)return; openingMvActive=true; back.classList.add('show');skipIntro.classList.add('show');next.classList.remove('show');
  const mv=document.getElementById('openingMv'),img=document.getElementById('openingMvImage'),audio=document.getElementById('openingMvAudio');
+ activeBgmTrack=audio;
  if(!mv||!img||!audio){console.error('[Opening MV] 必須要素が見つかりません', {mv:!!mv,img:!!img,audio:!!audio});return;}
  const cuts=[
   "https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-test/test/opening-mv/01_marching/valdia_march_pan_test.gif",
@@ -250,7 +251,7 @@ function startOpeningMv(){
  cutTimer=setInterval(()=>{cutIndex=(cutIndex+1)%cuts.length;img.src=cuts[cutIndex];},8000);
  mvTimer=setTimeout(finish,16000);
  openingMvFinish=finish;
- openingMvAbort=()=>{if(finished)return;finished=true;openingMvFinish=null;openingMvAbort=null;if(cutTimer)clearInterval(cutTimer);if(mvTimer)clearTimeout(mvTimer);audio.onended=null;audio.onerror=null;audio.pause();try{audio.currentTime=0;}catch(e){}mv.classList.remove('show','fadeBlack');img.removeAttribute('src');openingMvActive=false;overlay.classList.remove('show');story.textContent='';story.style.display='';document.getElementById('stage').classList.remove('titleFade');back.classList.remove('show');skipIntro.classList.remove('show');menuTransitionBusy=false;activeBgmTrack=titleBgm;if(bgmOn){titleBgm.volume=.65;titleBgm.play().catch(()=>{});}document.querySelectorAll('.menuBtn').forEach(b=>{b.classList.remove('selected','menuFlash');b.disabled=false;});};
+ openingMvAbort=()=>{if(finished)return;finished=true;openingMvFinish=null;openingMvAbort=null;if(cutTimer)clearInterval(cutTimer);if(mvTimer)clearTimeout(mvTimer);audio.onended=null;audio.onerror=null;audio.pause();try{audio.currentTime=0;}catch(e){}mv.classList.remove('show','fadeBlack');img.removeAttribute('src');openingMvActive=false;prologueReady=false;clearIntroTimers();overlay.classList.remove('show');story.className='';story.textContent='';story.style.display='';document.getElementById('stage').classList.remove('titleFade');back.classList.remove('show');skipIntro.classList.remove('show');menuTransitionBusy=false;activeBgmTrack=titleBgm;if(bgmOn){titleBgm.volume=.65;titleBgm.play().catch(()=>{});}document.querySelectorAll('.menuBtn').forEach(b=>{b.classList.remove('selected','menuFlash');b.disabled=false;});};
  audio.currentTime=0;audio.volume=0;
  audio.play().then(()=>{setTimeout(()=>{if(!finished)audio.volume=.82;},1000);}).catch(err=>console.warn('[Opening MV] 音声再生失敗。映像のみ続行:',err));
 }
