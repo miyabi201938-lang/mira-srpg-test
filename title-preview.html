@@ -160,10 +160,11 @@ const overlay=document.getElementById('overlay'),story=document.getElementById('
 let introTimers=[];
 let worldStoryActive=false;
 let prologueReady=false;
+let openingMvActive=false;
 function clearIntroTimers(){introTimers.forEach(clearTimeout);introTimers=[];}
 // iOS対策：世界情勢ストーリー開始後、最初の操作でBGMを再試行（文字の表示途中でも有効）
 function startStoryBgmFromGesture(){if(!worldStoryActive||!bgmOn||activeBgmTrack!==storyBgm)return;storyBgm.play().catch(err=>console.warn('[Story BGM] 再生失敗',err));}
-document.addEventListener('click',startStoryBgmFromGesture,{capture:true});
+document.addEventListener('click',e=>{if(openingMvActive){e.preventDefault();e.stopImmediatePropagation();return;}startStoryBgmFromGesture();},{capture:true});
 document.addEventListener('click',e=>{if(prologueReady&&story.classList.contains('prologueLine')&&!story.classList.contains('fadeOut'))fadeOutPrologueAndOpenStory();},{capture:true});
 document.addEventListener('touchend',startStoryBgmFromGesture,{capture:true,passive:true});
 function showIntermissionMock(){clearIntroTimers();const storyBgm=document.getElementById('storyBgm'),intermissionBgm=document.getElementById('intermissionBgm');if(intermissionBgm)setPreviewScene(intermissionBgm);story.classList.remove('fadeOut');story.style.display='none';next.classList.remove('show');skipIntro.classList.remove('show');document.getElementById('intermissionMock').style.display='flex';document.querySelectorAll('#intermissionMock [data-prep]').forEach(btn=>btn.onclick=()=>{document.getElementById('intermissionMessage').textContent=btn.dataset.prep+'は、今後の更新で機能を追加する予定です。';});document.getElementById('intermissionSystem').onclick=()=>{document.getElementById('intermissionMessage').textContent='システムメニュー（仮画面）';};document.getElementById('intermissionStart').onclick=()=>{chime();document.getElementById('intermissionMock').style.display='none';document.getElementById('conditionMock').style.display='flex';};}
@@ -220,6 +221,7 @@ function fadeOutPrologueAndOpenStory(){
  introTimers.push(setTimeout(()=>{story.textContent='';story.style.display='none';story.classList.remove('fadeOut');setTimeout(startOpeningMv,1000);},fadeDuration));
 }
 function startOpeningMv(){
+ if(openingMvActive)return; openingMvActive=true; back.classList.remove('show');skipIntro.classList.remove('show');next.classList.remove('show');
  const mv=document.getElementById('openingMv'),img=document.getElementById('openingMvImage'),audio=document.getElementById('openingMvAudio');
  if(!mv||!img||!audio){console.error('[Opening MV] 必須要素が見つかりません', {mv:!!mv,img:!!img,audio:!!audio});return;}
  const cuts=[
@@ -232,7 +234,7 @@ function startOpeningMv(){
   if(cutTimer)clearInterval(cutTimer);if(mvTimer)clearTimeout(mvTimer);
   audio.onended=null;audio.onerror=null;audio.pause();try{audio.currentTime=0;}catch(e){}
   mv.classList.add('fadeBlack');
-  setTimeout(()=>{mv.classList.remove('show','fadeBlack');img.removeAttribute('src');story.textContent='';story.style.display='';overlay.classList.add('show');openWorldStory();},900);
+  setTimeout(()=>{mv.classList.remove('show','fadeBlack');img.removeAttribute('src');story.textContent='';story.style.display='';overlay.classList.add('show');openingMvActive=false;openWorldStory();},900);
  };
  // 映像の終了条件は音源イベントに依存させず、2カット各8秒＝16秒で固定。
  // 音源が短い／読み込めない場合も、MV画面を最低16秒維持する。
@@ -280,8 +282,9 @@ document.getElementById('options').addEventListener('click',e=>startMenuTransiti
 
 音量・画面設定は次の実装段階で接続します。`;next.classList.remove('show')}));
 
-skipIntro.addEventListener('click',()=>{if(window.confirm('オープニングをスキップしますか？')){chime();showIntermissionMock();}});
+skipIntro.addEventListener('click',()=>{if(openingMvActive)return;if(window.confirm('オープニングをスキップしますか？')){chime();showIntermissionMock();}});
 next.addEventListener('click',()=>{
+ if(openingMvActive)return;
  if(story.classList.contains('prologueLine')){fadeOutPrologueAndOpenStory();return;}
  if(story.textContent.includes('戦乱続くエルノヴァ大陸')){
   const storyBgm=document.getElementById('storyBgm');if(storyBgm){storyBgm.pause();storyBgm.currentTime=0;}
@@ -289,7 +292,7 @@ next.addEventListener('click',()=>{
   setTimeout(()=>{story.classList.remove('fadeOut');showIntermissionMock();},2400);
  }else{chime();showIntermissionMock();}
 });
-back.addEventListener('click',()=>{document.getElementById('intermissionMock').style.display='none';document.getElementById('conditionMock').style.display='none';story.style.display='';overlay.classList.remove('show');back.classList.remove('show');next.classList.remove('show');skipIntro.classList.remove('show');clearIntroTimers();const storyBgm=document.getElementById('storyBgm');if(storyBgm){storyBgm.pause();storyBgm.currentTime=0;}const intermissionBgm=document.getElementById('intermissionBgm');if(intermissionBgm){intermissionBgm.pause();intermissionBgm.currentTime=0;}document.getElementById('stage').classList.remove('titleFade');menuTransitionBusy=false;
+back.addEventListener('click',()=>{if(openingMvActive)return;document.getElementById('intermissionMock').style.display='none';document.getElementById('conditionMock').style.display='none';story.style.display='';overlay.classList.remove('show');back.classList.remove('show');next.classList.remove('show');skipIntro.classList.remove('show');clearIntroTimers();const storyBgm=document.getElementById('storyBgm');if(storyBgm){storyBgm.pause();storyBgm.currentTime=0;}const intermissionBgm=document.getElementById('intermissionBgm');if(intermissionBgm){intermissionBgm.pause();intermissionBgm.currentTime=0;}document.getElementById('stage').classList.remove('titleFade');menuTransitionBusy=false;
  activeBgmTrack=titleBgm;if(bgmOn){titleBgm.volume=.65;titleBgm.play().catch(()=>{});}document.querySelectorAll('.menuBtn').forEach(b=>{b.classList.remove('selected','menuFlash');b.disabled=false})});
 document.querySelectorAll('.menuBtn').forEach(btn=>{btn.addEventListener('mouseenter',()=>btn.classList.add('selected'));btn.addEventListener('mouseleave',()=>btn.classList.remove('selected'));btn.addEventListener('focus',()=>btn.classList.add('selected'));btn.addEventListener('blur',()=>btn.classList.remove('selected'))});
 </script>
