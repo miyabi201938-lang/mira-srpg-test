@@ -230,7 +230,7 @@ function openPrologueLine(){
  setPreviewScene(null);
  overlay.classList.add('show');back.classList.add('show');next.classList.remove('show');skipIntro.classList.add('show');clearIntroTimers();
  prologueReady=false;
- story.className='prologueLine';story.style.opacity='1';story.textContent='';
+ story.className='prologueLine';story.style.display='block';story.style.visibility='visible';story.style.opacity='1';story.style.transition='none';story.style.animation='none';story.textContent='';requestAnimationFrame(()=>{story.style.transition='';story.style.animation='';});
  const line='誇りと信念に生きた者達への、鎮魂のために。';
  startProloguePencil();
  let i=0;
