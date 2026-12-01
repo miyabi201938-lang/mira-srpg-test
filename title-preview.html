@@ -226,8 +226,7 @@ function stopProloguePencil(reset=true){
 }
 
 function openPrologueLine(){
- // 再スタート時に前回のMV・音声・画面状態を確実にリセット
- stopProloguePencil(true);
+ // 音声はNEW GAMEタップ時のユーザー操作内ですでに開始済み。遅延後に停止・再起動しない。
  if(openingMvActive&&openingMvAbort)openingMvAbort();
  const mv=document.getElementById('openingMv'),mvAudio=document.getElementById('openingMvAudio'),mvImage=document.getElementById('openingMvImage');
  if(mv){mv.classList.remove('show','fadeBlack');}
@@ -241,7 +240,6 @@ function openPrologueLine(){
  prologueReady=false;
  story.className='prologueLine';story.style.display='block';story.style.visibility='visible';story.style.opacity='1';story.style.transition='none';story.style.animation='none';story.textContent='';requestAnimationFrame(()=>{story.style.transition='';story.style.animation='';});
  const line='誇りと信念に生きた者達への、鎮魂のために。';
- startProloguePencil();
  let i=0;
  function typeLine(){if(i<line.length){const ch=line[i++];const span=document.createElement('span');span.textContent=ch;span.style.setProperty('--char-index',i-1);story.appendChild(span);if(ch==='、'){introTimers.push(setTimeout(typeLine,2080));}else if(ch==='。'||ch==='！'||ch==='？'){introTimers.push(setTimeout(typeLine,1040));}else{introTimers.push(setTimeout(typeLine,440));}}else{stopProloguePencil(true);prologueReady=true;next.classList.remove('show');}}
  // 序文の文字出現を開始音から0.3秒遅らせる
@@ -335,7 +333,7 @@ function openStory(){
  function type(){if(li>=lines.length){next.classList.add('show');return}if(ci<lines[li].length){story.textContent+=lines[li][ci++];setTimeout(type,65)}else{story.textContent+='\n\n';li++;ci=0;setTimeout(type,850)}}
  type();
 }
-document.getElementById('new').addEventListener('click',e=>{startMenuTransition(e.currentTarget,openPrologueLine);});
+document.getElementById('new').addEventListener('click',e=>{startProloguePencil();startMenuTransition(e.currentTarget,openPrologueLine);});
 document.getElementById('load').addEventListener('click',e=>startMenuTransition(e.currentTarget,()=>{overlay.classList.add('show');back.classList.add('show');story.textContent=`LOAD GAME
 
 セーブデータ読み込み画面（テスト用）`;next.classList.remove('show')}));
