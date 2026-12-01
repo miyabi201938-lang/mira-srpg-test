@@ -10,18 +10,20 @@ const titleBgm=new Audio("https://raw.githubusercontent.com/miyabi201938-lang/mi
 const storyBgm=new Audio("https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-public/main/%E8%88%88%E4%BA%A1%E3%81%AE%E3%83%AC%E3%82%AF%E3%82%A4%E3%82%A8%E3%83%A0.mp3");
 const intermissionBgm=new Audio("https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-public/main/%E3%82%A4%E3%83%B3%E3%82%BF%E3%83%BC%E3%83%9F%E3%83%83%E3%82%B7%E3%83%A7%E3%83%B3.mp3");
 const battleBgm=new Audio("https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-public/main/Iron%20%26%20Dust%20-%20Instrumental%20Take%202.mp3");
+const mvBgm=new Audio("https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-test/test/music/%E9%89%84%E3%81%A8%E7%81%B0%20-%20Chant%20Take%202.mp3");
 titleBgm.loop=true;storyBgm.loop=true;intermissionBgm.loop=true;battleBgm.loop=true;titleBgm.volume=0.55;storyBgm.volume=0.5;intermissionBgm.volume=0.5;battleBgm.volume=0.5;
 const battlePreviewBgmParam=new URLSearchParams(window.location.search).get("battlePreviewBgm");let musicEnabled=battlePreviewBgmParam===null?true:battlePreviewBgmParam==="1";let musicScene="title";let musicPausedByLifecycle=false;
 function stopTitleBgm(){titleBgm.pause();titleBgm.currentTime=0;}
 function stopStoryBgm(){storyBgm.pause();storyBgm.currentTime=0;}
 function stopIntermissionBgm(){intermissionBgm.pause();intermissionBgm.currentTime=0;}
 function stopBattleBgm(){battleBgm.pause();battleBgm.currentTime=0;}
-function getSceneTrack(){return musicScene==="title"?titleBgm:musicScene==="intermission"?intermissionBgm:musicScene==="battle"?battleBgm:storyBgm;}
-function stopAllBgm(){stopTitleBgm();stopStoryBgm();stopIntermissionBgm();stopBattleBgm();}
-function pauseAllBgmPreservePosition(){titleBgm.pause();storyBgm.pause();intermissionBgm.pause();battleBgm.pause();}
+function stopMvBgm(){mvBgm.pause();mvBgm.currentTime=0;}
+function getSceneTrack(){return musicScene==="title"?titleBgm:musicScene==="intermission"?intermissionBgm:musicScene==="battle"?battleBgm:musicScene==="mv"?mvBgm:storyBgm;}
+function stopAllBgm(){stopTitleBgm();stopStoryBgm();stopIntermissionBgm();stopBattleBgm();stopMvBgm();}
+function pauseAllBgmPreservePosition(){titleBgm.pause();storyBgm.pause();intermissionBgm.pause();battleBgm.pause();mvBgm.pause();}
 function tryPlaySceneBgm(reason){if(!musicEnabled||musicPausedByLifecycle)return;const track=getSceneTrack();track.play().then(()=>{console.info("[BGM] 再生開始",musicScene,reason);}).catch(err=>{console.warn("[BGM] 再生失敗",musicScene,reason,err);});}
 function setMusicScene(scene){if(scene===musicScene){tryPlaySceneBgm("scene-refresh");return;}musicScene=scene;stopAllBgm();tryPlaySceneBgm("scene-change");}
-[titleBgm,storyBgm,intermissionBgm,battleBgm].forEach((track)=>{track.addEventListener("error",()=>console.error("[BGM] 音源読み込み失敗",track.src,track.error));track.addEventListener("canplay",()=>console.info("[BGM] 音源準備完了",track.src));});
+[titleBgm,storyBgm,intermissionBgm,battleBgm,mvBgm].forEach((track)=>{track.addEventListener("error",()=>console.error("[BGM] 音源読み込み失敗",track.src,track.error));track.addEventListener("canplay",()=>console.info("[BGM] 音源準備完了",track.src));});
 // プレビュー戦闘BGM：スマホの自動再生制限を回避し、最初の操作で戦闘曲を再生
 const battlePreviewMode=new URLSearchParams(window.location.search).get("battlePreview")==="1";
 function startBattleBgmFromGesture(){if(!battlePreviewMode||musicPausedByLifecycle)return;musicEnabled=!!arguments[0];musicScene="battle";stopAllBgm();if(musicEnabled){battleBgm.volume=.5;battleBgm.play().then(()=>console.info("[BGM] title click gesture battle start")).catch(err=>console.warn("[BGM] gesture bridge playback failed",err));}else console.info("[BGM] disabled by title preview toggle");}
@@ -1264,6 +1266,32 @@ panel.appendChild(heading);panel.appendChild(paragraph);panel.appendChild(button
 
 }
 
+/* 序文 → 左から文字消去 → 1秒待機 → 戦争MV → 既存の世界情勢ナレーション */
+function showOpeningPrologue(){
+ setMusicScene("mv");
+ const overlay=document.createElement("div");overlay.id="openingPrologue";overlay.style.cssText="position:fixed;inset:0;z-index:22000;background:#000;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;color:#e8dfc8;";
+ const textEl=document.createElement("div");textEl.textContent="誇りと信念の鎮魂歌として、ここに記す。";textEl.style.cssText="font-family:serif;font-size:clamp(20px,4vw,36px);letter-spacing:.12em;text-align:center;line-height:1.8;cursor:pointer;max-width:90vw;";
+ const hint=document.createElement("div");hint.textContent="タップして進む";hint.style.cssText="position:absolute;bottom:8%;font-size:14px;letter-spacing:.12em;color:#9b927f;animation:mvHintBlink 1.4s ease-in-out infinite;";
+ const style=document.createElement("style");style.textContent="@keyframes mvHintBlink{50%{opacity:.25}}@keyframes prologueWipeLeft{from{clip-path:inset(0 0 0 0)}to{clip-path:inset(0 0 0 100%)}}";
+ overlay.appendChild(textEl);overlay.appendChild(hint);overlay.appendChild(style);game.appendChild(overlay);
+ let started=false;
+ const proceed=()=>{if(started)return;started=true;textEl.style.animation="prologueWipeLeft .9s ease-in forwards";hint.style.opacity="0";setTimeout(()=>{overlay.remove();setTimeout(()=>startOpeningMV(),1000);},950);};
+ overlay.addEventListener("pointerdown",proceed,{once:true});
+ overlay.addEventListener("touchstart",proceed,{once:true,passive:true});
+}
+function startOpeningMV(){
+ const marchGif="https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-test/test/opening-mv/01_marching/valdia_march_pan_test.gif";
+ const clashGif="https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-test/test/opening-mv/02_sword_clash/valdia_sword_clash_test_fade.gif";
+ const overlay=document.createElement("div");overlay.id="openingMV";overlay.style.cssText="position:fixed;inset:0;z-index:22000;background:#000;overflow:hidden;opacity:1;transition:opacity 1.2s ease;";
+ const img=document.createElement("img");img.alt="戦争MV映像";img.style.cssText="width:100%;height:100%;object-fit:contain;display:block;";
+ overlay.appendChild(img);game.appendChild(overlay);
+ setMusicScene("mv");mvBgm.loop=false;mvBgm.currentTime=0;
+ let cut=0;const clips=[marchGif,clashGif];img.src=clips[cut];
+ const cycle=setInterval(()=>{cut=(cut+1)%clips.length;img.style.opacity="0";setTimeout(()=>{img.src=clips[cut];img.style.opacity="1";},350);},8000);
+ mvBgm.onended=()=>{clearInterval(cycle);mvBgm.onended=null;overlay.style.opacity="0";setTimeout(()=>{overlay.remove();showOpeningStory();},1200);};
+ mvBgm.play().catch(err=>{console.warn("[MV] 鉄と灰の再生に失敗",err);clearInterval(cycle);overlay.remove();showOpeningStory();});
+}
+
 /* オープニング：勢力図2枚を切り替えながら歴史を紹介 */
 const MAP_PRE_EMPIRE="https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-public/main/%E5%B8%9D%E5%9B%BD%E6%88%90%E7%AB%8B%E5%89%8D.PNG";
 const MAP_EARLY_EMPIRE="https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-public/main/%E5%B8%9D%E5%9B%BD%E5%88%9D%E6%9C%9F.PNG";
@@ -1415,7 +1443,7 @@ screen.innerHTML=`<div class="title-art"><img class="title-background" src="${TI
 game.appendChild(screen);
 setMusicScene("title");
 screen.appendChild(makeMusicButton());
-const startNew=()=>{stopTitleBgm();screen.remove();resetBattle();stageNumber=1;showOpeningStory();};
+const startNew=()=>{stopTitleBgm();screen.remove();resetBattle();stageNumber=1;showOpeningPrologue();};
 bindTitleDecision(screen.querySelector("#titleNew"),startNew);
 bindTitleDecision(screen.querySelector("#titleLoad"),()=>{screen.remove();showTitleLoadMenu();});
 bindTitleDecision(screen.querySelector("#titleOptions"),()=>{showStory("設定","現在、設定項目はありません。","戻る",()=>showTitleScreen());});
