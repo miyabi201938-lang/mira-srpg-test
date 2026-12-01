@@ -197,16 +197,29 @@ prologuePencilAudio.loop=false;
 const pencilLoopStart=1.0;
 const pencilLoopEnd=8.0; // 書き音の区間を広げて繰り返す
 const pencilPlaybackRate=.6; // 再生速度0.6倍
-prologuePencilAudio.addEventListener('timeupdate',()=>{
- if(!prologuePencilAudio.paused&&prologuePencilAudio.currentTime>=pencilLoopEnd){
+let pencilLoopTimer=null;
+function monitorPencilLoop(){
+ if(prologuePencilAudio.paused)return;
+ const duration=prologuePencilAudio.duration;
+ // 音源が8秒より短い場合も、終端手前で確実に巻き戻す
+ const loopEnd=Number.isFinite(duration)&&duration>pencilLoopStart
+  ?Math.min(pencilLoopEnd,duration-.08):pencilLoopEnd;
+ if(prologuePencilAudio.currentTime>=loopEnd){
   prologuePencilAudio.currentTime=pencilLoopStart;
-  prologuePencilAudio.play().catch(err=>console.warn('[Pencil SE] ループ再開失敗',err));
  }
-});
+}
+function startPencilLoopMonitor(){
+ if(pencilLoopTimer!==null)clearInterval(pencilLoopTimer);
+ pencilLoopTimer=setInterval(monitorPencilLoop,80);
+}
+function stopPencilLoopMonitor(){
+ if(pencilLoopTimer!==null){clearInterval(pencilLoopTimer);pencilLoopTimer=null;}
+}
 function startProloguePencil(){
  if(!seOn)return;
  try{
   prologuePencilAudio.pause();
+  startPencilLoopMonitor();
   prologuePencilAudio.currentTime=pencilLoopStart;
   prologuePencilAudio.volume=.65;
   prologuePencilAudio.playbackRate=pencilPlaybackRate;
@@ -216,6 +229,7 @@ function startProloguePencil(){
 function stopProloguePencil(reset=true){
  try{
   prologuePencilAudio.pause();
+  stopPencilLoopMonitor();
   if(reset)prologuePencilAudio.currentTime=pencilLoopStart;
  }catch(e){}
 }
