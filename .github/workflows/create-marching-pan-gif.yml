@@ -40,13 +40,13 @@ jobs:
           for i in range(frame_count):
               t = i / (frame_count - 1)
               ease = 0.5 - 0.5 * math.cos(math.pi * t)
+
+              # Zoom from boots to the original full view.
               zoom = 2.35 - 1.35 * ease
 
-              # Begin farther left. During the reveal, the camera gradually
-              # moves right; reserve most of the pan for the later, wider view.
-              pan_t = max(0.0, (t - 0.55) / 0.45)
-              pan_ease = 0.5 - 0.5 * math.cos(math.pi * pan_t)
-              fx = 0.40 + 0.12 * pan_ease
+              # Camera center moves only rightward from a left-side boot
+              # close-up to the exact image center. No leftward reversal.
+              fx = 0.32 + 0.18 * ease
               fy = 0.84 - 0.34 * ease
 
               crop_w = W / zoom
