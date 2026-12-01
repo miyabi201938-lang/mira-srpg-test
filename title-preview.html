@@ -192,23 +192,40 @@ function typewriterTick(){
   audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
   if(audioCtx.state==="suspended")audioCtx.resume();
   const t=audioCtx.currentTime;
-  // 鉛筆を走らせる「しゃら、しゃららら…」音。1文字ごとに細かな擦れが連続する長めのブラシ音。
-  const duration=.17+Math.random()*.055;
+  // 一文字を複数の筆運びに分け、速度・筆圧・擦れ・間を毎回変える自然な鉛筆音。
+  const duration=.12+Math.random()*.11;
   const len=Math.floor(audioCtx.sampleRate*duration);
   const buf=audioCtx.createBuffer(1,len,audioCtx.sampleRate),d=buf.getChannelData(0);
-  const pulseCount=7+Math.floor(Math.random()*5),pulseRate=duration/pulseCount;
+  const strokes=2+Math.floor(Math.random()*4);
+  const marks=[];
+  let cursor=0;
+  for(let s=0;s<strokes;s++){
+   const start=cursor+Math.random()*.008;
+   const span=(.018+Math.random()*.038)*(s===0?1.15:.8+Math.random()*.5);
+   marks.push({start,end:Math.min(duration,start+span),strength:.35+Math.random()*.85,tilt:Math.random()});
+   cursor=start+span+.004+Math.random()*.012;
+  }
   for(let i=0;i<len;i++){
    const time=i/audioCtx.sampleRate;
-   const pulse=Math.pow(Math.max(0,Math.sin(Math.PI*(time/pulseRate%1))),.45);
-   const grain=Math.random()*2-1;
-   const rough=(.48+Math.random()*.52);
-   d[i]=grain*pulse*rough;
+   let env=0,tilt=.5;
+   for(const m of marks){
+    if(time>=m.start&&time<=m.end){
+     const p=(time-m.start)/(m.end-m.start);
+     const shape=Math.pow(Math.sin(Math.PI*p),.35)*(0.55+0.45*Math.sin(p*Math.PI*2+Math.random()*.2));
+     if(shape*m.strength>env){env=shape*m.strength;tilt=m.tilt;}
+    }
+   }
+   const grit=(Math.random()*2-1)*(.65+Math.random()*.35);
+   d[i]=grit*env;
   }
   const src=audioCtx.createBufferSource();src.buffer=buf;
-  const bp=audioCtx.createBiquadFilter();bp.type="bandpass";bp.frequency.value=2700+Math.random()*1000;bp.Q.value=.45+Math.random()*.35;
-  const hp=audioCtx.createBiquadFilter();hp.type="highpass";hp.frequency.value=850;
-  const gain=audioCtx.createGain(),peak=.028+Math.random()*.014;
-  gain.gain.setValueAtTime(.0001,t);gain.gain.linearRampToValueAtTime(peak,t+.018);gain.gain.setValueAtTime(peak*.8,t+duration*.65);gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
+  const bp=audioCtx.createBiquadFilter();bp.type="bandpass";bp.frequency.value=1800+Math.random()*2400;bp.Q.value=.35+Math.random()*.65;
+  const hp=audioCtx.createBiquadFilter();hp.type="highpass";hp.frequency.value=500+Math.random()*700;
+  const gain=audioCtx.createGain(),peak=.025+Math.random()*.025;
+  gain.gain.setValueAtTime(.0001,t);gain.gain.linearRampToValueAtTime(peak,t+.006);gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
+  bp.frequency.setValueAtTime(1700+Math.random()*1800,t);
+  bp.frequency.linearRampToValueAtTime(2400+Math.random()*2200,t+duration*.55);
+  bp.frequency.linearRampToValueAtTime(1300+Math.random()*1600,t+duration);
   src.connect(hp);hp.connect(bp);bp.connect(gain);gain.connect(audioCtx.destination);src.start(t);src.stop(t+duration);
  }catch(e){}
 }
