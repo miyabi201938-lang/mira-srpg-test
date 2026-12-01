@@ -217,7 +217,14 @@ function stopProloguePencil(reset=true){
 }
 let pencilResumeAfterPunctuation=false;
 function openPrologueLine(){
+ // 再スタート時に前回のMV・音声・画面状態を確実にリセット
  stopProloguePencil(true);
+ if(openingMvActive&&openingMvAbort)openingMvAbort();
+ const mv=document.getElementById('openingMv'),mvAudio=document.getElementById('openingMvAudio'),mvImage=document.getElementById('openingMvImage');
+ if(mv){mv.classList.remove('show','fadeBlack');}
+ if(mvImage)mvImage.removeAttribute('src');
+ if(mvAudio){mvAudio.pause();try{mvAudio.currentTime=0;}catch(e){}}
+ openingMvActive=false;
  worldStoryActive=false;
  // 序文中はBGMなし。長い自動待機を廃止し、ユーザーのタップを次画面BGM再生の許可に使う。
  setPreviewScene(null);
@@ -228,7 +235,8 @@ function openPrologueLine(){
  startProloguePencil();
  let i=0;
  function typeLine(){if(i<line.length){if(pencilResumeAfterPunctuation){pencilResumeAfterPunctuation=false;startProloguePencil();}const ch=line[i++];const span=document.createElement('span');span.textContent=ch;span.style.setProperty('--char-index',i-1);story.appendChild(span);const strokes={'誇':13,'信':9,'念':8,'生':5,'者':8,'達':12,'鎮':18,'魂':14};const n=strokes[ch]||2;const wait=Math.max(300,Math.min(680,300+Math.ceil(n/3)*65));if(ch==='、'){stopProloguePencil(true);pencilResumeAfterPunctuation=true;introTimers.push(setTimeout(typeLine,520));}else if(ch==='。'||ch==='！'||ch==='？'){stopProloguePencil(true);pencilResumeAfterPunctuation=false;introTimers.push(setTimeout(typeLine,520));}else{introTimers.push(setTimeout(typeLine,wait));}}else{stopProloguePencil(true);pencilResumeAfterPunctuation=false;prologueReady=true;next.classList.remove('show');}}
- typeLine();
+ // 序文の文字出現を開始音から0.3秒遅らせる
+ introTimers.push(setTimeout(typeLine,300));
 }
 function fadeOutPrologueAndOpenStory(){
  if(!story.classList.contains('prologueLine')||story.classList.contains('fadeOut')||!prologueReady)return;
