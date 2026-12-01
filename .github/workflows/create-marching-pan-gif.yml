@@ -40,14 +40,14 @@ jobs:
           for i in range(frame_count):
               t = i / (frame_count - 1)
 
-              # Ease-out expansion: start very slowly, then accelerate
-              # gradually as the field of view widens.
+              # Dramatic, slower reveal with a gradual acceleration.
+              # Ease-in curve: very slow at first, increasingly faster later.
               ease = t * t * t
 
+              # Pull back more gently over the whole shot.
               zoom = 2.35 - 1.35 * ease
 
-              # Monotonic camera-center travel from left boot close-up
-              # to exact center; smooth progressive acceleration.
+              # Left-side boot close-up travels steadily toward center.
               fx = 0.32 + 0.18 * ease
               fy = 0.84 - 0.34 * ease
 
