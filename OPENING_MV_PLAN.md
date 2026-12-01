@@ -47,3 +47,11 @@
 - 整理：誤って作成したルート `sword-clash-test.html`、`sword-clash/fade-test.html`、`斬り合い/README.md` を削除。シーン素材・テスト出力は `opening-mv/02_sword_clash/` に集約する。
 - 再作成手順・設定を対象シーンREADMEに記録。
 - **整理・記録完了：不要なテスト用ファイル3件を削除。シーンREADMEと `SCENE_PROGRESS.md` に採用設定・作成手順を加筆し、GitHubから再取得して内容を検証済み。**
+
+## 2026-12-01 MV試験実装前の確定演出
+- 序文はMVと分離。序文表示後、ユーザーがタップすると文字が左側から順に消える。
+- 序文の文字が完全に消えた後、1秒（1000ms）待機してからMVを開始。
+- MV中は字幕・説明文字・ナレーションを出さず、映像と「鉄と灰」音源のみ。
+- MV終了時に暗転し、従来の世界情勢説明／ナレーションへ戻す。世界情勢演出自体は変更しない。
+- 2026-12-01 testブランチ確認：既存試験素材は opening-mv/01_marching/valdia_march_pan_test.gif と opening-mv/02_sword_clash/valdia_sword_clash_test_fade.gif。音源は music/鉄と灰 - Chant Take 2.mp3。
+- まず既存2素材と音源を使う仮MVをゲーム内に組み込む。未制作の3〜9番シーンは追加せず、素材があるカットのみで試験する。
