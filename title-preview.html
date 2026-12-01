@@ -201,28 +201,34 @@ prologuePencilAudio.loop=true;
 prologuePencilAudio.volume=.9;
 prologuePencilAudio.playbackRate=.6;
 let pencilLoopFallbackActive=false;
-function restartPencilAudio(){
+let pencilLoopMonitor=null;
+const PENCIL_LOOP_START=1;
+const PENCIL_LOOP_END=24.7;
+function monitorPencilLoop(){
  if(!pencilLoopFallbackActive||!seOn)return;
  try{
-  prologuePencilAudio.currentTime=1;
-  prologuePencilAudio.play().catch(err=>console.warn('[Pencil SE] 再開失敗',err));
- }catch(e){console.warn('[Pencil SE] 再開失敗',e);}
+  if(prologuePencilAudio.currentTime>=PENCIL_LOOP_END){
+   prologuePencilAudio.currentTime=PENCIL_LOOP_START;
+  }
+ }catch(e){}
 }
-prologuePencilAudio.addEventListener('ended',restartPencilAudio);
 function startProloguePencil(){
  if(!seOn)return;
  try{
   pencilLoopFallbackActive=true;
   prologuePencilAudio.loop=false;
   prologuePencilAudio.pause();
-  prologuePencilAudio.currentTime=1;
+  prologuePencilAudio.currentTime=PENCIL_LOOP_START;
   prologuePencilAudio.volume=.9;
   prologuePencilAudio.playbackRate=.6;
+  if(pencilLoopMonitor)clearInterval(pencilLoopMonitor);
+  pencilLoopMonitor=setInterval(monitorPencilLoop,100);
   prologuePencilAudio.play().catch(err=>console.warn('[Pencil SE] 再生失敗',err));
  }catch(e){console.warn('[Pencil SE] 初期化失敗',e);}
 }
 function stopProloguePencil(reset=true){
  pencilLoopFallbackActive=false;
+ if(pencilLoopMonitor){clearInterval(pencilLoopMonitor);pencilLoopMonitor=null;}
  try{prologuePencilAudio.pause();if(reset)prologuePencilAudio.currentTime=0;}catch(e){}
 }
 
