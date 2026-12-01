@@ -210,12 +210,7 @@ function stopProloguePencil(reset=false){
  }catch(e){}
 }
 function typewriterTick(ch){
- // 句読点で鉛筆音を止め、次の文字で原音の続きから再開する。
- if(ch==='、'||ch==='。'||ch==='！'||ch==='？'){
-  stopProloguePencil(false);
- }else if(seOn&&prologuePencilAudio&&prologuePencilAudio.paused){
-  prologuePencilAudio.play().catch(()=>{});
- }
+ // 鉛筆SEは文章中ずっと連続再生。句読点で切らない。
 }
 function openPrologueLine(){
  worldStoryActive=false;
@@ -227,7 +222,7 @@ function openPrologueLine(){
  const line='誇りと信念に生きた者達への、鎮魂のために。';
  startProloguePencil();
  let i=0;
- function typeLine(){if(i<line.length){const ch=line[i++];const span=document.createElement('span');span.textContent=ch;span.style.setProperty('--char-index',i-1);story.appendChild(span);typewriterTick(ch);const strokes={'誇':13,'信':9,'念':8,'生':5,'者':8,'達':12,'鎮':18,'魂':14};const n=strokes[ch]||2;const wait=Math.max(300,Math.min(680,300+Math.ceil(n/3)*65));introTimers.push(setTimeout(typeLine,ch==='、'||ch==='。'||ch==='！'||ch==='？'?520:wait));}else{prologueReady=true;next.classList.remove('show');}}
+ function typeLine(){if(i<line.length){const ch=line[i++];const span=document.createElement('span');span.textContent=ch;span.style.setProperty('--char-index',i-1);story.appendChild(span);const strokes={'誇':13,'信':9,'念':8,'生':5,'者':8,'達':12,'鎮':18,'魂':14};const n=strokes[ch]||2;const wait=Math.max(300,Math.min(680,300+Math.ceil(n/3)*65));introTimers.push(setTimeout(typeLine,ch==='、'||ch==='。'||ch==='！'||ch==='？'?520:wait));}else{prologueReady=true;next.classList.remove('show');}}
  typeLine();
 }
 function fadeOutPrologueAndOpenStory(){
