@@ -1139,3 +1139,4 @@
 - A: `mira_pullback_hair_darkbrown_edgehalo_fixed.png`（1254×1254 RGBA）。B: `mira_pullback_hair_darkbrown_edgehalo_sample.jpg`（同じ透過PNGを同縮尺/同位置で森林写真背景に合成）。
 - Alpha実測（変更なし）：透明607,332px／部分透明26,070px／不透明939,114px。RGB補正対象は上部領域の半透明ピクセル13,029px。合成サンプルを開いて確認。
 - RGB補正は部分透明ピクセルのみ。髪の細部の色にじみは目視再確認が必要、正式マスター未承認。
+undefined
