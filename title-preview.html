@@ -36,16 +36,16 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090b;col
 #story{transition:opacity 2.4s ease;opacity:1;color:#d9b65d;font-family:"Yu Mincho",serif;font-weight:900;font-size:clamp(24px,5.6vw,58px);text-shadow:0 0 8px #8c5b16,0 0 22px #3d2608,2px 3px 2px #000;letter-spacing:.08em}
 #story.fadeOut{opacity:0}
 #story.prologueLine.fadeOut{opacity:1!important;clip-path:none!important;animation:none!important;position:relative;}
-#story.prologueLine.fadeOut span{display:inline-block;position:relative;animation:prologueCharSand 620ms ease-out forwards;animation-delay:calc(var(--char-index)*65ms);}
+#story.prologueLine.fadeOut span{display:inline-block;position:relative;animation:prologueCharSand 1240ms ease-out forwards;animation-delay:calc(var(--char-index)*130ms);}
 @keyframes prologueFadeLeftRight{to{opacity:0;transform:translateX(18px);filter:blur(2px)}}
-#story.prologueLine.fadeOut span{display:inline-block;position:relative;animation:prologueFadeLeftRight 420ms ease-out forwards;animation-delay:calc(var(--char-index)*42ms);}
-#story.prologueLine.fadeOut span::after{content:"";position:absolute;inset:0;background-image:radial-gradient(circle,rgba(220,190,135,.9) 0 1px,transparent 1.7px),radial-gradient(circle,rgba(180,145,95,.7) 0 1.4px,transparent 2px);background-size:11px 13px,17px 19px;opacity:0;pointer-events:none;animation:prologueCharDust 620ms ease-out forwards;animation-delay:calc(var(--char-index)*65ms);}
+#story.prologueLine.fadeOut span{display:inline-block;position:relative;animation:prologueFadeLeftRight 840ms ease-out forwards;animation-delay:calc(var(--char-index)*84ms);}
+#story.prologueLine.fadeOut span::after{content:"";position:absolute;inset:0;background-image:radial-gradient(circle,rgba(220,190,135,.9) 0 1px,transparent 1.7px),radial-gradient(circle,rgba(180,145,95,.7) 0 1.4px,transparent 2px);background-size:11px 13px,17px 19px;opacity:0;pointer-events:none;animation:prologueCharDust 1240ms ease-out forwards;animation-delay:calc(var(--char-index)*65ms);}
 @keyframes prologueCharSand{0%{opacity:1;transform:translateX(0) translateY(0);filter:blur(0)}100%{opacity:0;transform:translateX(9px) translateY(-4px);filter:blur(3px)}}
 @keyframes prologueCharDust{0%{opacity:0;transform:translateX(0)}35%{opacity:.85}100%{opacity:0;transform:translateX(12px) translateY(-7px)}}
 
 #story.prologueLine{max-width:none;width:96%;min-height:0;white-space:nowrap;font-size:clamp(20px,5.6vw,58px);letter-spacing:.08em;color:#e0b95b;font-weight:900;text-shadow:0 0 9px #b27a24,0 0 24px #5e3a0d,2px 3px 2px #000}
 #story.prologueLine{max-width:none;width:96%;min-height:0;white-space:nowrap;font-size:clamp(12px,2.5vw,38px);letter-spacing:.02em;line-height:1.4;transition:opacity 5.5s ease}
-#story.prologueLine span{display:inline-block;opacity:0;animation:prologueCharFadeIn 1250ms ease-out forwards;animation-delay:calc(var(--char-index)*220ms)}
+#story.prologueLine span{display:inline-block;opacity:0;animation:prologueCharFadeIn 2500ms ease-out forwards;animation-delay:calc(var(--char-index)*440ms)}
 @keyframes prologueCharFadeIn{from{opacity:0;filter:blur(3px);transform:translateY(2px)}to{opacity:1;filter:blur(0);transform:translateY(0)}}
 
 #story{max-width:850px;font-family:"Yu Mincho",serif;font-size:clamp(18px,3vw,32px);line-height:2;white-space:pre-line;color:#e9dfcc;text-shadow:0 1px 7px #000;min-height:30vh}
@@ -237,7 +237,7 @@ function openPrologueLine(){
  const line='誇りと信念に生きた者達への、鎮魂のために。';
  startProloguePencil();
  let i=0;
- function typeLine(){if(i<line.length){if(pencilResumeAfterPunctuation){pencilResumeAfterPunctuation=false;startProloguePencil();}const ch=line[i++];const span=document.createElement('span');span.textContent=ch;span.style.setProperty('--char-index',i-1);story.appendChild(span);if(ch==='、'){stopProloguePencil(true);pencilResumeAfterPunctuation=true;introTimers.push(setTimeout(typeLine,520));}else if(ch==='。'||ch==='！'||ch==='？'){stopProloguePencil(true);pencilResumeAfterPunctuation=false;introTimers.push(setTimeout(typeLine,520));}else{introTimers.push(setTimeout(typeLine,220));}}else{stopProloguePencil(true);pencilResumeAfterPunctuation=false;prologueReady=true;next.classList.remove('show');}}
+ function typeLine(){if(i<line.length){if(pencilResumeAfterPunctuation){pencilResumeAfterPunctuation=false;startProloguePencil();}const ch=line[i++];const span=document.createElement('span');span.textContent=ch;span.style.setProperty('--char-index',i-1);story.appendChild(span);if(ch==='、'){stopProloguePencil(true);pencilResumeAfterPunctuation=true;introTimers.push(setTimeout(typeLine,1040));}else if(ch==='。'||ch==='！'||ch==='？'){stopProloguePencil(true);pencilResumeAfterPunctuation=false;introTimers.push(setTimeout(typeLine,520));}else{introTimers.push(setTimeout(typeLine,440));}}else{stopProloguePencil(true);pencilResumeAfterPunctuation=false;prologueReady=true;next.classList.remove('show');}}
  // 序文の文字出現を開始音から0.3秒遅らせる
  introTimers.push(setTimeout(typeLine,300));
 }
@@ -251,7 +251,7 @@ function fadeOutPrologueAndOpenStory(){
  if(storyBgm){storyBgm.pause();storyBgm.currentTime=0;}
  next.classList.remove('show');
  story.classList.add('fadeOut');
- const fadeDuration= Math.max(420,story.querySelectorAll('span').length*42+500);
+ const fadeDuration= Math.max(420,story.querySelectorAll('span').length*84+1000);
  introTimers.push(setTimeout(()=>{story.textContent='';story.style.display='none';story.classList.remove('fadeOut');introTimers.push(setTimeout(()=>{if(!prologueReady&&!openingMvActive&&overlay.classList.contains('show'))startOpeningMv();},1000));},fadeDuration));
 }
 function startOpeningMv(){
