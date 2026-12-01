@@ -195,11 +195,12 @@ let prologuePencilAudio=new Audio(pencilSampleSrc);
 prologuePencilAudio.preload="auto";
 prologuePencilAudio.loop=false;
 const pencilLoopStart=1.0;
-const pencilLoopEnd=6.5; // 1.0秒から6.5秒をループ
+const pencilLoopEnd=3.2; // 短い区間を確実に繰り返す
 const pencilPlaybackRate=.6; // 再生速度0.6倍
 prologuePencilAudio.addEventListener('timeupdate',()=>{
  if(!prologuePencilAudio.paused&&prologuePencilAudio.currentTime>=pencilLoopEnd){
   prologuePencilAudio.currentTime=pencilLoopStart;
+  prologuePencilAudio.play().catch(err=>console.warn('[Pencil SE] ループ再開失敗',err));
  }
 });
 function startProloguePencil(){
