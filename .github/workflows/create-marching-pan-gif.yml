@@ -1,9 +1,9 @@
-name: Create Marching Pan Test GIF
+name: Create Marching Camera Reveal Test GIF
 
 on:
   push:
     branches:
-      - main
+      - test
     paths:
       - ".github/workflows/create-marching-pan-gif.yml"
   workflow_dispatch:
@@ -20,7 +20,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install Pillow
-      - name: Build pan test from existing frame 01
+      - name: Build zoom-out reveal with forward pan
         run: |
           python - <<'PY'
           from PIL import Image
@@ -31,34 +31,43 @@ jobs:
           source = folder / "valdia_march_frame_01.png"
           output = folder / "valdia_march_pan_test.gif"
 
-          image = Image.open(source).convert("RGB")
-          width, height = image.size
-          view_w = min(width, int(height * 16 / 9))
-          view_h = min(height, int(view_w * 9 / 16))
-          view_w = int(view_h * 16 / 9)
-          max_x = max(0, width - view_w)
-          max_y = max(0, height - view_h)
+          img = Image.open(source).convert("RGB")
+          W, H = 640, 360
+          base = img.resize((W, H), Image.Resampling.LANCZOS)
 
           frames = []
-          frame_count = 36
+          frame_count = 48
           for i in range(frame_count):
-              # Smooth left-to-right camera pan, with gentle easing at both ends.
               t = i / (frame_count - 1)
-              eased = 0.5 - 0.5 * math.cos(math.pi * t)
-              x = int(max_x * eased)
-              y = int(max_y / 2)
-              crop = image.crop((x, y, x + view_w, y + view_h))
-              frames.append(crop.resize((1280, 720), Image.Resampling.LANCZOS))
 
-          frames[0].save(
-              output,
-              save_all=True,
-              append_images=frames[1:],
-              duration=140,
-              loop=0,
-              optimize=True,
+              # Dramatic, slower reveal with a gradual acceleration.
+              # Ease-in curve: very slow at first, increasingly faster later.
+              ease = t * t * (3.0 - 2.0 * t)  # smooth acceleration and deceleration
+
+              # Pull back more gently over the whole shot.
+              zoom = 2.35 - 1.35 * ease
+
+              # Left-side boot close-up travels steadily toward center.
+              fx = 0.32 + 0.18 * ease
+              fy = 0.84 - 0.34 * ease
+
+              crop_w = W / zoom
+              crop_h = H / zoom
+              left = fx * W - crop_w / 2
+              top = fy * H - crop_h / 2
+              left = max(0, min(W - crop_w, left))
+              top = max(0, min(H - crop_h, top))
+
+              crop = base.crop((int(left), int(top), int(left + crop_w), int(top + crop_h)))
+              frames.append(crop.resize((W, H), Image.Resampling.LANCZOS))
+
+          palette = base.quantize(colors=128, method=Image.Quantize.MEDIANCUT)
+          pal_frames = [f.quantize(palette=palette, dither=Image.Dither.NONE) for f in frames]
+          pal_frames[0].save(
+              output, save_all=True, append_images=pal_frames[1:],
+              duration=[120] * (len(pal_frames) - 1) + [3000], optimize=True, disposal=2
           )
-          print(f"Created {output} from the existing frame 01: {image.size} -> pan viewport {view_w}x{view_h}")
+          print(f"Created forward-pan GIF: {source} ({img.size}) -> {output}")
           PY
       - name: Commit GIF
         run: |
@@ -68,6 +77,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "GIF unchanged; no commit needed."
           else
-            git commit -m "Create marching camera pan test GIF"
+            git commit -m "Pan marching camera toward forward direction"
             git push
           fi
