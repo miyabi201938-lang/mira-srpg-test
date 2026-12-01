@@ -198,38 +198,50 @@ const pencilLoopStart=1.0;
 const pencilLoopEnd=8.0; // 書き音の区間を広げて繰り返す
 const pencilPlaybackRate=.6; // 再生速度0.6倍
 let pencilLoopTimer=null;
-function monitorPencilLoop(){
- if(prologuePencilAudio.paused)return;
+let pencilLoopActive=false;
+function getPencilLoopEnd(){
  const duration=prologuePencilAudio.duration;
- // 音源が8秒より短い場合も、終端手前で確実に巻き戻す
- const loopEnd=Number.isFinite(duration)&&duration>pencilLoopStart
-  ?Math.min(pencilLoopEnd,duration-.08):pencilLoopEnd;
- if(prologuePencilAudio.currentTime>=loopEnd){
+ return Number.isFinite(duration)&&duration>pencilLoopStart
+  ?Math.min(pencilLoopEnd,duration-.05):pencilLoopEnd;
+}
+function monitorPencilLoop(){
+ if(!pencilLoopActive||prologuePencilAudio.paused)return;
+ if(prologuePencilAudio.currentTime>=getPencilLoopEnd()){
   prologuePencilAudio.currentTime=pencilLoopStart;
  }
 }
+function restartPencilAfterEnd(){
+ if(!pencilLoopActive)return;
+ try{
+  prologuePencilAudio.currentTime=pencilLoopStart;
+  prologuePencilAudio.play().catch(err=>console.warn('[Pencil SE] 終端後の再開失敗',err));
+ }catch(err){console.warn('[Pencil SE] 終端後の再開処理失敗',err);}
+}
+prologuePencilAudio.addEventListener('ended',restartPencilAfterEnd);
 function startPencilLoopMonitor(){
+ pencilLoopActive=true;
  if(pencilLoopTimer!==null)clearInterval(pencilLoopTimer);
- pencilLoopTimer=setInterval(monitorPencilLoop,80);
+ pencilLoopTimer=setInterval(monitorPencilLoop,50);
 }
 function stopPencilLoopMonitor(){
+ pencilLoopActive=false;
  if(pencilLoopTimer!==null){clearInterval(pencilLoopTimer);pencilLoopTimer=null;}
 }
 function startProloguePencil(){
  if(!seOn)return;
  try{
   prologuePencilAudio.pause();
-  startPencilLoopMonitor();
   prologuePencilAudio.currentTime=pencilLoopStart;
   prologuePencilAudio.volume=.65;
   prologuePencilAudio.playbackRate=pencilPlaybackRate;
+  startPencilLoopMonitor();
   prologuePencilAudio.play().catch(err=>console.warn('[Pencil SE] 再生失敗',err));
  }catch(e){console.warn('[Pencil SE] 初期化失敗',e);}
 }
 function stopProloguePencil(reset=true){
  try{
-  prologuePencilAudio.pause();
   stopPencilLoopMonitor();
+  prologuePencilAudio.pause();
   if(reset)prologuePencilAudio.currentTime=pencilLoopStart;
  }catch(e){}
 }
