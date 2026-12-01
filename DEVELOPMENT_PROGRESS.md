@@ -1140,3 +1140,12 @@
 - Alpha実測（変更なし）：透明607,332px／部分透明26,070px／不透明939,114px。RGB補正対象は上部領域の半透明ピクセル13,029px。合成サンプルを開いて確認。
 - RGB補正は部分透明ピクセルのみ。髪の細部の色にじみは目視再確認が必要、正式マスター未承認。
 undefined
+
+## 2026-12-01 追記：02_sword_clash整理・アニメーション手順記録（確認済み）
+- 今回の作業対象は進軍ではなく、オープニングMV第02シーン `opening-mv/02_sword_clash/`。
+- 既存フレーム4枚（01〜04）と採用GIF `valdia_sword_clash_test_fade.gif` をこのフォルダに確認。原画は保持し、フェード100ms／各フレーム保持600ms／順番01→02→03→04／ループの自然なフェード版を採用。
+- 火花・衝突強調・押し戻し追加版は試作したが不採用。採用版は最初の自然なフェード版。
+- 誤配置の `sword-clash-test.html`、`sword-clash/fade-test.html`、`斬り合い/README.md` を削除し、シーン外の重複フォルダを整理。
+- `opening-mv/README.md`、`opening-mv/02_sword_clash/README.md`、`opening-mv/02_sword_clash/SCENE_PROGRESS.md`、`OPENING_MV_PLAN.md` に保存場所・採用設定・再作成手順を記録。
+- GitHub再取得で本追記の存在確認を行う。
+- 未確認：GIFファイルそのもののバイナリ再取得・再生検証は未実施。今回の整理作業ではGIFを再生成していない。
