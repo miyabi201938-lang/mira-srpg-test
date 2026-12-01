@@ -6,7 +6,7 @@
 </style></head><body><main>
 <h1>剣の攻防｜短いフェード切替テスト</h1>
 <p>4枚のフレームを連番順で表示。切替時に前の絵を短くフェードアウトし、次の絵を短くフェードインします。残像として絵を重ね続けず、各切替は独立した画像です。</p>
-<label>剣の攻防PNG 4枚を選択</label><input id="files" type="file" accept="image/png" multiple>
+<label>剣の攻防PNG 4枚を選択</label><input id="files" type="file" accept="image/*" multiple>
 <div id="status">PNGを4枚選択してください。</div><div class="screen"><canvas id="cv" width="1672" height="941"></canvas></div>
 <div class="controls"><button id="play" disabled>▶ 再生</button><button id="stop" disabled>■ 停止</button>
 <label>フェード <input id="fade" type="range" min="60" max="400" step="20" value="100"><span id="fadeVal">100ms</span></label>
@@ -19,12 +19,12 @@ function loadFile(f){return new Promise((res,rej)=>{const img=new Image();img.on
 function drawImage(img){canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;ctx.clearRect(0,0,canvas.width,canvas.height);ctx.globalAlpha=1;ctx.drawImage(img,0,0)}\nfunction fadeImage(img,from,to,duration){return new Promise(resolve=>{const start=performance.now();function step(t){if(!running){resolve();return}const p=Math.min(1,(t-start)/duration),a=from+(to-from)*p;ctx.clearRect(0,0,canvas.width,canvas.height);ctx.globalAlpha=a;ctx.drawImage(img,0,0,canvas.width,canvas.height);ctx.globalAlpha=1;if(p<1)raf=requestAnimationFrame(step);else resolve()}raf=requestAnimationFrame(step)})}
 function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
 function stopAnim(){running=false;if(raf)cancelAnimationFrame(raf);raf=0;play.disabled=frames.length!==4;stop.disabled=true;play.textContent='▶ 再生'}
-async function loop(){if(!running||frames.length!==4)return;const current=frame,next=(frame+1)%4,f=Number(fade.value),h=Number(hold.value);
-await fadeImage(frames[current].img,1,0,f);if(!running)return;
+async function loop(){if(!running||frames.length!==4)return;const current=frame,next=(frame+1)%4,fms=Number(fade.value),h=Number(hold.value);
 await wait(h);if(!running)return;
+await fadeImage(frames[current].img,1,0,fms);if(!running){return}
 frame=next;status.textContent='表示 '+String(frame+1).padStart(2,'0')+' / 04：'+frames[frame].name;
-await fadeImage(frames[frame].img,0,1,f);if(running)loop()}
+await fadeImage(frames[frame].img,0,1,fms);if(running)await loop()}
 fileInput.addEventListener('change',async()=>{stopAnim();frames=[];thumbs.replaceChildren();const files=[...fileInput.files].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));if(files.length!==4){status.textContent='4枚選択してください（現在 '+files.length+' 枚）。';return}try{frames=await Promise.all(files.map(loadFile));frames.forEach((f,i)=>{const box=document.createElement('div');box.className='thumb';const im=document.createElement('img');im.src=f.img.src;im.alt='フレーム'+(i+1);box.append(im,document.createTextNode((i+1)+': '+f.name));thumbs.append(box)});frame=0;drawImage(frames[0].img);play.disabled=false;status.textContent='4枚読み込み完了。連番順にフェード切替します。'}catch(e){status.textContent=e.message;frames=[]}});
-play.addEventListener('click',async()=>{if(frames.length!==4)return;stopAnim();running=true;play.disabled=true;stop.disabled=false;play.textContent='⏸ 再生中';frame=0;canvas.width=frames[0].img.naturalWidth;canvas.height=frames[0].img.naturalHeight;ctx.clearRect(0,0,canvas.width,canvas.height);status.textContent='開始：黒から01へフェードイン';await fadeImage(frames[0].img,0,1,Number(fade.value));if(running){status.textContent='表示 01 / 04：'+frames[0].name;loop()}});
+play.addEventListener('click',async()=>{if(frames.length!==4)return;stopAnim();running=true;play.disabled=true;stop.disabled=false;play.textContent='⏸ 再生中';frame=0;canvas.width=frames[0].img.naturalWidth;canvas.height=frames[0].img.naturalHeight;ctx.clearRect(0,0,canvas.width,canvas.height);status.textContent='開始：黒から01へフェードイン';await fadeImage(frames[0].img,0,1,Number(fade.value));if(running){await wait(Number(hold.value));status.textContent='表示 01 / 04：'+frames[0].name;loop()}});
 stop.addEventListener('click',stopAnim);fade.addEventListener('input',()=>fadeVal.textContent=fade.value+'ms');hold.addEventListener('input',()=>holdVal.textContent=hold.value+'ms');
 </script></body></html>
