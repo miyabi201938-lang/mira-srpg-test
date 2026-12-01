@@ -201,11 +201,19 @@ prologuePencilAudio.loop=true;
 prologuePencilAudio.volume=.9;
 prologuePencilAudio.playbackRate=.6;
 let pencilLoopFallbackActive=false;
+function restartPencilAudio(){
+ if(!pencilLoopFallbackActive||!seOn)return;
+ try{
+  prologuePencilAudio.currentTime=1;
+  prologuePencilAudio.play().catch(err=>console.warn('[Pencil SE] 再開失敗',err));
+ }catch(e){console.warn('[Pencil SE] 再開失敗',e);}
+}
+prologuePencilAudio.addEventListener('ended',restartPencilAudio);
 function startProloguePencil(){
  if(!seOn)return;
  try{
   pencilLoopFallbackActive=true;
-  prologuePencilAudio.loop=true;
+  prologuePencilAudio.loop=false;
   prologuePencilAudio.pause();
   prologuePencilAudio.currentTime=1;
   prologuePencilAudio.volume=.9;
