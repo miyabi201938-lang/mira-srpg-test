@@ -76,3 +76,7 @@
 
 ## オープニングMV・世界情勢導入
 - [OPENING_MV_PLAN.md](OPENING_MV_PLAN.md) — 序文後のセピア戦争MV構成、全画面MV枠、タイトル終端、暗転後の世界情勢紹介計画（2026-12-01・構成案）。
+
+
+## オープニングMV素材フォルダ
+- `opening-mv/` — MV各カットの素材保管先。9シーンごとにフォルダ分割。詳細は `opening-mv/README.md`。
