@@ -4,6 +4,12 @@
 
 Updated: 2026-12-01
 
+## 2026-12-01 整合性修正：旧外周透明ルールの適用停止（最優先）
+- 旧記録に「ヘックス外透明」「透明外周」「後切り抜き」「透明マスク」を現行手順として読める記述が残っていた。これは現行の全地形共通方式（全560×440px不透明、四隅も地面、正規ヘックス構図を先に固定、表示形状はCSS clip-path）と矛盾する。
+- **現在の制作・QAで適用するのは、上記の不透明キャンバス方式のみ。** 旧方式は履歴として保持するが、現行作業手順として参照・実行しない。
+- 特に下の「5×5敷き詰め隙間なしを確認、方式を固定」内にある「ヘックス外透明」は旧記録として扱い、現行方式に適用しない。
+- 提出物の現行構成は①単独PNG ②5×5線なし配置 ③5×5境界QA。ただしすべて現行の不透明方式で作成する。
+
 ## Current workflow — single tile, exact game hex first (supersedes older 7-hex workflow)
 - **The official game hex shape must be established before drawing. Do not let image generation invent the tile outline or proportions.**
 - Start from a fixed 560×440 px opaque canvas. Establish the exact game-hex silhouette at 10× scale: (140,0), (420,0), (560,220), (420,440), (140,440), (0,220). Do not start with a square landscape and cut it afterward. Do not use transparency outside the polygon; the preview background can be solid dark to distinguish the silhouette.
@@ -42,10 +48,10 @@ A tile is not final until the opaque 560×440 image, game CSS hex display, 5×5 
 - 5×5 QAは単独マスターの形状/境界が正しいことを確認してから実施。未承認の候補はマスター扱いしない。
 
 
-## 2026-12-01：浅い森・5×5敷き詰め隙間なしを確認、方式を固定
+## 旧記録（現行方式には適用しない）：浅い森・5×5敷き詰め隙間なしを確認
 - ユーザー提出の5×5画像（shallow_forest_dec1_5x5.png）を確認。ヘックス同士の配置に隙間は見られず、浅い森を敷き詰めても連続して表示できることを確認。以前「隙間が見える」と誤判定した点を訂正。
 - 配置方式は平地と同様、ヘックス線OFFのまま地形画像を正規ピッチで敷き詰め、地形同士を連続させる。隣接ヘックス境界に透明な空白を作らない。
-- 1枚の単独マスターを5×5に複製配置して検証する。正規寸法560×440px、横ピッチ420px、縦ピッチ440px、奇数列オフセット220px、頂点(140,0)(420,0)(560,220)(420,440)(140,440)(0,220)。ヘックス外透明、輪郭線は画像に描かない。
+- 【旧方式の記録／現行には適用しない】1枚の単独マスターを5×5に複製配置して検証する。正規寸法560×440px、横ピッチ420px、縦ピッチ440px、奇数列オフセット220px、頂点(140,0)(420,0)(560,220)(420,440)(140,440)(0,220)。当時の「ヘックス外透明」指示は撤回済み。現在は全画素不透明、四隅も地面で満たす。輪郭線は画像に描かない。
 - 以後の提出は必ず同時に3点：①単独保存用マスターPNG ②5×5敷き詰め（線なし）③境界QA用5×5（検査線はQA画像のみ）。
 - 今回の5×5連続配置はユーザー確認済み。絵柄の添削は継続、まだ浅い森の正式マスター承認ではない。
 
