@@ -1170,3 +1170,10 @@ undefined
 - 反映ファイル：`maps/terrain/HEX_DRAWING_WORKFLOW.md`、`maps/terrain/HEX_TERRAIN_MASTER.md`、`field-map-masters/hex-master.md`、`field-map-masters/forest/README.md`、`field-map-masters/forest/progress.md`。
 - 今回浅い森候補：`shallow_forest_opaque_hex_560x440_candidate.png`（560×440、不透明）。5×5線なしとQA検査線付き画像を作成したが、繰り返し感とゲーム上の表示確認は継続中。正式マスター未承認、PNG本体はGitHub未登録。
 - 次回：候補をユーザー確認し、修正後にQA・承認を得てから正式マスター登録。
+
+
+## 2026-12-01 浅い森・正規ヘックス構図の再作成とQA結果
+- 正規ルール再確認：560×440px、flat-top、頂点(140,0),(420,0),(560,220),(420,440),(140,440),(0,220)。正規 pitch 420×440、odd-col offset220。四角画像を後から切り抜かず、ヘックス構図から描く。外周不透明、線なし。
+- 新候補 `shallow_forest_hex_master_direct_560x440.png` を作成。黒背景上にヘックス形状を明確にし、個別の木・花・草・岩は境界で切れていない。
+- 5×5線なしQA `shallow_forest_hex_5x5_direct_repeat_clippedQA.png` と検査線版 `shallow_forest_hex_5x5_direct_clippedQA_lines.png` を作成。ゲームpitchに配置した結果、黒い隙間が見えるためQA不合格。正式マスター登録は保留。
+- 今回のPNG本体はGitHubへアップロードしていない。候補リンクは会話内に提出。
