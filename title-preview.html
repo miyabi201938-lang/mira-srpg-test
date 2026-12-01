@@ -191,12 +191,19 @@ function typewriterTick(){
  try{
   audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
   if(audioCtx.state==="suspended")audioCtx.resume();
-  const t=audioCtx.currentTime,len=Math.floor(audioCtx.sampleRate*.045),buf=audioCtx.createBuffer(1,len,audioCtx.sampleRate),d=buf.getChannelData(0);
-  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/len*7);
+  const t=audioCtx.currentTime;
+  // 鉛筆で紙に書く短い擦過音。文字ごとに長さ・音色を少し揺らして機械的な連打を避ける。
+  const duration=.075+Math.random()*.045;
+  const len=Math.floor(audioCtx.sampleRate*duration);
+  const buf=audioCtx.createBuffer(1,len,audioCtx.sampleRate),d=buf.getChannelData(0);
+  const decay=5+Math.random()*3;
+  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/len*decay);
   const src=audioCtx.createBufferSource();src.buffer=buf;
-  const bp=audioCtx.createBiquadFilter();bp.type="bandpass";bp.frequency.value=1700;bp.Q.value=.7;
-  const gain=audioCtx.createGain();gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.045,t+.004);gain.gain.exponentialRampToValueAtTime(.0001,t+.04);
-  src.connect(bp);bp.connect(gain);gain.connect(audioCtx.destination);src.start(t);src.stop(t+.045);
+  const bp=audioCtx.createBiquadFilter();bp.type="bandpass";bp.frequency.value=1150+Math.random()*950;bp.Q.value=1.1+Math.random()*.8;
+  const hp=audioCtx.createBiquadFilter();hp.type="highpass";hp.frequency.value=520;
+  const gain=audioCtx.createGain(),peak=.018+Math.random()*.012;
+  gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(peak,t+.008);gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
+  src.connect(hp);hp.connect(bp);bp.connect(gain);gain.connect(audioCtx.destination);src.start(t);src.stop(t+duration);
  }catch(e){}
 }
 function openPrologueLine(){
