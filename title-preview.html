@@ -193,61 +193,25 @@ function startMenuTransition(btn,callback){
   },650);
  },320);
 }
-// 鉛筆SEを先読みし、序文開始時に文字と同時に頭から再生する。
+// 鉛筆SE：音源全体を使い、終端まで再生したら全体を自然にループ。
 const pencilSampleSrc="https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-test/test/se/pencil-writing.mp3";
 let prologuePencilAudio=new Audio(pencilSampleSrc);
 prologuePencilAudio.preload="auto";
-prologuePencilAudio.loop=false;
-const pencilLoopStart=1.0;
-const pencilLoopEnd=8.0; // 書き音の区間を広げて繰り返す
-const pencilPlaybackRate=.6; // 再生速度0.6倍
-let pencilLoopTimer=null;
-let pencilLoopActive=false;
-function getPencilLoopEnd(){
- const duration=prologuePencilAudio.duration;
- return Number.isFinite(duration)&&duration>pencilLoopStart
-  ?Math.min(pencilLoopEnd,duration-.05):pencilLoopEnd;
-}
-function monitorPencilLoop(){
- if(!pencilLoopActive||prologuePencilAudio.paused)return;
- if(prologuePencilAudio.currentTime>=getPencilLoopEnd()){
-  prologuePencilAudio.currentTime=pencilLoopStart;
- }
-}
-function restartPencilAfterEnd(){
- if(!pencilLoopActive)return;
- try{
-  prologuePencilAudio.currentTime=pencilLoopStart;
-  prologuePencilAudio.play().catch(err=>console.warn('[Pencil SE] 終端後の再開失敗',err));
- }catch(err){console.warn('[Pencil SE] 終端後の再開処理失敗',err);}
-}
-prologuePencilAudio.addEventListener('ended',restartPencilAfterEnd);
-function startPencilLoopMonitor(){
- pencilLoopActive=true;
- if(pencilLoopTimer!==null)clearInterval(pencilLoopTimer);
- pencilLoopTimer=setInterval(monitorPencilLoop,50);
-}
-function stopPencilLoopMonitor(){
- pencilLoopActive=false;
- if(pencilLoopTimer!==null){clearInterval(pencilLoopTimer);pencilLoopTimer=null;}
-}
+prologuePencilAudio.loop=true;
+prologuePencilAudio.volume=.9;
+prologuePencilAudio.playbackRate=.6;
 function startProloguePencil(){
  if(!seOn)return;
  try{
   prologuePencilAudio.pause();
-  prologuePencilAudio.currentTime=pencilLoopStart;
-  prologuePencilAudio.volume=.65;
-  prologuePencilAudio.playbackRate=pencilPlaybackRate;
-  startPencilLoopMonitor();
+  prologuePencilAudio.currentTime=0;
+  prologuePencilAudio.volume=.9;
+  prologuePencilAudio.playbackRate=.6;
   prologuePencilAudio.play().catch(err=>console.warn('[Pencil SE] 再生失敗',err));
  }catch(e){console.warn('[Pencil SE] 初期化失敗',e);}
 }
 function stopProloguePencil(reset=true){
- try{
-  stopPencilLoopMonitor();
-  prologuePencilAudio.pause();
-  if(reset)prologuePencilAudio.currentTime=pencilLoopStart;
- }catch(e){}
+ try{prologuePencilAudio.pause();if(reset)prologuePencilAudio.currentTime=0;}catch(e){}
 }
 
 function openPrologueLine(){
@@ -281,21 +245,22 @@ function fadeOutPrologueAndOpenStory(){
  if(storyBgm){storyBgm.pause();storyBgm.currentTime=0;}
  next.classList.remove('show');
  story.classList.add('fadeOut');
- // CSSの競合を避け、タップ時に各文字へ直接アニメーションを設定
+ // 左端から右端へ順番に文字が砂化して消える。CSS競合を避けWeb Animations APIで直接発火。
  const chars=Array.from(story.querySelectorAll('span'));
  chars.forEach((span,index)=>{
-  span.style.animation='none';
+  span.getAnimations().forEach(animation=>animation.cancel());
   span.style.opacity='1';
   span.style.position='relative';
-  span.style.animation=`prologueSandDirect 1600ms ease-out ${index*110}ms forwards`;
+  span.animate([{opacity:1,transform:'translateX(0) translateY(0)',filter:'blur(0px'},{opacity:0,transform:'translateX(-18px) translateY(-3px)',filter:'blur(2px)'}],{duration:1600,easing:'ease-out',delay:index*110,fill:'forwards'});
   for(let p=0;p<4;p++){
    const dust=document.createElement('i');
    dust.className='prologueDustParticle';
    dust.style.left=(25+((index*7+p*13)%65))+'%';
    dust.style.top=(15+((index*11+p*17)%70))+'%';
-   dust.style.setProperty('--dust-x',((p%2?1:-1)*(12+((index+p*5)%24)))+'px');
+   dust.style.setProperty('--dust-x',(-12-((index+p*5)%24))+'px');
    dust.style.setProperty('--dust-y',(-8-((index+p*3)%20))+'px');
    span.appendChild(dust);
+   dust.animate([{opacity:0,transform:'translate(0,0) scale(.6)'},{opacity:.9,offset:.25},{opacity:0,transform:`translate(${dust.style.getPropertyValue('--dust-x')},${dust.style.getPropertyValue('--dust-y')}) scale(.15)`}],{duration:1150,easing:'ease-out',delay:index*65,fill:'forwards'});
   }
  });
  const fadeDuration=Math.max(1800,chars.length*110+1800);
