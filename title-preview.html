@@ -194,21 +194,28 @@ function startProloguePencil(){
  try{
   if(!prologuePencilAudio){
    prologuePencilAudio=new Audio(pencilSampleSrc);
-   prologuePencilAudio.loop=true;
+   prologuePencilAudio.loop=false;
    prologuePencilAudio.preload="auto";
   }
   prologuePencilAudio.volume=.24;
-  prologuePencilAudio.playbackRate=.76;
-  prologuePencilAudio.currentTime=0;
+  prologuePencilAudio.playbackRate=1;
   prologuePencilAudio.play().catch(()=>{});
  }catch(e){}
 }
-function stopProloguePencil(){
+function stopProloguePencil(reset=false){
  if(!prologuePencilAudio)return;
- try{prologuePencilAudio.pause();prologuePencilAudio.currentTime=0;}catch(e){}
+ try{
+  prologuePencilAudio.pause();
+  if(reset)prologuePencilAudio.currentTime=0;
+ }catch(e){}
 }
 function typewriterTick(ch){
- // 音は文字ごとに切らず、序文全体に連続して流す。
+ // 句読点で鉛筆音を止め、次の文字で原音の続きから再開する。
+ if(ch==='、'||ch==='。'||ch==='！'||ch==='？'){
+  stopProloguePencil(false);
+ }else if(seOn&&prologuePencilAudio&&prologuePencilAudio.paused){
+  prologuePencilAudio.play().catch(()=>{});
+ }
 }
 function openPrologueLine(){
  worldStoryActive=false;
