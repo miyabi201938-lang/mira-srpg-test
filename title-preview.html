@@ -125,7 +125,8 @@ seToggle.addEventListener('click',()=>{
  seOn=!seOn;
  seToggle.textContent=seOn?'♪ SE：ON':'♪ SE：OFF';
  seToggle.classList.toggle('is-on',seOn);seToggle.classList.toggle('is-off',!seOn);
- // SE切替ボタンでは効果音を鳴らさない。
+ // SE OFFなら序文の鉛筆音を停止。ONに戻したら序文中のみ再開。
+ if(story&&story.classList.contains('prologueLine')&&!prologueReady){if(seOn)startProloguePencil();else stopProloguePencil(true);}
 });
 bgmToggle.addEventListener('click',async()=>{
  if(!bgmOn){
@@ -203,7 +204,8 @@ prologuePencilAudio.playbackRate=.6;
 let pencilLoopFallbackActive=false;
 let pencilLoopMonitor=null;
 const PENCIL_LOOP_START=1;
-const PENCIL_LOOP_END=24.7;
+// 無音を含む音源全体ではなく、冒頭の書き音区間を短く反復する。
+const PENCIL_LOOP_END=4.2;
 function monitorPencilLoop(){
  if(!pencilLoopFallbackActive||!seOn)return;
  try{
@@ -222,7 +224,7 @@ function startProloguePencil(){
   prologuePencilAudio.volume=.9;
   prologuePencilAudio.playbackRate=.6;
   if(pencilLoopMonitor)clearInterval(pencilLoopMonitor);
-  pencilLoopMonitor=setInterval(monitorPencilLoop,100);
+  pencilLoopMonitor=setInterval(monitorPencilLoop,50);
   prologuePencilAudio.play().catch(err=>console.warn('[Pencil SE] 再生失敗',err));
  }catch(e){console.warn('[Pencil SE] 初期化失敗',e);}
 }
