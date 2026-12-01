@@ -194,14 +194,8 @@ const pencilSampleSrc="https://raw.githubusercontent.com/miyabi201938-lang/mira-
 let prologuePencilAudio=new Audio(pencilSampleSrc);
 prologuePencilAudio.preload="auto";
 prologuePencilAudio.loop=false;
-const pencilLoopStart=1.0;
-const pencilLoopEnd=5.6; // 1.0秒から5.6秒までをループ
-const pencilPlaybackRate=.6; // 再生速度0.6倍
-prologuePencilAudio.addEventListener('timeupdate',()=>{
- if(!prologuePencilAudio.paused&&prologuePencilAudio.currentTime>=pencilLoopEnd){
-  prologuePencilAudio.currentTime=pencilLoopStart;
- }
-});
+const pencilLoopStart=0.6;
+const pencilPlaybackRate=.5; // 0.6秒地点から0.5倍速で一度だけ再生
 function startProloguePencil(){
  if(!seOn)return;
  try{
@@ -218,7 +212,7 @@ function stopProloguePencil(reset=true){
   if(reset)prologuePencilAudio.currentTime=pencilLoopStart;
  }catch(e){}
 }
-let pencilResumeAfterPunctuation=false;
+
 function openPrologueLine(){
  // 再スタート時に前回のMV・音声・画面状態を確実にリセット
  stopProloguePencil(true);
@@ -237,7 +231,7 @@ function openPrologueLine(){
  const line='誇りと信念に生きた者達への、鎮魂のために。';
  startProloguePencil();
  let i=0;
- function typeLine(){if(i<line.length){if(pencilResumeAfterPunctuation){pencilResumeAfterPunctuation=false;startProloguePencil();}const ch=line[i++];const span=document.createElement('span');span.textContent=ch;span.style.setProperty('--char-index',i-1);story.appendChild(span);if(ch==='、'){stopProloguePencil(true);pencilResumeAfterPunctuation=true;introTimers.push(setTimeout(typeLine,2080));}else if(ch==='。'||ch==='！'||ch==='？'){stopProloguePencil(true);pencilResumeAfterPunctuation=false;introTimers.push(setTimeout(typeLine,520));}else{introTimers.push(setTimeout(typeLine,440));}}else{stopProloguePencil(true);pencilResumeAfterPunctuation=false;prologueReady=true;next.classList.remove('show');}}
+ function typeLine(){if(i<line.length){const ch=line[i++];const span=document.createElement('span');span.textContent=ch;span.style.setProperty('--char-index',i-1);story.appendChild(span);if(ch==='、'){stopProloguePencil(true);pencilResumeAfterPunctuation=true;introTimers.push(setTimeout(typeLine,2080));}else if(ch==='。'||ch==='！'||ch==='？'){stopProloguePencil(true);pencilResumeAfterPunctuation=false;introTimers.push(setTimeout(typeLine,520));}else{introTimers.push(setTimeout(typeLine,440));}}else{stopProloguePencil(true);prologueReady=true;next.classList.remove('show');}}
  // 序文の文字出現を開始音から0.3秒遅らせる
  introTimers.push(setTimeout(typeLine,300));
 }
