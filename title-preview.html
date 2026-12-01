@@ -241,6 +241,7 @@ function openPrologueLine(){
 function fadeOutPrologueAndOpenStory(){
  if(!story.classList.contains('prologueLine')||story.classList.contains('fadeOut')||!prologueReady)return;
  clearIntroTimers();
+ prologueReady=false; // 序文を閉じたらMV開始条件を解除する
  stopProloguePencil();
  // BGMはここでは一切再生しない。序文フェード中は完全に停止。
  const storyBgm=document.getElementById('storyBgm');
