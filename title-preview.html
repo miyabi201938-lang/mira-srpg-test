@@ -200,9 +200,19 @@ prologuePencilAudio.preload="auto";
 prologuePencilAudio.loop=true;
 prologuePencilAudio.volume=.9;
 prologuePencilAudio.playbackRate=.6;
+let pencilLoopFallbackActive=false;
+prologuePencilAudio.addEventListener('ended',()=>{
+ if(!pencilLoopFallbackActive||!seOn)return;
+ try{
+  prologuePencilAudio.currentTime=0;
+  prologuePencilAudio.play().catch(err=>console.warn('[Pencil SE] ループ再開失敗',err));
+ }catch(e){console.warn('[Pencil SE] ループ再開失敗',e);}
+});
 function startProloguePencil(){
  if(!seOn)return;
  try{
+  pencilLoopFallbackActive=true;
+  prologuePencilAudio.loop=true;
   prologuePencilAudio.pause();
   prologuePencilAudio.currentTime=0;
   prologuePencilAudio.volume=.9;
@@ -211,6 +221,7 @@ function startProloguePencil(){
  }catch(e){console.warn('[Pencil SE] 初期化失敗',e);}
 }
 function stopProloguePencil(reset=true){
+ pencilLoopFallbackActive=false;
  try{prologuePencilAudio.pause();if(reset)prologuePencilAudio.currentTime=0;}catch(e){}
 }
 
@@ -232,7 +243,7 @@ function openPrologueLine(){
  const line='誇りと信念に生きた者達への、鎮魂のために。';
  startProloguePencil();
  let i=0;
- function typeLine(){if(i<line.length){const ch=line[i++];const span=document.createElement('span');span.textContent=ch;span.style.setProperty('--char-index',i-1);story.appendChild(span);if(ch==='、'){introTimers.push(setTimeout(typeLine,2080));}else if(ch==='。'||ch==='！'||ch==='？'){stopProloguePencil(true);introTimers.push(setTimeout(typeLine,1040));}else{introTimers.push(setTimeout(typeLine,440));}}else{stopProloguePencil(true);prologueReady=true;next.classList.remove('show');}}
+ function typeLine(){if(i<line.length){const ch=line[i++];const span=document.createElement('span');span.textContent=ch;span.style.setProperty('--char-index',i-1);story.appendChild(span);if(ch==='、'){introTimers.push(setTimeout(typeLine,2080));}else if(ch==='。'||ch==='！'||ch==='？'){introTimers.push(setTimeout(typeLine,1040));}else{introTimers.push(setTimeout(typeLine,440));}}else{stopProloguePencil(true);prologueReady=true;next.classList.remove('show');}}
  // 序文の文字出現を開始音から0.3秒遅らせる
  introTimers.push(setTimeout(typeLine,300));
 }
