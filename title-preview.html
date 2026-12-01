@@ -221,19 +221,30 @@ function fadeOutPrologueAndOpenStory(){
 }
 function startOpeningMv(){
  const mv=document.getElementById('openingMv'),img=document.getElementById('openingMvImage'),audio=document.getElementById('openingMvAudio');
- if(!mv||!img||!audio){openWorldStory();return;}
+ if(!mv||!img||!audio){console.error('[Opening MV] 必須要素が見つかりません', {mv:!!mv,img:!!img,audio:!!audio});return;}
  const cuts=[
   "https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-test/test/opening-mv/01_marching/valdia_march_pan_test.gif",
   "https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-test/test/opening-mv/02_sword_clash/valdia_sword_clash_test_fade.gif"
  ];
- let cutIndex=0,cutTimer=null,fallbackTimer=null,finished=false;
- const finish=()=>{if(finished)return;finished=true;if(cutTimer)clearInterval(cutTimer);if(fallbackTimer)clearTimeout(fallbackTimer);audio.onended=null;audio.onerror=null;audio.pause();try{audio.currentTime=0;}catch(e){}mv.classList.add('fadeBlack');setTimeout(()=>{mv.classList.remove('show','fadeBlack');img.removeAttribute('src');openWorldStory();},900);};
- const audioFallback=()=>{console.warn('[Opening MV] 音源を再生できないため、映像だけ16秒間再生します。');audio.onerror=null;audio.onended=null;if(!fallbackTimer)fallbackTimer=setTimeout(finish,16000);};
- audio.onended=finish;audio.onerror=audioFallback;
- mv.classList.remove('fadeBlack');mv.classList.add('show');img.src=cuts[cutIndex];
+ let cutIndex=0,cutTimer=null,mvTimer=null,finished=false;
+ const finish=()=>{
+  if(finished)return;finished=true;
+  if(cutTimer)clearInterval(cutTimer);if(mvTimer)clearTimeout(mvTimer);
+  audio.onended=null;audio.onerror=null;audio.pause();try{audio.currentTime=0;}catch(e){}
+  mv.classList.add('fadeBlack');
+  setTimeout(()=>{mv.classList.remove('show','fadeBlack');img.removeAttribute('src');openWorldStory();},900);
+ };
+ // 映像の終了条件は音源イベントに依存させず、2カット各8秒＝16秒で固定。
+ // 音源が短い／読み込めない場合も、MV画面を最低16秒維持する。
+ audio.onended=()=>{console.info('[Opening MV] 音源終了。映像は固定尺終了まで継続。');};
+ audio.onerror=()=>console.warn('[Opening MV] 音源読み込み失敗。映像のみ続行。');
+ mv.classList.remove('fadeBlack');mv.classList.add('show');
+ img.onerror=()=>console.error('[Opening MV] GIF読み込み失敗:',img.src);
+ img.src=cuts[cutIndex];
  cutTimer=setInterval(()=>{cutIndex=(cutIndex+1)%cuts.length;img.src=cuts[cutIndex];},8000);
+ mvTimer=setTimeout(finish,16000);
  audio.currentTime=0;audio.volume=0;
- audio.play().then(()=>{setTimeout(()=>{if(!finished)audio.volume=.82;},1000);}).catch(err=>{console.warn('[Opening MV] 音声再生失敗',err);audioFallback();});
+ audio.play().then(()=>{setTimeout(()=>{if(!finished)audio.volume=.82;},1000);}).catch(err=>console.warn('[Opening MV] 音声再生失敗。映像のみ続行:',err));
 }
 function openWorldStory(){
  worldStoryActive=true;
