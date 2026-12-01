@@ -18,10 +18,10 @@ function stopStoryBgm(){storyBgm.pause();storyBgm.currentTime=0;}
 function stopIntermissionBgm(){intermissionBgm.pause();intermissionBgm.currentTime=0;}
 function stopBattleBgm(){battleBgm.pause();battleBgm.currentTime=0;}
 function stopMvBgm(){mvBgm.pause();mvBgm.currentTime=0;}
-function getSceneTrack(){return musicScene==="title"?titleBgm:musicScene==="intermission"?intermissionBgm:musicScene==="battle"?battleBgm:musicScene==="mv"?mvBgm:storyBgm;}
+function getSceneTrack(){return musicScene==="silent"?null:musicScene==="title"?titleBgm:musicScene==="intermission"?intermissionBgm:musicScene==="battle"?battleBgm:musicScene==="mv"?mvBgm:storyBgm;}
 function stopAllBgm(){stopTitleBgm();stopStoryBgm();stopIntermissionBgm();stopBattleBgm();stopMvBgm();}
 function pauseAllBgmPreservePosition(){titleBgm.pause();storyBgm.pause();intermissionBgm.pause();battleBgm.pause();mvBgm.pause();}
-function tryPlaySceneBgm(reason){if(!musicEnabled||musicPausedByLifecycle)return;const track=getSceneTrack();track.play().then(()=>{console.info("[BGM] 再生開始",musicScene,reason);}).catch(err=>{console.warn("[BGM] 再生失敗",musicScene,reason,err);});}
+function tryPlaySceneBgm(reason){if(!musicEnabled||musicPausedByLifecycle)return;const track=getSceneTrack();if(!track)return;track.play().then(()=>{console.info("[BGM] 再生開始",musicScene,reason);}).catch(err=>{console.warn("[BGM] 再生失敗",musicScene,reason,err);});}
 function setMusicScene(scene){if(scene===musicScene){tryPlaySceneBgm("scene-refresh");return;}musicScene=scene;stopAllBgm();tryPlaySceneBgm("scene-change");}
 [titleBgm,storyBgm,intermissionBgm,battleBgm,mvBgm].forEach((track)=>{track.addEventListener("error",()=>console.error("[BGM] 音源読み込み失敗",track.src,track.error));track.addEventListener("canplay",()=>console.info("[BGM] 音源準備完了",track.src));});
 // プレビュー戦闘BGM：スマホの自動再生制限を回避し、最初の操作で戦闘曲を再生
@@ -1268,7 +1268,7 @@ panel.appendChild(heading);panel.appendChild(paragraph);panel.appendChild(button
 
 /* 序文 → 左から文字消去 → 1秒待機 → 戦争MV → 既存の世界情勢ナレーション */
 function showOpeningPrologue(){
- setMusicScene("mv");
+ setMusicScene("silent");
  const overlay=document.createElement("div");overlay.id="openingPrologue";overlay.style.cssText="position:fixed;inset:0;z-index:22000;background:#000;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;color:#e8dfc8;";
  const textEl=document.createElement("div");textEl.textContent="誇りと信念の鎮魂歌として、ここに記す。";textEl.style.cssText="font-family:serif;font-size:clamp(20px,4vw,36px);letter-spacing:.12em;text-align:center;line-height:1.8;cursor:pointer;max-width:90vw;";
  const hint=document.createElement("div");hint.textContent="タップして進む";hint.style.cssText="position:absolute;bottom:8%;font-size:14px;letter-spacing:.12em;color:#9b927f;animation:mvHintBlink 1.4s ease-in-out infinite;";
@@ -1283,7 +1283,7 @@ function startOpeningMV(){
  const marchGif="https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-test/test/opening-mv/01_marching/valdia_march_pan_test.gif";
  const clashGif="https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-test/test/opening-mv/02_sword_clash/valdia_sword_clash_test_fade.gif";
  const overlay=document.createElement("div");overlay.id="openingMV";overlay.style.cssText="position:fixed;inset:0;z-index:22000;background:#000;overflow:hidden;opacity:1;transition:opacity 1.2s ease;";
- const img=document.createElement("img");img.alt="戦争MV映像";img.style.cssText="width:100%;height:100%;object-fit:contain;display:block;";
+ const img=document.createElement("img");img.alt="戦争MV映像";img.style.cssText="width:100%;height:100%;object-fit:contain;display:block;transition:opacity .35s ease;";
  overlay.appendChild(img);game.appendChild(overlay);
  setMusicScene("mv");mvBgm.loop=false;mvBgm.currentTime=0;
  let cut=0;const clips=[marchGif,clashGif];img.src=clips[cut];
