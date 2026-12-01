@@ -41,6 +41,7 @@
 
 ## 共通地形グラフィックマスター
 - [HEX_TERRAIN_MASTER.md](maps/terrain/HEX_TERRAIN_MASTER.md) — 複数ステージで再利用する地形ヘックス・オブジェクト素材の分類、画風／透過／寸法基準、制作手順（制作案・未完）。
+- [HEX_DRAWING_WORKFLOW.md](maps/terrain/HEX_DRAWING_WORKFLOW.md) — 全ヘックス共通の描画領域先行ルール。四角い画像を描いてから切り抜かず、最初から正規ヘックス内部に個別オブジェクト全体を収める。
 
 ## ステージMAP（迷わず参照するための直接パス）
 - **第1章「ローデンの亡霊」MAP設計：** `stages/stage-01-night-forest-ambush/map.md`
