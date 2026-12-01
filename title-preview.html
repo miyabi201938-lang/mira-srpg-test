@@ -248,7 +248,7 @@ function fadeOutPrologueAndOpenStory(){
  next.classList.remove('show');
  story.classList.add('fadeOut');
  const fadeDuration= Math.max(420,story.querySelectorAll('span').length*42+500);
- introTimers.push(setTimeout(()=>{story.textContent='';story.style.display='none';story.classList.remove('fadeOut');setTimeout(startOpeningMv,1000);},fadeDuration));
+ introTimers.push(setTimeout(()=>{story.textContent='';story.style.display='none';story.classList.remove('fadeOut');introTimers.push(setTimeout(()=>{if(!prologueReady&&!openingMvActive&&overlay.classList.contains('show'))startOpeningMv();},1000));},fadeDuration));
 }
 function startOpeningMv(){
  if(openingMvActive)return; openingMvActive=true; back.classList.add('show');skipIntro.classList.add('show');next.classList.remove('show');
