@@ -65,7 +65,7 @@ jobs:
           pal_frames = [f.quantize(palette=palette, dither=Image.Dither.NONE) for f in frames]
           pal_frames[0].save(
               output, save_all=True, append_images=pal_frames[1:],
-              duration=120, loop=0, optimize=True, disposal=2
+              duration=[120] * (len(pal_frames) - 1) + [3000], optimize=True, disposal=2
           )
           print(f"Created forward-pan GIF: {source} ({img.size}) -> {output}")
           PY
