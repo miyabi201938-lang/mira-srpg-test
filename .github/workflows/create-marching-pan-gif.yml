@@ -1,0 +1,73 @@
+name: Create Marching Pan Test GIF
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/create-marching-pan-gif.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  create-pan-gif:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install Pillow
+      - name: Build pan test from existing frame 01
+        run: |
+          python - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          import math
+
+          folder = Path("opening-mv/01_marching")
+          source = folder / "valdia_march_frame_01.png"
+          output = folder / "valdia_march_pan_test.gif"
+
+          image = Image.open(source).convert("RGB")
+          width, height = image.size
+          view_w = min(width, int(height * 16 / 9))
+          view_h = min(height, int(view_w * 9 / 16))
+          view_w = int(view_h * 16 / 9)
+          max_x = max(0, width - view_w)
+          max_y = max(0, height - view_h)
+
+          frames = []
+          frame_count = 36
+          for i in range(frame_count):
+              # Smooth left-to-right camera pan, with gentle easing at both ends.
+              t = i / (frame_count - 1)
+              eased = 0.5 - 0.5 * math.cos(math.pi * t)
+              x = int(max_x * eased)
+              y = int(max_y / 2)
+              crop = image.crop((x, y, x + view_w, y + view_h))
+              frames.append(crop.resize((1280, 720), Image.Resampling.LANCZOS))
+
+          frames[0].save(
+              output,
+              save_all=True,
+              append_images=frames[1:],
+              duration=140,
+              loop=0,
+              optimize=True,
+          )
+          print(f"Created {output} from the existing frame 01: {image.size} -> pan viewport {view_w}x{view_h}")
+          PY
+      - name: Commit GIF
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add opening-mv/01_marching/valdia_march_pan_test.gif
+          if git diff --cached --quiet; then
+            echo "GIF unchanged; no commit needed."
+          else
+            git commit -m "Create marching camera pan test GIF"
+            git push
+          fi
