@@ -526,3 +526,11 @@
 - 4枚の剣の攻防PNGをファイル名の数字順（01→02→03→04）に読み込み、連続再生・停止・1〜12fps速度変更・サムネイル表示ができる。
 - テストURL：`https://miyabi201938-lang.github.io/mira-srpg-test/sword-clash-test.html`
 - PNG素材はテストページへ埋め込まず、iPhone/PCから4枚を選んで読み込む方式。
+
+
+## 2026-12-01 剣の攻防：短いフェード切替テスト
+- GitHub内 `sword-clash/fade-test.html` を追加。
+- 4枚のPNGを連番順に読み込み、各フレーム間を短いフェードアウト→次画像フェードインで切り替える（絵を残像として重ね続けない）。
+- フェード時間60〜400ms調整、画像表示間隔0〜700ms調整、再生/停止、4枚サムネイル。
+- テストURL：`https://miyabi201938-lang.github.io/mira-srpg-test/sword-clash/fade-test.html`
+- 画像素材は端末から4枚選択する方式。
