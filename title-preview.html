@@ -201,29 +201,13 @@ prologuePencilAudio.loop=true;
 prologuePencilAudio.volume=.9;
 prologuePencilAudio.playbackRate=.6;
 let pencilLoopFallbackActive=false;
-const pencilActiveSegments=[[1.19,1.54],[2.09,2.50],[3.55,3.56],[3.85,3.98],[4.49,4.60],[4.97,6.00],[6.89,7.00],[7.85,9.02],[9.29,9.62],[9.91,11.54],[11.85,12.14],[12.53,13.38],[13.65,13.88],[14.65,14.66],[15.01,16.14],[17.15,17.20],[17.81,18.00],[19.67,19.72],[21.05,21.36],[21.81,21.92],[22.19,22.34],[22.75,24.76]];
-prologuePencilAudio.addEventListener('timeupdate',()=>{
- if(!pencilLoopFallbackActive||!seOn)return;
- const t=prologuePencilAudio.currentTime;
- const idx=pencilActiveSegments.findIndex(([s,e])=>t>=s&&t<e);
- if(idx>=0)return;
- const next=pencilActiveSegments.find(([s])=>s>t);
- try{prologuePencilAudio.currentTime=next?next[0]:pencilActiveSegments[0][0];}catch(e){}
-});
-prologuePencilAudio.addEventListener('ended',()=>{
- if(!pencilLoopFallbackActive||!seOn)return;
- try{
-  prologuePencilAudio.currentTime=pencilActiveSegments[0][0];
-  prologuePencilAudio.play().catch(err=>console.warn('[Pencil SE] ループ再開失敗',err));
- }catch(e){console.warn('[Pencil SE] ループ再開失敗',e);}
-});
 function startProloguePencil(){
  if(!seOn)return;
  try{
   pencilLoopFallbackActive=true;
-  prologuePencilAudio.loop=false;
+  prologuePencilAudio.loop=true;
   prologuePencilAudio.pause();
-  prologuePencilAudio.currentTime=pencilActiveSegments[0][0];
+  prologuePencilAudio.currentTime=1;
   prologuePencilAudio.volume=.9;
   prologuePencilAudio.playbackRate=.6;
   prologuePencilAudio.play().catch(err=>console.warn('[Pencil SE] 再生失敗',err));
@@ -235,7 +219,8 @@ function stopProloguePencil(reset=true){
 }
 
 function openPrologueLine(){
- // 音声はNEW GAMEタップ時のユーザー操作内ですでに開始済み。遅延後に停止・再起動しない。
+ // 序文の表示開始タイミングに合わせて鉛筆音を始める。
+ startProloguePencil();
  if(openingMvActive&&openingMvAbort)openingMvAbort();
  const mv=document.getElementById('openingMv'),mvAudio=document.getElementById('openingMvAudio'),mvImage=document.getElementById('openingMvImage');
  if(mv){mv.classList.remove('show','fadeBlack');}
@@ -342,7 +327,7 @@ function openStory(){
  function type(){if(li>=lines.length){next.classList.add('show');return}if(ci<lines[li].length){story.textContent+=lines[li][ci++];setTimeout(type,65)}else{story.textContent+='\n\n';li++;ci=0;setTimeout(type,850)}}
  type();
 }
-document.getElementById('new').addEventListener('click',e=>{startProloguePencil();startMenuTransition(e.currentTarget,openPrologueLine);});
+document.getElementById('new').addEventListener('click',e=>{startMenuTransition(e.currentTarget,openPrologueLine);});
 document.getElementById('load').addEventListener('click',e=>startMenuTransition(e.currentTarget,()=>{overlay.classList.add('show');back.classList.add('show');story.textContent=`LOAD GAME
 
 セーブデータ読み込み画面（テスト用）`;next.classList.remove('show')}));
