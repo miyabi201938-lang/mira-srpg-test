@@ -231,7 +231,7 @@ function openPrologueLine(){
  const line='誇りと信念に生きた者達への、鎮魂のために。';
  startProloguePencil();
  let i=0;
- function typeLine(){if(i<line.length){const ch=line[i++];const span=document.createElement('span');span.textContent=ch;span.style.setProperty('--char-index',i-1);story.appendChild(span);if(ch==='、'){stopProloguePencil(true);pencilResumeAfterPunctuation=true;introTimers.push(setTimeout(typeLine,2080));}else if(ch==='。'||ch==='！'||ch==='？'){stopProloguePencil(true);pencilResumeAfterPunctuation=false;introTimers.push(setTimeout(typeLine,520));}else{introTimers.push(setTimeout(typeLine,440));}}else{stopProloguePencil(true);prologueReady=true;next.classList.remove('show');}}
+ function typeLine(){if(i<line.length){const ch=line[i++];const span=document.createElement('span');span.textContent=ch;span.style.setProperty('--char-index',i-1);story.appendChild(span);if(ch==='、'){stopProloguePencil(true);introTimers.push(setTimeout(typeLine,2080));}else if(ch==='。'||ch==='！'||ch==='？'){stopProloguePencil(true);introTimers.push(setTimeout(typeLine,1040));}else{introTimers.push(setTimeout(typeLine,440));}}else{stopProloguePencil(true);prologueReady=true;next.classList.remove('show');}}
  // 序文の文字出現を開始音から0.3秒遅らせる
  introTimers.push(setTimeout(typeLine,300));
 }
