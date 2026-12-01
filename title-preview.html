@@ -193,11 +193,11 @@ function typewriterTick(ch){
  try{
   const sample=new Audio(pencilSampleSrc);
   const heavy=/[誇信念生者達鎮魂]/.test(ch);
-  sample.volume=.05+Math.random()*.025;
-  sample.playbackRate=heavy?.78+Math.random()*.1:.9+Math.random()*.12;
+  sample.volume=.065+Math.random()*.025;
+  sample.playbackRate=heavy?.72+Math.random()*.08:.82+Math.random()*.1;
   sample.preload="auto";
   sample.play().catch(()=>{});
-  const duration=heavy?.48+Math.random()*.2:.3+Math.random()*.15;
+  const duration=heavy?.85+Math.random()*.25:.62+Math.random()*.22;
   setTimeout(()=>{sample.pause();sample.src="";},duration*1000);
  }catch(e){}
 }
