@@ -1090,3 +1090,10 @@
 - もみあげを短くし、頬/首周囲の透過漏れ対策を簡単にする方向で試作。ポーズは保持（正面、右手を肩後方へ引く号令）、髪色は黒に近いダークブラウン。
 - A: `mira_pullback_short_sideburns_transparent.png`（1254×1254 RGBA）。B: `mira_pullback_short_sideburns_composite_sample.jpg`（同サイズ同位置で合成確認）。Alpha実測: 透明604,599px、部分透明967,074px、不透明843px。
 - 透過は元PNGのRGBAチャンネルを使用。サンプル背景は写真ではなく、森林風に作成した背景。透明境界/髪・顔周囲は合成で目視確認済みだが、画像の細部と元マスター一致は正式未承認。
+
+
+## 2026-12-01 もみあげ短縮版：輪郭の白マット除去
+- ユーザー指摘の外周白フチを補正。
+- 元透過PNG `mira_pullback_short_sideburns_transparent.png` のアルファ形状は完全保持（1254×1254、alphaチャンネル一致）。半透明輪郭26,070pxのRGBを最寄りの不透明人物画素色で置換し、白マット色を除去。
+- A：`mira_pullback_short_sideburns_edgefix.png`。B：`mira_pullback_short_sideburns_edgefix_sample.jpg`。Bは同サイズ・同配置で暗緑森林風背景へ合成。合成サンプルを実際に開いて確認。
+- 輪郭RGB補正のみ。正式マスター未承認。
