@@ -194,8 +194,14 @@ const pencilSampleSrc="https://raw.githubusercontent.com/miyabi201938-lang/mira-
 let prologuePencilAudio=new Audio(pencilSampleSrc);
 prologuePencilAudio.preload="auto";
 prologuePencilAudio.loop=false;
-const pencilLoopStart=0.6;
-const pencilPlaybackRate=.5; // 0.6秒地点から0.5倍速で一度だけ再生
+const pencilLoopStart=1.0;
+const pencilLoopEnd=6.5; // 1.0秒から6.5秒をループ
+const pencilPlaybackRate=.6; // 再生速度0.6倍
+prologuePencilAudio.addEventListener('timeupdate',()=>{
+ if(!prologuePencilAudio.paused&&prologuePencilAudio.currentTime>=pencilLoopEnd){
+  prologuePencilAudio.currentTime=pencilLoopStart;
+ }
+});
 function startProloguePencil(){
  if(!seOn)return;
  try{
