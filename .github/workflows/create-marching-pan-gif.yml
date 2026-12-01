@@ -32,11 +32,11 @@ jobs:
           output = folder / "valdia_march_pan_test.gif"
 
           img = Image.open(source).convert("RGB")
-          W, H = 1280, 720
+          W, H = 640, 360
           base = img.resize((W, H), Image.Resampling.LANCZOS)
 
           frames = []
-          frame_count = 72
+          frame_count = 48
           for i in range(frame_count):
               t = i / (frame_count - 1)
               # Slow start, steady reveal, soft settle.
@@ -58,9 +58,11 @@ jobs:
               crop = base.crop((int(left), int(top), int(left + crop_w), int(top + crop_h)))
               frames.append(crop.resize((W, H), Image.Resampling.LANCZOS))
 
-          frames[0].save(
-              output, save_all=True, append_images=frames[1:],
-              duration=120, loop=0, optimize=True
+          palette = base.quantize(colors=128, method=Image.Quantize.MEDIANCUT)
+          pal_frames = [f.quantize(palette=palette, dither=Image.Dither.NONE) for f in frames]
+          pal_frames[0].save(
+              output, save_all=True, append_images=pal_frames[1:],
+              duration=120, loop=0, optimize=True, disposal=2
           )
           print(f"Created zoom-out reveal GIF: {source} ({img.size}) -> {output}")
           PY
