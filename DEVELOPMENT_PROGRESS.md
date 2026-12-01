@@ -1132,3 +1132,10 @@
 - A: `mira_pullback_hair_darkbrown_transparent_master.png`（1254×1254 RGBA）。B: `mira_pullback_hair_darkbrown_composite_sample.jpg`（同じPNGを森林背景に同サイズ・同位置で合成）。
 - 検証：アルファ形状は元画像と一致。透明=607,332px、部分透明=26,070px、完全不透明=939,114px。マスク外のRGBとalpha全体は元画像と完全一致を機械検証。背景サンプルも実際に開いて確認。
 - 髪の領域分割は色と輪郭ポリゴンによる局所処理。前髪の細部に色境界が残る可能性があるため、正式マスター未承認。
+
+
+## 2026-12-01 頭頂部など髪輪郭の白マット補正
+- 元素材 `mira_pullback_hair_darkbrown_transparent_master.png` を直接使用。上部/頭頂部を中心に、半透明の輪郭ピクセルRGBを近傍の不透明人物色へ寄せ、白マット色を低減。アルファ形状・キャンバス寸法・人物位置は変更しない。
+- A: `mira_pullback_hair_darkbrown_edgehalo_fixed.png`（1254×1254 RGBA）。B: `mira_pullback_hair_darkbrown_edgehalo_sample.jpg`（同じ透過PNGを同縮尺/同位置で森林写真背景に合成）。
+- Alpha実測（変更なし）：透明607,332px／部分透明26,070px／不透明939,114px。RGB補正対象は上部領域の半透明ピクセル13,029px。合成サンプルを開いて確認。
+- RGB補正は部分透明ピクセルのみ。髪の細部の色にじみは目視再確認が必要、正式マスター未承認。
