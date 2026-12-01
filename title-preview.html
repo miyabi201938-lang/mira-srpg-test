@@ -66,7 +66,14 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090b;col
 @media(max-width:700px){#logo{width:105%;top:4%;max-height:48%}#menu{width:35%;top:53%;gap:1.3%}}
 @media(max-width:700px) and (orientation:portrait){#bgmToggle{right:10px;bottom:calc((100dvh - 56.25vw)/2 - 70px);}#seToggle{right:10px;bottom:calc((100dvh - 56.25vw)/2 - 126px);}}
 @media(max-height:480px) and (orientation:landscape){#logo{top:3%;width:85%;max-height:45%}#menu{top:50%;width:31%;gap:1%}}
-#conditionMock{width:min(94vw,520px);height:clamp(500px,66dvh,680px);margin:12px auto;padding:18px 16px 24px;border:3px double #c6a45e;border-radius:12px;background:linear-gradient(160deg,#243955,#101a2b);color:#f4e8c8;text-align:center;font-family:"Yu Mincho","Hiragino Mincho ProN",serif;box-shadow:inset 0 0 0 1px #ffffff14,0 3px 8px #0005;display:none;flex-direction:column;overflow:hidden;}#conditionMock h3{font-size:19px;color:#f0d99b;margin:5px 0 8px;}#conditionMock p{font-size:12px;line-height:1.6;margin:8px 0;}#conditionMock button{padding:9px 10px;margin:4px;border:1px solid #b9b6a1;border-radius:6px;background:#e4d2a6;color:#202020;font-weight:bold;font-size:12px;}#conditionMock .conditionDetails{text-align:left;margin:14px 8px;flex:1;}#conditionMock .intermission-start{width:90%;height:58px;min-height:58px;margin:10px auto 0;background:#d5bd83;font-size:15px;flex:none;}</style>
+#conditionMock{width:min(94vw,520px);height:clamp(500px,66dvh,680px);margin:12px auto;padding:18px 16px 24px;border:3px double #c6a45e;border-radius:12px;background:linear-gradient(160deg,#243955,#101a2b);color:#f4e8c8;text-align:center;font-family:"Yu Mincho","Hiragino Mincho ProN",serif;box-shadow:inset 0 0 0 1px #ffffff14,0 3px 8px #0005;display:none;flex-direction:column;overflow:hidden;}#conditionMock h3{font-size:19px;color:#f0d99b;margin:5px 0 8px;}#conditionMock p{font-size:12px;line-height:1.6;margin:8px 0;}#conditionMock button{padding:9px 10px;margin:4px;border:1px solid #b9b6a1;border-radius:6px;background:#e4d2a6;color:#202020;font-weight:bold;font-size:12px;}#conditionMock .conditionDetails{text-align:left;margin:14px 8px;flex:1;}#conditionMock .intermission-start{width:90%;height:58px;min-height:58px;margin:10px auto 0;background:#d5bd83;font-size:15px;flex:none;}
+/* Opening MV test overlay */
+#openingMv{position:absolute;inset:0;z-index:9999;display:none;background:#000;overflow:hidden;align-items:center;justify-content:center}
+#openingMv.show{display:flex}
+#openingMv img{width:100%;height:100%;object-fit:cover;filter:sepia(.72) saturate(.7) contrast(1.06);}
+#openingMv.fadeBlack{animation:openingMvBlack 900ms ease forwards}
+@keyframes openingMvBlack{to{opacity:0}}
+</style>
 </head>
 <body>
 <div id="screen">
@@ -90,6 +97,9 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090b;col
  <audio id="intermissionBgm" src="https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-public/main/%E3%82%A4%E3%83%B3%E3%82%BF%E3%83%BC%E3%83%9F%E3%83%83%E3%82%B7%E3%83%A7%E3%83%B3.mp3" loop preload="none"></audio>
 <div id="toast">タイトル画面操作テスト（画像素材はGitHubマスターを使用）</div>
 </div>
+
+<div id="openingMv" aria-hidden="true"><img id="openingMvImage" alt="" src=""></div>
+<audio id="openingMvAudio" preload="auto" src="https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-test/test/music/%E9%89%84%E3%81%A8%E7%81%B0%20-%20Chant%20Take%202.mp3"></audio>
 <script>
 let audioCtx;
 let menuTransitionBusy=false;
@@ -207,7 +217,22 @@ function fadeOutPrologueAndOpenStory(){
  next.classList.remove('show');
  story.classList.add('fadeOut');
  const fadeDuration= Math.max(420,story.querySelectorAll('span').length*42+500);
- introTimers.push(setTimeout(()=>{story.classList.remove('fadeOut');openWorldStory();},fadeDuration));
+ introTimers.push(setTimeout(()=>{story.classList.remove('fadeOut');setTimeout(startOpeningMv,1000);},fadeDuration));
+}
+function startOpeningMv(){
+ const mv=document.getElementById('openingMv'),img=document.getElementById('openingMvImage'),audio=document.getElementById('openingMvAudio');
+ if(!mv||!img||!audio){openWorldStory();return;}
+ const cuts=[
+  "https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-test/test/opening-mv/01_marching/valdia_march_pan_test.gif",
+  "https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-test/test/opening-mv/02_sword_clash/valdia_sword_clash_test_fade.gif"
+ ];
+ let cutIndex=0,cutTimer=null,finished=false;
+ const finish=()=>{if(finished)return;finished=true;if(cutTimer)clearInterval(cutTimer);audio.pause();audio.currentTime=0;mv.classList.add('fadeBlack');setTimeout(()=>{mv.classList.remove('show','fadeBlack');img.removeAttribute('src');openWorldStory();},900);};
+ audio.onended=finish;audio.onerror=()=>{console.warn('[Opening MV] 音源読み込み失敗');finish();};
+ mv.classList.remove('fadeBlack');mv.classList.add('show');img.src=cuts[cutIndex];
+ cutTimer=setInterval(()=>{cutIndex=(cutIndex+1)%cuts.length;img.src=cuts[cutIndex];},8000);
+ audio.currentTime=0;audio.volume=0;
+ audio.play().then(()=>{setTimeout(()=>{audio.volume=.82;},1000);}).catch(err=>{console.warn('[Opening MV] 音声再生失敗',err);finish();});
 }
 function openWorldStory(){
  worldStoryActive=true;
