@@ -202,6 +202,13 @@ prologuePencilAudio.loop=true;
 prologuePencilAudio.volume=.9;
 prologuePencilAudio.playbackRate=.6;
 let pencilLoopFallbackActive=false;
+// 音源の自然終了時も、序文SEが有効なら冒頭の書き音へ戻して再開する。
+prologuePencilAudio.addEventListener('ended',()=>{
+ if(!pencilLoopFallbackActive||!seOn)return; try{
+  prologuePencilAudio.currentTime=PENCIL_LOOP_START;
+  prologuePencilAudio.play().catch(err=>console.warn('[Pencil SE] 終了後の再開失敗',err));
+ }catch(e){console.warn('[Pencil SE] 終了後の再開処理失敗',e);}
+});
 let pencilLoopMonitor=null;
 const PENCIL_LOOP_START=1;
 // 無音を含む音源全体ではなく、冒頭の書き音区間を短く反復する。
