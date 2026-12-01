@@ -197,10 +197,10 @@ function startProloguePencil(){
    prologuePencilAudio.loop=false;
    prologuePencilAudio.preload="auto";
   }
-  prologuePencilAudio.volume=.24;
+  prologuePencilAudio.volume=.65;
   prologuePencilAudio.playbackRate=.78;
-  prologuePencilAudio.play().catch(()=>{});
- }catch(e){}
+  prologuePencilAudio.play().catch(err=>console.warn('[Pencil SE] 再生失敗',err));
+ }catch(e){console.warn('[Pencil SE] 初期化失敗',e);}
 }
 function stopProloguePencil(reset=false){
  if(!prologuePencilAudio)return;
