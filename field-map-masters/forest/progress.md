@@ -1,6 +1,8 @@
 # Forest Terrain Work Progress
 
-Updated: 2026-11-30
+> **重要：このファイル内の過去の記録にある透明化・透明マスク・後切り抜き・内側縮小などの記述は、旧方式の履歴です。現在の制作手順としては使いません。現行ルールは「全地形共通制作方式に統一」の記録を優先してください。**
+
+Updated: 2026-12-01
 
 ## Current workflow — single tile, exact game hex first (supersedes older 7-hex workflow)
 - **The official game hex shape must be established before drawing. Do not let image generation invent the tile outline or proportions.**
