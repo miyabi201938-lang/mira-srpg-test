@@ -206,7 +206,7 @@ function openPrologueLine(){
  overlay.classList.add('show');back.classList.add('show');next.classList.remove('show');skipIntro.classList.add('show');clearIntroTimers();
  prologueReady=false;
  story.className='prologueLine';story.style.opacity='1';story.textContent='';
- const line='誇りと信念の鎮魂のため、ここに記す';
+ const line='誇りと信念に生きた者達への、鎮魂のために。';
  let i=0;
  function typeLine(){if(i<line.length){const ch=line[i++];const span=document.createElement('span');span.textContent=ch;span.style.setProperty('--char-index',i-1);story.appendChild(span);typewriterTick();introTimers.push(setTimeout(typeLine,ch==='、'||ch==='。'||ch==='！'||ch==='？'?420:270));}else{prologueReady=true;next.classList.remove('show');}}
  typeLine();
@@ -272,7 +272,7 @@ function openWorldStory(){
 }
 function openStory(){
  overlay.classList.add('show');back.classList.add('show');next.classList.remove('show');story.textContent='';
- const lines=['誇りと信念の鎮魂歌として、ここに記す。','戦乱続くエルノヴァ大陸に、いまだかつてない戦乱が起ころうとしていた。'];
+ const lines=['誇りと信念に生きた者達への、鎮魂のために。','戦乱続くエルノヴァ大陸に、いまだかつてない戦乱が起ころうとしていた。'];
  let li=0,ci=0;
  function type(){if(li>=lines.length){next.classList.add('show');return}if(ci<lines[li].length){story.textContent+=lines[li][ci++];setTimeout(type,65)}else{story.textContent+='\n\n';li++;ci=0;setTimeout(type,850)}}
  type();
