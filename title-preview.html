@@ -188,18 +188,27 @@ function startMenuTransition(btn,callback){
 }
 // 実録の鉛筆音を使用。フェリックスがためらいながら書くよう、音量・再生長・間を字ごとに揺らす。
 const pencilSampleSrc="data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYxLjcuMTAzAAAAAAAAAAAAAAD/81jAAAAAAAAAAAAASW5mbwAAAA8AAAApAAAGeAAhISYmLCwsMjI3Nzc9PUJCQkhITU1TU1NZWV5eXmRkaWlpb290dHR6eoCAhYWFi4uQkJCWlpubn6GhpqasrKyysre3t729wsLCyMjNzc3T09nZ3t7e5OTp6env7/T09Pr6//8AAAAATGF2YzYxLjE5AAAAAAAAAAAAAAAAJAKAAAAAAAAABnjijofbAAAAAAAAAAAAAAD/8xjEAAT4AlgBQRgABAMYOAgCAIOBCXB8HAQd+UDHB96qXBX/8xjEAwXAGpQBiBgA2JAuEKB4eaNO3arux/0+z+19n+kRCWv/8xjEAwT4VpQBxgAAXv/z7iWyySrfJT/9tzX6v9MMsggwwlFj/8xjEBgWwGpAAGMYA+CYjBIPMevbo+iKavR03r6FlEMIqPKT/8xjEBgZADpQwEEYADRoBbSi6R/1A0tUiPPK/1b3oklEDWJX/8xjEBAUoDowIeEYAcgGA+JxAlgnvLv//qZ//uLoQDi0lWq3/8xjEBgX4SpAASExgxpCzHJDUQUHnCzlij9ujkTc19IaZqMP/8xjEBQUQUpQoSEYALPjGs8CZphTZFFP9P//klSEAbnMMDBz/8xjEBwSoFoAIYIYACyTofCRxH1f//u9S4Dj4IAgh4yZOhX//8xjECwTwCpAIYMQC/9A2pldN8lQiCgzALiM61swu370MOmv/8xjEDgUADpBQYEYA/51lTP/pFcP/hny87K4SB3DZtznf277/8xjEEQSgToQAeIYAvrqkIFQQMeCwxYdehGLMv/2mf8n6KkD/8xjEFQTQFoQIOMAARoEDi12o7PBUYk+1///0Gj9foqQ7QJX/8xjEGATwKngIYIIgtgUk+z///9TYpPPsYvpVANoQExyJiCn/8xjEGwS4DpS4SEYA//50ArsVW/Z/671alRCzraCY+Rg8Ja//8xjEHwUQEpBYMEAAZe1Cah9KMR20udgWE2tdt4mQ0RGELKv/8xjEIQPoGnQAeYQAe0xfoilcV2/G21SYeRI8U+MOtoFHX+j/8xjEKAUwLmgBWAAArYp/2lezOC9vlOgrAmjwYm5/LaVyvXX/8xjEKge4MngBjxAAJfdKzHCxwx0CtTfp///UCZuxqITIDDz/8xjEIgZ4SmgBzwAAAnjXpJst1U9G7q/Wz1dKvqF6Bh3g8pr/8xjEHwZgEnxQeIYAsI5mdfuLcyCH/8LrFAXMCjvnEmxrCJf/8xjEHAf4SoTQeIYMeTPtIfAYM8Bpk6ZmDnUBRgrl2pq/Wab/8xjEw==";
-function typewriterTick(ch){
+let prologuePencilAudio=null;
+function startProloguePencil(){
  if(!seOn)return;
  try{
-  const sample=new Audio(pencilSampleSrc);
-  const heavy=/[誇信念生者達鎮魂]/.test(ch);
-  sample.volume=.065+Math.random()*.025;
-  sample.playbackRate=heavy?.72+Math.random()*.08:.82+Math.random()*.1;
-  sample.preload="auto";
-  sample.play().catch(()=>{});
-  const duration=heavy?.85+Math.random()*.25:.62+Math.random()*.22;
-  setTimeout(()=>{sample.pause();sample.src="";},duration*1000);
+  if(!prologuePencilAudio){
+   prologuePencilAudio=new Audio(pencilSampleSrc);
+   prologuePencilAudio.loop=true;
+   prologuePencilAudio.preload="auto";
+  }
+  prologuePencilAudio.volume=.24;
+  prologuePencilAudio.playbackRate=.76;
+  prologuePencilAudio.currentTime=0;
+  prologuePencilAudio.play().catch(()=>{});
  }catch(e){}
+}
+function stopProloguePencil(){
+ if(!prologuePencilAudio)return;
+ try{prologuePencilAudio.pause();prologuePencilAudio.currentTime=0;}catch(e){}
+}
+function typewriterTick(ch){
+ // 音は文字ごとに切らず、序文全体に連続して流す。
 }
 function openPrologueLine(){
  worldStoryActive=false;
@@ -209,6 +218,7 @@ function openPrologueLine(){
  prologueReady=false;
  story.className='prologueLine';story.style.opacity='1';story.textContent='';
  const line='誇りと信念に生きた者達への、鎮魂のために。';
+ startProloguePencil();
  let i=0;
  function typeLine(){if(i<line.length){const ch=line[i++];const span=document.createElement('span');span.textContent=ch;span.style.setProperty('--char-index',i-1);story.appendChild(span);typewriterTick(ch);const strokes={'誇':13,'信':9,'念':8,'生':5,'者':8,'達':12,'鎮':18,'魂':14};const n=strokes[ch]||2;const wait=Math.max(300,Math.min(680,300+Math.ceil(n/3)*65));introTimers.push(setTimeout(typeLine,ch==='、'||ch==='。'||ch==='！'||ch==='？'?520:wait));}else{prologueReady=true;next.classList.remove('show');}}
  typeLine();
@@ -216,6 +226,7 @@ function openPrologueLine(){
 function fadeOutPrologueAndOpenStory(){
  if(!story.classList.contains('prologueLine')||story.classList.contains('fadeOut')||!prologueReady)return;
  clearIntroTimers();
+ stopProloguePencil();
  // BGMはここでは一切再生しない。序文フェード中は完全に停止。
  const storyBgm=document.getElementById('storyBgm');
  if(storyBgm){storyBgm.pause();storyBgm.currentTime=0;}
