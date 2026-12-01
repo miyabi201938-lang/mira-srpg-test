@@ -519,3 +519,10 @@
 - 画像はユーザーが端末から選択して読み込む方式。素材PNG自体はこのコミットでGitHubにアップロードしていない。
 - テストURL：`https://miyabi201938-lang.github.io/mira-srpg-test/animation-test.html`
 - GitHub追加コミット：`3f12bcd6b7ebd7fe686bcda5ac2577984f81c24`。
+
+
+## 2026-12-01 剣の攻防専用アニメーションテストページ
+- 行軍テストのように専用ページを作成：`sword-clash-test.html`。
+- 4枚の剣の攻防PNGをファイル名の数字順（01→02→03→04）に読み込み、連続再生・停止・1〜12fps速度変更・サムネイル表示ができる。
+- テストURL：`https://miyabi201938-lang.github.io/mira-srpg-test/sword-clash-test.html`
+- PNG素材はテストページへ埋め込まず、iPhone/PCから4枚を選んで読み込む方式。
