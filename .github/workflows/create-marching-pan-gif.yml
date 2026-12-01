@@ -42,8 +42,11 @@ jobs:
               ease = 0.5 - 0.5 * math.cos(math.pi * t)
               zoom = 2.35 - 1.35 * ease
 
-              # Start low at the boots, reveal upward, and pan the scene right.
-              fx = 0.50 - 0.04 * ease
+              # Begin farther left. During the reveal, the camera gradually
+              # moves right; reserve most of the pan for the later, wider view.
+              pan_t = max(0.0, (t - 0.55) / 0.45)
+              pan_ease = 0.5 - 0.5 * math.cos(math.pi * pan_t)
+              fx = 0.40 + 0.12 * pan_ease
               fy = 0.84 - 0.34 * ease
 
               crop_w = W / zoom
