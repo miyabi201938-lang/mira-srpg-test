@@ -1219,3 +1219,11 @@ undefined
 - GIF2点・音源のGitHubパスをfetch_fileで確認。title-preview.html更新後も再取得し、MV markup/function、1秒待機、audio ended遷移、既存世界情勢関数と本文保持を確認。
 - Commit：`bc3dedbd3c8e04b68596f4b07e4a8eb8ad0f9894`。再取得後SHA：`bccdfa7edee25350a43b13d13fe82d83a7bef5b0`。
 - **ブラウザ／実機での再生確認は未実施。** iPhoneで音声再生許可、カット切替、音源終了後の世界情勢への接続を確認する。
+
+
+## 2026-12-01 MVがナレーションへ飛ぶ不具合の再修正
+- ユーザー実機で「MVに行かずナレーションになる」と報告。前回の音声エラー時フォールバックだけでは不十分と判断。
+- `title-preview.html` のMV終端を音源イベント依存から変更。映像表示開始時に16秒の固定タイマーを起動し、8秒ごとに既存GIF2カットを切り替え、16秒経過後に暗転→既存世界情勢ナレーションへ進む。
+- 音源の終了イベントが早く発火してもMVを即終了しない。音源読み込み／再生失敗時も映像を16秒続行。MV要素不足時はナレーションへ直接飛ばさずconsole errorを出して停止。
+- GitHub testブランチの `title-preview.html` 更新コミット：48cf0afcad7ed235e5bc2799822d7712679fb23c。更新後blob SHA：70760b56f027b1e85cfd96a0638f11aca9db383b。
+- 未確認：iPhone実機／ブラウザでの実再生、音源・GIF取得状況。今回も動作確認前の修正として扱う。
