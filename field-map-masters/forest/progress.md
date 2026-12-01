@@ -29,8 +29,8 @@ Updated: 2026-11-30
 4. Rebuild a 5×5 test with correct game placement and inspect all seams and repeat patterns.
 5. Only after user visual approval and QA pass, mark it master and upload the PNG.
 
-## Approval rule
-No tile is final until exact game-hex mask, transparency, seam test, and user approval are verified.
+## Approval rule (current unified rule)
+A tile is not final until the opaque 560×440 image, game CSS hex display, 5×5 gap/repetition QA, and user approval are verified. Transparency outside the hex and post-generation masking are NOT current requirements. Older sections below that mention transparency/masks are historical notes only.
 
 ## 2026-12-01：浅い森・描画領域の解釈を修正（重要）
 - ユーザー指摘：560×440を輪郭線や内側余白を除いた描画領域として扱っていたため、地形が小さくなり、外周に空白/欠けが出ていた可能性。
