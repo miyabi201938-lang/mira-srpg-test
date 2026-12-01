@@ -1084,3 +1084,9 @@
 - Workflow追加：`.github/workflows/create-marching-gif.yml`（コミット `17f1e1769efa1b14409039e16fcb727a2e305c0e`）。Pillowを使い、順番1→2→3→4、各フレーム250ms、無限ループの `valdia_marching_test.gif` を作成し、テストリポジトリへコミットする設定。
 - GitHub ActionsはWorkflowファイルまたは4原画のpushで自動起動するほか、手動実行も可能。
 - **現状：Workflow設定ファイルの追加まで完了。GIF生成・コミットは実行結果未確認で、まだ完了扱いしない。** 次にActionsの実行状況を確認し、成功時に生成GIFがリポジトリに保存されたか再取得して検証する。
+
+
+## 2026-12-01 引き上げ号令ポーズ：もみあげ短縮試作
+- もみあげを短くし、頬/首周囲の透過漏れ対策を簡単にする方向で試作。ポーズは保持（正面、右手を肩後方へ引く号令）、髪色は黒に近いダークブラウン。
+- A: `mira_pullback_short_sideburns_transparent.png`（1254×1254 RGBA）。B: `mira_pullback_short_sideburns_composite_sample.jpg`（同サイズ同位置で合成確認）。Alpha実測: 透明604,599px、部分透明967,074px、不透明843px。
+- 透過は元PNGのRGBAチャンネルを使用。サンプル背景は写真ではなく、森林風に作成した背景。透明境界/髪・顔周囲は合成で目視確認済みだが、画像の細部と元マスター一致は正式未承認。
