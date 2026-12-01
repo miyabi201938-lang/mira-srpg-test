@@ -186,33 +186,34 @@ function startMenuTransition(btn,callback){
   },650);
  },320);
 }
-// 実録の鉛筆音を使用。フェリックスがためらいながら書くよう、音量・再生長・間を字ごとに揺らす。
+// 鉛筆SEを先読みし、序文開始時に文字と同時に頭から再生する。
 const pencilSampleSrc="https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-test/test/se/pencil-writing.mp3";
-let prologuePencilAudio=null;
+let prologuePencilAudio=new Audio(pencilSampleSrc);
+prologuePencilAudio.preload="auto";
+prologuePencilAudio.loop=false;
 function startProloguePencil(){
  if(!seOn)return;
  try{
-  if(!prologuePencilAudio){
-   prologuePencilAudio=new Audio(pencilSampleSrc);
-   prologuePencilAudio.loop=false;
-   prologuePencilAudio.preload="auto";
-  }
+  prologuePencilAudio.pause();
+  prologuePencilAudio.currentTime=0;
   prologuePencilAudio.volume=.65;
   prologuePencilAudio.playbackRate=.78;
   prologuePencilAudio.play().catch(err=>console.warn('[Pencil SE] 再生失敗',err));
  }catch(e){console.warn('[Pencil SE] 初期化失敗',e);}
 }
-function stopProloguePencil(reset=false){
- if(!prologuePencilAudio)return;
+function stopProloguePencil(reset=true){
  try{
   prologuePencilAudio.pause();
   if(reset)prologuePencilAudio.currentTime=0;
  }catch(e){}
 }
-function typewriterTick(ch){
- // 鉛筆SEは文章中ずっと連続再生。句読点で切らない。
+function restartProloguePencil(){
+ if(!seOn)return;
+ stopProloguePencil(true);
+ startProloguePencil();
 }
 function openPrologueLine(){
+ stopProloguePencil(true);
  worldStoryActive=false;
  // 序文中はBGMなし。長い自動待機を廃止し、ユーザーのタップを次画面BGM再生の許可に使う。
  setPreviewScene(null);
@@ -222,7 +223,7 @@ function openPrologueLine(){
  const line='誇りと信念に生きた者達への、鎮魂のために。';
  startProloguePencil();
  let i=0;
- function typeLine(){if(i<line.length){const ch=line[i++];const span=document.createElement('span');span.textContent=ch;span.style.setProperty('--char-index',i-1);story.appendChild(span);const strokes={'誇':13,'信':9,'念':8,'生':5,'者':8,'達':12,'鎮':18,'魂':14};const n=strokes[ch]||2;const wait=Math.max(300,Math.min(680,300+Math.ceil(n/3)*65));introTimers.push(setTimeout(typeLine,ch==='、'||ch==='。'||ch==='！'||ch==='？'?520:wait));}else{prologueReady=true;next.classList.remove('show');}}
+ function typeLine(){if(i<line.length){const ch=line[i++];const span=document.createElement('span');span.textContent=ch;span.style.setProperty('--char-index',i-1);story.appendChild(span);const strokes={'誇':13,'信':9,'念':8,'生':5,'者':8,'達':12,'鎮':18,'魂':14};const n=strokes[ch]||2;const wait=Math.max(300,Math.min(680,300+Math.ceil(n/3)*65));if(ch==='、'){restartProloguePencil();introTimers.push(setTimeout(typeLine,520));}else if(ch==='。'||ch==='！'||ch==='？'){stopProloguePencil(true);introTimers.push(setTimeout(typeLine,520));}else{introTimers.push(setTimeout(typeLine,wait));}}else{stopProloguePencil(true);prologueReady=true;next.classList.remove('show');}}
  typeLine();
 }
 function fadeOutPrologueAndOpenStory(){
@@ -305,8 +306,9 @@ document.getElementById('options').addEventListener('click',e=>startMenuTransiti
 
 音量・画面設定は次の実装段階で接続します。`;next.classList.remove('show')}));
 
-skipIntro.addEventListener('click',()=>{if(openingMvActive){if(openingMvFinish)openingMvFinish();return;}if(window.confirm('オープニングをスキップしますか？')){chime();showIntermissionMock();}});
+skipIntro.addEventListener('click',()=>{stopProloguePencil(true);if(openingMvActive){if(openingMvFinish)openingMvFinish();return;}if(window.confirm('オープニングをスキップしますか？')){chime();showIntermissionMock();}});
 next.addEventListener('click',()=>{
+ stopProloguePencil(true);
  if(openingMvActive)return;
  if(story.classList.contains('prologueLine')){fadeOutPrologueAndOpenStory();return;}
  if(story.textContent.includes('戦乱続くエルノヴァ大陸')){
@@ -315,7 +317,7 @@ next.addEventListener('click',()=>{
   setTimeout(()=>{story.classList.remove('fadeOut');showIntermissionMock();},2400);
  }else{chime();showIntermissionMock();}
 });
-back.addEventListener('click',()=>{if(openingMvActive){if(openingMvAbort)openingMvAbort();return;}document.getElementById('intermissionMock').style.display='none';document.getElementById('conditionMock').style.display='none';story.style.display='';overlay.classList.remove('show');back.classList.remove('show');next.classList.remove('show');skipIntro.classList.remove('show');clearIntroTimers();const storyBgm=document.getElementById('storyBgm');if(storyBgm){storyBgm.pause();storyBgm.currentTime=0;}const intermissionBgm=document.getElementById('intermissionBgm');if(intermissionBgm){intermissionBgm.pause();intermissionBgm.currentTime=0;}document.getElementById('stage').classList.remove('titleFade');menuTransitionBusy=false;
+back.addEventListener('click',()=>{stopProloguePencil(true);if(openingMvActive){if(openingMvAbort)openingMvAbort();return;}document.getElementById('intermissionMock').style.display='none';document.getElementById('conditionMock').style.display='none';story.style.display='';overlay.classList.remove('show');back.classList.remove('show');next.classList.remove('show');skipIntro.classList.remove('show');clearIntroTimers();const storyBgm=document.getElementById('storyBgm');if(storyBgm){storyBgm.pause();storyBgm.currentTime=0;}const intermissionBgm=document.getElementById('intermissionBgm');if(intermissionBgm){intermissionBgm.pause();intermissionBgm.currentTime=0;}document.getElementById('stage').classList.remove('titleFade');menuTransitionBusy=false;
  activeBgmTrack=titleBgm;if(bgmOn){titleBgm.volume=.65;titleBgm.play().catch(()=>{});}document.querySelectorAll('.menuBtn').forEach(b=>{b.classList.remove('selected','menuFlash');b.disabled=false})});
 document.querySelectorAll('.menuBtn').forEach(btn=>{btn.addEventListener('mouseenter',()=>btn.classList.add('selected'));btn.addEventListener('mouseleave',()=>btn.classList.remove('selected'));btn.addEventListener('focus',()=>btn.classList.add('selected'));btn.addEventListener('blur',()=>btn.classList.remove('selected'))});
 </script>
