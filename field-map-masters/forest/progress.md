@@ -4,11 +4,11 @@ Updated: 2026-11-30
 
 ## Current workflow — single tile, exact game hex first (supersedes older 7-hex workflow)
 - **The official game hex shape must be established before drawing. Do not let image generation invent the tile outline or proportions.**
-- Start from a fixed 560×440 px transparent canvas. Create/use an exact mask for the game hex polygon at 10× scale: (140,0), (420,0), (560,220), (420,440), (140,440), (0,220). Outside the polygon must be fully transparent.
+- Start from a fixed 560×440 px opaque canvas. Establish the exact game-hex silhouette at 10× scale: (140,0), (420,0), (560,220), (420,440), (140,440), (0,220). Do not start with a square landscape and cut it afterward. Do not use transparency outside the polygon; the preview background can be solid dark to distinguish the silhouette.
 - Draw/design the forest within this pre-established shape. Forest art must not define or distort the hex boundary. Tree canopies, branches, trunks, and objects must not be unintentionally cut off; edge vegetation must support tile connections.
 - Work one independent hex at a time. Do not use the former continuous 7-hex canvas as the active workflow. The old 7-hex approach is historical only and superseded.
 - After the tile is ready, arrange it using exact game spacing: horizontal pitch 420 px, vertical pitch 440 px, odd-column vertical offset 220 px. Run a 5×5 repeat QA and inspect edge seams/repetition. A gap or broken seam means fail.
-- No baked hex outline/border in final terrain master. The polygon is a transparent mask boundary, not a visible stroke.
+- No baked hex outline/border in final terrain master. The hex silhouette is a composition boundary; no outline is baked into the terrain art.
 
 ## Geometry reference (game CSS; use before image creation)
 - Hex base: 56×44 px; production canvas at 10× scale: 560×440 px
@@ -23,7 +23,7 @@ Updated: 2026-11-30
 - Prior candidates repeated noticeably and had poor seam continuity; rejected.
 
 ## Next task
-1. Use the exact polygon mask and canvas before drawing any forest.
+1. Draw the hex silhouette composition first, with the exact polygon guide; no post-crop from square art.
 2. Rework edge vegetation so each tile's six edges can meet without visible gaps.
 3. Inspect the single tile for cut-off trees/branches and exact boundary.
 4. Rebuild a 5×5 test with correct game placement and inspect all seams and repeat patterns.
@@ -52,7 +52,7 @@ No tile is final until exact game-hex mask, transparency, seam test, and user ap
 - **最重要：ヘックス内側へ縮小・インセット・余白を設けない。** 560×440pxは外周を削った内側領域ではなく、ヘックス全体の正規キャンバス寸法。
 - 地形描画はキャンバス/ヘックス範囲を最大限使い、外周まで地面・草・低木などの絵を充填する。外周を空白にしない。
 - 木・枝・葉・岩などの描画要素はヘックス外へはみ出さないよう配置する。端で主要オブジェクトを不自然に切らない。
-- 固定ポリゴンマスクは形状確定と外側透明化のために使い、地形を内側へ縮める目的では使用しない。輪郭線・白縁・ぼかしは描かない。
+- 固定ヘックス形状を描画開始前の構図ガイドとして使用し、四角い絵の後切り抜きには使わない。外側透明化も行わない。輪郭線・白縁・ぼかしは描かない。
 - 既存の制作ルールに追加し、今後の浅い森の単独マスター/5×5/境界QAの全工程で必ず守る。
 
 
@@ -87,3 +87,10 @@ No tile is final until exact game-hex mask, transparency, seam test, and user ap
 - 外周の草木・花・樹冠・幹・岩などの個別パーツは完全にヘックス内部に収める。外周を地面の細かい草で埋める。輪郭線なし。
 - 560×440px、頂点(140,0),(420,0),(560,220),(420,440),(140,440),(0,220)を厳守。表示確認用の背景は不透明でよいが、ヘックス形状そのものは絵の段階で明確に示す。
 - 今回の制作では単独マスター、5×5線なし、QA検査線版を作成し、正確なゲーム配置で検査する。未承認候補は正式マスターにしない。
+
+
+## 2026-12-01 浅い森・ヘックス先行候補の今回QA
+- GitHub原本一式を再確認し、旧「透明キャンバス／後切り抜き」記述を現行ルールに整合させた。
+- 560×440pxの正規形状を直接描いた候補を作成。輪郭線なし、草木・岩は六角形内部に配置。
+- 5×5配置QA（横420px、縦440px、奇数列220px下）で隙間が見えるため、現候補はQA不合格。正式マスターにしない。
+- 次回はタイル端の接続地面テクスチャとゲームの正規配置を再検証し、隙間が消えるまで候補修正を続ける。
