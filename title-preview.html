@@ -192,18 +192,21 @@ function typewriterTick(){
   audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
   if(audioCtx.state==="suspended")audioCtx.resume();
   const t=audioCtx.currentTime;
-  // 鉛筆で紙に書く短い擦過音。文字ごとに長さ・音色を少し揺らして機械的な連打を避ける。
-  const duration=.075+Math.random()*.045;
+  // 鉛筆の芯と紙が擦れる音：一定の短いクリックではなく、細かな擦れの粒を重ねる。
+  const duration=.11+Math.random()*.06;
   const len=Math.floor(audioCtx.sampleRate*duration);
   const buf=audioCtx.createBuffer(1,len,audioCtx.sampleRate),d=buf.getChannelData(0);
-  const decay=5+Math.random()*3;
-  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/len*decay);
+  const fade=Math.random()>.5?1.6:2.8;
+  for(let i=0;i<len;i++){
+   const wobble=Math.sin(i/audioCtx.sampleRate*2*Math.PI*(90+Math.random()*3))*0.13;
+   d[i]=(Math.random()*2-1)*(Math.exp(-i/len*fade)+wobble);
+  }
   const src=audioCtx.createBufferSource();src.buffer=buf;
-  const bp=audioCtx.createBiquadFilter();bp.type="bandpass";bp.frequency.value=1150+Math.random()*950;bp.Q.value=1.1+Math.random()*.8;
-  const hp=audioCtx.createBiquadFilter();hp.type="highpass";hp.frequency.value=520;
-  const gain=audioCtx.createGain(),peak=.018+Math.random()*.012;
-  gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(peak,t+.008);gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
-  src.connect(hp);hp.connect(bp);bp.connect(gain);gain.connect(audioCtx.destination);src.start(t);src.stop(t+duration);
+  const bp=audioCtx.createBiquadFilter();bp.type="bandpass";bp.frequency.value=2200+Math.random()*1600;bp.Q.value=.55+Math.random()*.45;
+  const lp=audioCtx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=4800+Math.random()*1500;
+  const gain=audioCtx.createGain(),peak=.012+Math.random()*.012;
+  gain.gain.setValueAtTime(.0001,t);gain.gain.linearRampToValueAtTime(peak,t+.015);gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
+  src.connect(bp);bp.connect(lp);lp.connect(gain);gain.connect(audioCtx.destination);src.start(t);src.stop(t+duration);
  }catch(e){}
 }
 function openPrologueLine(){
@@ -260,7 +263,10 @@ function startOpeningMv(){
  openingMvFinish=finish;
  openingMvAbort=()=>{if(finished)return;finished=true;openingMvFinish=null;openingMvAbort=null;if(cutTimer)clearInterval(cutTimer);if(mvTimer)clearTimeout(mvTimer);audio.onended=null;audio.onerror=null;audio.pause();try{audio.currentTime=0;}catch(e){}mv.classList.remove('show','fadeBlack');img.removeAttribute('src');openingMvActive=false;prologueReady=false;clearIntroTimers();overlay.classList.remove('show');story.className='';story.textContent='';story.style.display='';document.getElementById('stage').classList.remove('titleFade');back.classList.remove('show');skipIntro.classList.remove('show');menuTransitionBusy=false;activeBgmTrack=titleBgm;if(bgmOn){titleBgm.volume=.65;titleBgm.play().catch(()=>{});}document.querySelectorAll('.menuBtn').forEach(b=>{b.classList.remove('selected','menuFlash');b.disabled=false;});};
  audio.currentTime=0;audio.volume=0;
- audio.play().then(()=>{setTimeout(()=>{if(!finished)audio.volume=.82;},1000);}).catch(err=>console.warn('[Opening MV] 音声再生失敗。映像のみ続行:',err));
+ // BGM OFF の状態をMVにも引き継ぐ。OFFなら音声を絶対に開始しない。
+ if(bgmOn){
+  audio.play().then(()=>{setTimeout(()=>{if(!finished&&bgmOn)audio.volume=.82;},1000);}).catch(err=>console.warn('[Opening MV] 音声再生失敗。映像のみ続行:',err));
+ }else{audio.pause();try{audio.currentTime=0;}catch(e){}}
 }
 function openWorldStory(){
  worldStoryActive=true;
