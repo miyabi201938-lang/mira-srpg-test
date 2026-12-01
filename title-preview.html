@@ -196,13 +196,6 @@ function typewriterTick(){
   src.connect(bp);bp.connect(gain);gain.connect(audioCtx.destination);src.start(t);src.stop(t+.045);
  }catch(e){}
 }
-function primeNarrationBgmFromGesture(){
- const track=document.getElementById('storyBgm');
- if(!track)return;
- // iOSの自動再生制限対策：NEW GAMEのタップ中に無音再生を開始しておく
- stopAllPreviewBgm();activeBgmTrack=track;track.currentTime=0;track.volume=0;
- track.play().catch(err=>console.warn('[Story BGM] 事前再生解除に失敗',err));
-}
 function openPrologueLine(){
  worldStoryActive=false;
  // 序文中はBGMなし。長い自動待機を廃止し、ユーザーのタップを次画面BGM再生の許可に使う。
@@ -277,7 +270,7 @@ function openStory(){
  function type(){if(li>=lines.length){next.classList.add('show');return}if(ci<lines[li].length){story.textContent+=lines[li][ci++];setTimeout(type,65)}else{story.textContent+='\n\n';li++;ci=0;setTimeout(type,850)}}
  type();
 }
-document.getElementById('new').addEventListener('click',e=>{primeNarrationBgmFromGesture();startMenuTransition(e.currentTarget,openPrologueLine);});
+document.getElementById('new').addEventListener('click',e=>{startMenuTransition(e.currentTarget,openPrologueLine);});
 document.getElementById('load').addEventListener('click',e=>startMenuTransition(e.currentTarget,()=>{overlay.classList.add('show');back.classList.add('show');story.textContent=`LOAD GAME
 
 セーブデータ読み込み画面（テスト用）`;next.classList.remove('show')}));
