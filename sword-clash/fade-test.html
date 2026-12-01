@@ -9,20 +9,22 @@
 <label>剣の攻防PNG 4枚を選択</label><input id="files" type="file" accept="image/png" multiple>
 <div id="status">PNGを4枚選択してください。</div><div class="screen"><canvas id="cv" width="1672" height="941"></canvas></div>
 <div class="controls"><button id="play" disabled>▶ 再生</button><button id="stop" disabled>■ 停止</button>
-<label>フェード <input id="fade" type="range" min="60" max="400" step="20" value="140"><span id="fadeVal">140ms</span></label>
-<label>間隔 <input id="hold" type="range" min="0" max="700" step="50" value="200"><span id="holdVal">200ms</span></label></div>
+<label>フェード <input id="fade" type="range" min="60" max="400" step="20" value="100"><span id="fadeVal">100ms</span></label>
+<label>間隔 <input id="hold" type="range" min="0" max="700" step="50" value="600"><span id="holdVal">600ms</span></label></div>
 <div class="thumbs" id="thumbs"></div></main>
 <script>
 const fileInput=document.getElementById('files'),canvas=document.getElementById('cv'),ctx=canvas.getContext('2d'),status=document.getElementById('status'),play=document.getElementById('play'),stop=document.getElementById('stop'),fade=document.getElementById('fade'),hold=document.getElementById('hold'),fadeVal=document.getElementById('fadeVal'),holdVal=document.getElementById('holdVal'),thumbs=document.getElementById('thumbs');
 let frames=[],running=false,frame=0,raf=0;
 function loadFile(f){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>res({name:f.name,img});img.onerror=()=>rej(new Error('読み込み失敗 '+f.name));img.src=URL.createObjectURL(f)})}
-function drawImage(img){canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;ctx.clearRect(0,0,canvas.width,canvas.height);ctx.globalAlpha=1;ctx.drawImage(img,0,0)}\nfunction fadeInFromBlack(img,duration){return new Promise(resolve=>{const start=performance.now();function step(t){if(!running){resolve();return}const p=Math.min(1,(t-start)/duration);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.globalAlpha=p;ctx.drawImage(img,0,0,canvas.width,canvas.height);ctx.globalAlpha=1;if(p<1)raf=requestAnimationFrame(step);else resolve()}raf=requestAnimationFrame(step)})}
+function drawImage(img){canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;ctx.clearRect(0,0,canvas.width,canvas.height);ctx.globalAlpha=1;ctx.drawImage(img,0,0)}\nfunction fadeImage(img,from,to,duration){return new Promise(resolve=>{const start=performance.now();function step(t){if(!running){resolve();return}const p=Math.min(1,(t-start)/duration),a=from+(to-from)*p;ctx.clearRect(0,0,canvas.width,canvas.height);ctx.globalAlpha=a;ctx.drawImage(img,0,0,canvas.width,canvas.height);ctx.globalAlpha=1;if(p<1)raf=requestAnimationFrame(step);else resolve()}raf=requestAnimationFrame(step)})}
+function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
 function stopAnim(){running=false;if(raf)cancelAnimationFrame(raf);raf=0;play.disabled=frames.length!==4;stop.disabled=true;play.textContent='▶ 再生'}
-async function loop(){if(!running||frames.length!==4)return;const next=(frame+1)%4;const f=Number(fade.value),h=Number(hold.value);
-const start=performance.now();
-function fadeOut(t){if(!running)return;const p=Math.min(1,(t-start)/f);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.globalAlpha=1-p;ctx.drawImage(frames[frame].img,0,0,canvas.width,canvas.height);if(p<1){raf=requestAnimationFrame(fadeOut)}else{drawImage(frames[next].img);frame=next;status.textContent='表示 '+String(frame+1).padStart(2,'0')+' / 04：'+frames[frame].name;const inStart=performance.now();function fadeIn(t2){if(!running)return;const q=Math.min(1,(t2-inStart)/f);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.globalAlpha=q;ctx.drawImage(frames[frame].img,0,0,canvas.width,canvas.height);ctx.globalAlpha=1;if(q<1){raf=requestAnimationFrame(fadeIn)}else{if(h>0)setTimeout(()=>{if(running)loop()},h);else loop()}}raf=requestAnimationFrame(fadeIn)}}
-raf=requestAnimationFrame(fadeOut)}
+async function loop(){if(!running||frames.length!==4)return;const current=frame,next=(frame+1)%4,f=Number(fade.value),h=Number(hold.value);
+await fadeImage(frames[current].img,1,0,f);if(!running)return;
+await wait(h);if(!running)return;
+frame=next;status.textContent='表示 '+String(frame+1).padStart(2,'0')+' / 04：'+frames[frame].name;
+await fadeImage(frames[frame].img,0,1,f);if(running)loop()}
 fileInput.addEventListener('change',async()=>{stopAnim();frames=[];thumbs.replaceChildren();const files=[...fileInput.files].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));if(files.length!==4){status.textContent='4枚選択してください（現在 '+files.length+' 枚）。';return}try{frames=await Promise.all(files.map(loadFile));frames.forEach((f,i)=>{const box=document.createElement('div');box.className='thumb';const im=document.createElement('img');im.src=f.img.src;im.alt='フレーム'+(i+1);box.append(im,document.createTextNode((i+1)+': '+f.name));thumbs.append(box)});frame=0;drawImage(frames[0].img);play.disabled=false;status.textContent='4枚読み込み完了。連番順にフェード切替します。'}catch(e){status.textContent=e.message;frames=[]}});
-play.addEventListener('click',async()=>{if(frames.length!==4)return;stopAnim();running=true;play.disabled=true;stop.disabled=false;play.textContent='⏸ 再生中';frame=0;canvas.width=frames[0].img.naturalWidth;canvas.height=frames[0].img.naturalHeight;ctx.clearRect(0,0,canvas.width,canvas.height);status.textContent='開始：黒画面から01へフェードイン';await fadeInFromBlack(frames[0].img,Number(fade.value));if(running){status.textContent='表示 01 / 04：'+frames[0].name;loop()}});
+play.addEventListener('click',async()=>{if(frames.length!==4)return;stopAnim();running=true;play.disabled=true;stop.disabled=false;play.textContent='⏸ 再生中';frame=0;canvas.width=frames[0].img.naturalWidth;canvas.height=frames[0].img.naturalHeight;ctx.clearRect(0,0,canvas.width,canvas.height);status.textContent='開始：黒から01へフェードイン';await fadeImage(frames[0].img,0,1,Number(fade.value));if(running){status.textContent='表示 01 / 04：'+frames[0].name;loop()}});
 stop.addEventListener('click',stopAnim);fade.addEventListener('input',()=>fadeVal.textContent=fade.value+'ms');hold.addEventListener('input',()=>holdVal.textContent=hold.value+'ms');
 </script></body></html>
