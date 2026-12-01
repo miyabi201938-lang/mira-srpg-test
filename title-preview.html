@@ -234,7 +234,7 @@ function startOpeningMv(){
   if(cutTimer)clearInterval(cutTimer);if(mvTimer)clearTimeout(mvTimer);
   audio.onended=null;audio.onerror=null;audio.pause();try{audio.currentTime=0;}catch(e){}
   mv.classList.add('fadeBlack');
-  setTimeout(()=>{mv.classList.remove('show','fadeBlack');img.removeAttribute('src');story.textContent='';story.style.display='';overlay.classList.add('show');openingMvActive=false;openWorldStory();},900);
+  setTimeout(()=>{mv.classList.remove('show','fadeBlack');img.removeAttribute('src');story.textContent='';story.style.display='';overlay.classList.add('show');openingMvActive=false;back.classList.add('show');openWorldStory();},900);
  };
  // 映像の終了条件は音源イベントに依存させず、2カット各8秒＝16秒で固定。
  // 音源が短い／読み込めない場合も、MV画面を最低16秒維持する。
