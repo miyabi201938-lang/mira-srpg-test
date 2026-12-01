@@ -20,7 +20,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install Pillow
-      - name: Build zoom-out reveal from existing frame 01
+      - name: Build zoom-out reveal with forward pan
         run: |
           python - <<'PY'
           from PIL import Image
@@ -39,13 +39,11 @@ jobs:
           frame_count = 48
           for i in range(frame_count):
               t = i / (frame_count - 1)
-              # Slow start, steady reveal, soft settle.
               ease = 0.5 - 0.5 * math.cos(math.pi * t)
               zoom = 2.35 - 1.35 * ease
 
-              # Begin low on the image (boots/ground), then reveal upward
-              # toward the center as the zoom gradually pulls back.
-              fx = 0.50 + 0.04 * ease
+              # Start low at the boots, reveal upward, and pan the scene right.
+              fx = 0.50 - 0.04 * ease
               fy = 0.84 - 0.34 * ease
 
               crop_w = W / zoom
@@ -64,7 +62,7 @@ jobs:
               output, save_all=True, append_images=pal_frames[1:],
               duration=120, loop=0, optimize=True, disposal=2
           )
-          print(f"Created zoom-out reveal GIF: {source} ({img.size}) -> {output}")
+          print(f"Created forward-pan GIF: {source} ({img.size}) -> {output}")
           PY
       - name: Commit GIF
         run: |
@@ -74,6 +72,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "GIF unchanged; no commit needed."
           else
-            git commit -m "Create marching zoom-out reveal test GIF"
+            git commit -m "Pan marching camera toward forward direction"
             git push
           fi
