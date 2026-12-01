@@ -48,9 +48,9 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090b;col
 #story{max-width:850px;font-family:"Yu Mincho",serif;font-size:clamp(18px,3vw,32px);line-height:2;white-space:pre-line;color:#e9dfcc;text-shadow:0 1px 7px #000;min-height:30vh}
 #next{margin-top:28px;padding:12px 28px;background:#18130c;border:1px solid #b98a3d;border-radius:5px;color:#f0d69a;font-size:16px;letter-spacing:.12em;display:none}
 #next.show{display:inline-block}
-#skipIntro{position:absolute;top:max(18px,env(safe-area-inset-top));right:18px;z-index:9999;padding:10px 16px;border:1px solid #b98a3d;background:rgba(12,10,8,.82);border-radius:4px;color:#e8c77c;font-size:14px;letter-spacing:.08em;display:none}
+#skipIntro{position:absolute;top:max(18px,env(safe-area-inset-top));right:18px;z-index:30;padding:10px 16px;border:1px solid #b98a3d;background:rgba(12,10,8,.82);border-radius:4px;color:#e8c77c;font-size:14px;letter-spacing:.08em;display:none}
 #skipIntro.show{display:block}\n#skipIntro.show{display:block}
-#back{position:absolute;top:max(14px,env(safe-area-inset-top));left:14px;border:1px solid #b88b4a;background:#15120e;color:#f1d8a5;padding:8px 13px;border-radius:4px;display:none}
+#back{position:absolute;top:max(14px,env(safe-area-inset-top));left:14px;z-index:30;border:1px solid #b88b4a;background:#15120e;color:#f1d8a5;padding:8px 13px;border-radius:4px;display:none}
 #back.show{display:block}
 #toast{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font:12px system-ui;color:#e4c78c;opacity:.7;pointer-events:none}
 #bgmToggle{position:fixed;z-index:20;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));padding:10px 14px;border:1px solid rgba(210,170,90,.75);border-radius:999px;background:rgba(15,13,10,.82);font:14px system-ui;letter-spacing:.04em;box-shadow:0 3px 12px #0008;touch-action:manipulation;transition:background .2s,color .2s,filter .2s,opacity .2s;position:fixed;overflow:hidden}
@@ -68,7 +68,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090b;col
 @media(max-height:480px) and (orientation:landscape){#logo{top:3%;width:85%;max-height:45%}#menu{top:50%;width:31%;gap:1%}}
 #conditionMock{width:min(94vw,520px);height:clamp(500px,66dvh,680px);margin:12px auto;padding:18px 16px 24px;border:3px double #c6a45e;border-radius:12px;background:linear-gradient(160deg,#243955,#101a2b);color:#f4e8c8;text-align:center;font-family:"Yu Mincho","Hiragino Mincho ProN",serif;box-shadow:inset 0 0 0 1px #ffffff14,0 3px 8px #0005;display:none;flex-direction:column;overflow:hidden;}#conditionMock h3{font-size:19px;color:#f0d99b;margin:5px 0 8px;}#conditionMock p{font-size:12px;line-height:1.6;margin:8px 0;}#conditionMock button{padding:9px 10px;margin:4px;border:1px solid #b9b6a1;border-radius:6px;background:#e4d2a6;color:#202020;font-weight:bold;font-size:12px;}#conditionMock .conditionDetails{text-align:left;margin:14px 8px;flex:1;}#conditionMock .intermission-start{width:90%;height:58px;min-height:58px;margin:10px auto 0;background:#d5bd83;font-size:15px;flex:none;}
 /* Opening MV test overlay */
-#openingMv{position:absolute;inset:0;z-index:9999;display:none;background:#000;overflow:hidden;align-items:center;justify-content:center}
+#openingMv{position:absolute;inset:0;z-index:10;display:none;background:#000;overflow:hidden;align-items:center;justify-content:center}
 #openingMv.show{display:flex}
 #openingMv img{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;filter:sepia(.72) saturate(.7) contrast(1.06);}
 #openingMv.fadeBlack{animation:openingMvBlack 900ms ease forwards}
