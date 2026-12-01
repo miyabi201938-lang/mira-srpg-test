@@ -191,20 +191,28 @@ const pencilSampleSrc="https://raw.githubusercontent.com/miyabi201938-lang/mira-
 let prologuePencilAudio=new Audio(pencilSampleSrc);
 prologuePencilAudio.preload="auto";
 prologuePencilAudio.loop=false;
+const pencilLoopStart=.5;
+const pencilLoopEnd=3.0; // 0.5秒カット後、2.5秒分を使用
+const pencilPlaybackRate=2.5/3; // 2.5秒の素材を3秒間に伸ばす
+prologuePencilAudio.addEventListener('timeupdate',()=>{
+ if(!prologuePencilAudio.paused&&prologuePencilAudio.currentTime>=pencilLoopEnd){
+  prologuePencilAudio.currentTime=pencilLoopStart;
+ }
+});
 function startProloguePencil(){
  if(!seOn)return;
  try{
   prologuePencilAudio.pause();
-  prologuePencilAudio.currentTime=0;
+  prologuePencilAudio.currentTime=pencilLoopStart;
   prologuePencilAudio.volume=.65;
-  prologuePencilAudio.playbackRate=.78;
+  prologuePencilAudio.playbackRate=pencilPlaybackRate;
   prologuePencilAudio.play().catch(err=>console.warn('[Pencil SE] 再生失敗',err));
  }catch(e){console.warn('[Pencil SE] 初期化失敗',e);}
 }
 function stopProloguePencil(reset=true){
  try{
   prologuePencilAudio.pause();
-  if(reset)prologuePencilAudio.currentTime=0;
+  if(reset)prologuePencilAudio.currentTime=pencilLoopStart;
  }catch(e){}
 }
 let pencilResumeAfterPunctuation=false;
