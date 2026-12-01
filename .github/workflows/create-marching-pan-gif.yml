@@ -39,13 +39,15 @@ jobs:
           frame_count = 48
           for i in range(frame_count):
               t = i / (frame_count - 1)
-              ease = 0.5 - 0.5 * math.cos(math.pi * t)
 
-              # Zoom from boots to the original full view.
+              # Ease-out expansion: start very slowly, then accelerate
+              # gradually as the field of view widens.
+              ease = t * t * t
+
               zoom = 2.35 - 1.35 * ease
 
-              # Camera center moves only rightward from a left-side boot
-              # close-up to the exact image center. No leftward reversal.
+              # Monotonic camera-center travel from left boot close-up
+              # to exact center; smooth progressive acceleration.
               fx = 0.32 + 0.18 * ease
               fy = 0.84 - 0.34 * ease
 
