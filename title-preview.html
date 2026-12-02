@@ -484,25 +484,19 @@ function startOpeningMv(){
  const startMvAudio=async()=>{
   if(!bgmOn){audio.muted=true;audio.pause();return;}
   // 足元画像が先に読み込まれても、タップ時に開始した再生許可のPromise完了を待つ。
-  // Promise完了前に別のplay()を呼ぶと、iPhone Safariでは操作外再生として拒否されることがある。
   if(openingMvAudioPrimePromise){
    try{await openingMvAudioPrimePromise;}catch(err){console.warn('[Opening MV] 事前再生の許可取得に失敗:',err);}
   }
   if(finished||!bgmOn)return;
   try{audio.currentTime=0;}catch(e){}
-  audio.volume=0;
+  // iPhoneで「再生中だが音量0のまま」残る状態を避けるため、
+  // 足元カットが表示された時点でミュート解除と音量設定を同時に確定する。
   audio.muted=false;
+  audio.volume=.82;
   if(audio.paused){
-   try{await audio.play();}catch(err){console.warn('[Opening MV] 足元表示時の音声再生失敗:',err);return;}
+   try{await audio.play();}catch(err){console.warn('[Opening MV] 足元表示時の音声再生失敗:',err);}
   }
-  const fadeStarted=performance.now();
-  const fadeOpeningAudio=now=>{
-   if(finished||!bgmOn)return;
-   const progress=Math.min(1,(now-fadeStarted)/1200);
-   audio.volume=.82*progress;
-   if(progress<1)requestAnimationFrame(fadeOpeningAudio);
-  };
-  requestAnimationFrame(fadeOpeningAudio);
+  console.info('[Opening MV] 足元カットでBGM開始状態を設定', {paused:audio.paused, muted:audio.muted, volume:audio.volume, currentTime:audio.currentTime});
  };
 }
 function openWorldStory(){
