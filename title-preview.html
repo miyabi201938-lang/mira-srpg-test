@@ -332,7 +332,7 @@ function startOpeningMv(){
  // 元GIFは47フレーム・8.64秒、最終フレームは3秒保持。
  // 最終フレーム開始（5.64秒）から0.5秒後に0.9秒フェードし、②へ。
  // 画像の読み込み完了後に各タイマーを開始し、通信遅延で演出が先走らないようにする。
- // ②は読み込み完了から8.46秒表示。各GIFはループ拡張なし（1回再生）。
+ // ②は読み込み完了から8.46秒表示。①はループ拡張なしで一度だけ再生し、②は既存GIFのループアニメを表示時間内だけ再生する。
  audio.onended=()=>{console.info('[Opening MV] 音源終了。映像は設定尺終了まで継続。');};
  audio.onerror=()=>console.warn('[Opening MV] 音源読み込み失敗。映像のみ続行。');
  story.textContent='';story.style.display='none';overlay.classList.add('show');
