@@ -181,3 +181,13 @@ A tile is not final until the opaque 560×440 image, game CSS hex display, 5×5 
 - 保存用ファイル：`shallow_forest_master_latest_560x440.png`。確認用：`shallow_forest_master_latest_white_preview.png`。画像はチャット納品。GitHubへのPNGバイナリ登録は未実施。
 - 保存用画像のサイズ・モードは確認済み（560×440px、RGB）。5×5敷き詰めQAは今回は未実施。ユーザーによる単独画像確認前のため正式採用ではなく、マスター形式の確認候補。
 - 過去ログにある透明マスク方式は旧履歴として保持し、現行制作には適用しない。現行ルールの優先順位はhex-master.mdとforest/README.mdに追記済み。
+
+
+## 2026-12-02：浅い森・正規寸法マスター形式を作成
+- 制作前に main ブランチの hex-master.md / forest README / forest progress / HEX_DRAWING_WORKFLOW / HEX_TERRAIN_MASTER / style.css / game.js を再確認。
+- 正規仕様：560×440px、RGB全画素不透明、頂点(140,0),(420,0),(560,220),(420,440),(140,440),(0,220)、CSS clip-path、配置 pitch x=420px・y=440px・奇数列220px下。
+- 保存用画像：`shallow_forest_master_560x440.png`。560×440px、RGB、不透明を検査済み。四隅も地面テクスチャ。正規ヘックス内に樹木・岩・花などを配置し、地面は全画素に存在。
+- 付属QA画像：`shallow_forest_white_preview.png`（正規ヘックス形状の視認用）、`shallow_forest_5x5_repeat.png`（線なし5×5）、`shallow_forest_5x5_boundary_QA.png`（境界線表示）。
+- 5×5は game.js の position(x,y) と style.css の正規形状に従い配置。中央の内部検査領域で未被覆ピクセル0を確認。隙間は確認されなかった。単一タイル複製のため反復模様は明瞭で、自然な連続地形としての反復品質は別途評価が必要。
+- 画像バイナリはチャット納品ファイルとして作成。GitHubへのPNGバイナリ登録は未実施。テキスト進捗のみ本記録に更新。
+- 状態：保存用マスター形式の納品物。ユーザーの最終承認および反復感の評価前であり、正式採用済みとは記載しない。
