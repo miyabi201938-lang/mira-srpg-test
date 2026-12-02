@@ -42,8 +42,8 @@ for pos, current in enumerate(sequence):
             durations.append(FADE_MS // FADE_STEPS)
 
 # GIF用に共通パレットを作成し、フレーム間の色ぶれを抑える。
-sample = Image.new("RGB", (size[0], size[1] * len(timeline)))
-for i, frame in enumerate(timeline):
+sample = Image.new("RGB", (size[0], size[1] * len(source)))
+for i, frame in enumerate(source.values()):
     sample.paste(frame, (0, i * size[1]))
 palette = sample.quantize(colors=256, method=Image.Quantize.MEDIANCUT)
 palette_image = Image.new("P", (1, 1))
