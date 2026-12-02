@@ -15,3 +15,12 @@
 
 ## 整理
 誤配置の `sword-clash-test.html`、`sword-clash/fade-test.html`、`斬り合い/README.md` を削除。素材は `opening-mv/02_sword_clash/` に集約。
+
+
+## 2026-12-02 追加確認：終端付きシーケンス案
+- ユーザー確認済みの順序：01→02→03→01→02→03→01→02→03→04。
+- 各カット600ms、切替フェード100ms（既存採用基準を引き継ぐ）。最終04は500ms保持後にフェードアウト。
+- 原画4枚と従来のループGIFは変更しない。新規出力先は `valdia_sword_clash_sequence_test.gif`。
+- `tools/build_sword_clash_sequence.py` と `.github/workflows/build-sword-clash-sequence.yml` をtestブランチに追加。
+- **未完了：** Actions実行状況を取得できず、出力GIFはまだGitHub上で確認できていない。GIF生成・再生確認・title-preview接続は未実施。
+- 個別ズーム演出は未承認・未実装。
