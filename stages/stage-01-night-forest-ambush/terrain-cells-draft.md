@@ -1,6 +1,6 @@
 # 第1章 ローデンの亡霊 — 22×16地形セル分類・第1次案
 
-更新：2026-12-02
+更新：2026-12-02（中心点ラベル転記を再同期）
 状態：画像中心点による仮分類。位置合わせ・セル境界レビュー前のため未確定。
 
 ## 凡例
@@ -12,11 +12,11 @@
 - P：獣道、S：浅瀬、D：深い森（まだ個別確定していない）
 
 ## 22列×16行 仮分類表
-列は左から01〜22、行は上から01〜16。各文字が1セル。
+列は左から01〜22、行は上から01〜16。各文字が1セル。CSV抽出結果と同期済み。
 
 ```
 01 FFFFFFFFFFFFFFFFFFFFFW
-02 FFFFFFFFFFFFFFRFRFFWF
+02 FFFFFFFFFFFFFFFFRFRFFWF
 03 FFFFFFFFFFFFFFFRRRWWFF
 04 FFFFFFFFFFFFFFFWRRRWFF
 05 FFFFFFFFFFFFFFFRWRWWFF
