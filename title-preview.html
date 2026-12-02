@@ -75,11 +75,12 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090b;col
 #openingMvFaceReveal{position:absolute;inset:0;overflow:hidden;clip-path:inset(0);z-index:1}
 #openingMv img{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;object-position:center;transform-origin:0 0;opacity:0;transition:opacity 100ms linear;filter:sepia(.72) saturate(.7) contrast(1.06);}
 #openingMvImageNext{z-index:2}
-#openingMvPageEdge{position:absolute;z-index:3;left:-3%;top:100%;width:106%;height:13%;pointer-events:none;opacity:0;border-radius:50% 50% 0 0 / 22% 22% 0 0;background:linear-gradient(180deg,rgba(244,228,194,.94) 0%,rgba(220,199,160,.82) 12%,rgba(92,68,43,.58) 32%,rgba(12,9,7,0) 100%);border-top:1px solid rgba(255,244,218,.9);filter:drop-shadow(0 -7px 9px rgba(0,0,0,.65))}
-#openingMv.pageLift #openingMvFaceReveal{animation:openingFaceUnfold 1200ms cubic-bezier(.22,.61,.36,1) both}
-#openingMv.pageLift #openingMvPageEdge{animation:openingPaperEdge 1200ms cubic-bezier(.22,.61,.36,1) both}
-@keyframes openingFaceUnfold{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
-@keyframes openingPaperEdge{0%{top:100%;opacity:0}8%{opacity:.96}82%{opacity:.96}100%{top:-13%;opacity:0}}
+#openingMvBlackCurtain{position:absolute;inset:0;z-index:4;background:#000;pointer-events:none;clip-path:inset(0)}
+#openingMvPageEdge{position:absolute;z-index:5;left:-2%;top:100%;width:104%;height:10%;pointer-events:none;opacity:0;border-radius:50% 50% 0 0 / 35% 35% 0 0;background:linear-gradient(180deg,rgba(0,0,0,1) 0%,rgba(8,7,6,.98) 35%,rgba(18,14,11,.78) 58%,rgba(0,0,0,0) 100%);border-top:1px solid rgba(90,78,66,.55);filter:drop-shadow(0 -8px 12px rgba(0,0,0,.9))}
+#openingMv.pageLift #openingMvBlackCurtain{animation:openingBlackUnfold 1250ms cubic-bezier(.22,.61,.36,1) both}
+#openingMv.pageLift #openingMvPageEdge{animation:openingBlackEdge 1250ms cubic-bezier(.22,.61,.36,1) both}
+@keyframes openingBlackUnfold{from{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}to{clip-path:polygon(0 0,100% 0,100% 0,0 0)}}
+@keyframes openingBlackEdge{0%{top:100%;opacity:0}8%{opacity:1}84%{opacity:1}100%{top:-10%;opacity:0}}
 #openingMv.fadeBlack{animation:openingMvBlack 900ms ease forwards}
 @keyframes openingMvBlack{to{opacity:0}}
 
@@ -112,7 +113,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090b;col
 <div id="toast">タイトル画面操作テスト（画像素材はGitHubマスターを使用）</div>
 </div>
 
-<div id="openingMv" aria-hidden="true"><div id="openingMvFaceReveal"><img id="openingMvImage" alt="" src=""></div><img id="openingMvImageNext" alt="" src=""><div id="openingMvPageEdge"></div></div>
+<div id="openingMv" aria-hidden="true"><div id="openingMvFaceReveal"><img id="openingMvImage" alt="" src=""></div><img id="openingMvImageNext" alt="" src=""><div id="openingMvBlackCurtain"></div><div id="openingMvPageEdge"></div></div>
 <audio id="openingMvAudio" preload="auto" src="https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-test/test/music/%E9%89%84%E3%81%A8%E7%81%B0%20-%20Chant%20Take%202.mp3"></audio>
 <script>
 let audioCtx;
@@ -320,9 +321,9 @@ function fadeOutPrologueAndOpenStory(){
 }
 function startOpeningMv(){
  if(openingMvActive)return; openingMvActive=true; back.classList.add('show');skipIntro.classList.add('show');next.classList.remove('show');
- const mv=document.getElementById('openingMv'),img=document.getElementById('openingMvImage'),imgNext=document.getElementById('openingMvImageNext'),audio=document.getElementById('openingMvAudio'),faceReveal=document.getElementById('openingMvFaceReveal'),pageEdge=document.getElementById('openingMvPageEdge');
+ const mv=document.getElementById('openingMv'),img=document.getElementById('openingMvImage'),imgNext=document.getElementById('openingMvImageNext'),audio=document.getElementById('openingMvAudio'),faceReveal=document.getElementById('openingMvFaceReveal'),blackCurtain=document.getElementById('openingMvBlackCurtain'),pageEdge=document.getElementById('openingMvPageEdge');
  activeBgmTrack=audio;
- if(!mv||!img||!imgNext||!audio||!faceReveal||!pageEdge){console.error('[Opening MV] 必須要素が見つかりません',{mv:!!mv,img:!!img,imgNext:!!imgNext,audio:!!audio,faceReveal:!!faceReveal,pageEdge:!!pageEdge});return;}
+ if(!mv||!img||!imgNext||!audio||!faceReveal||!blackCurtain||!pageEdge){console.error('[Opening MV] 必須要素が見つかりません',{mv:!!mv,img:!!img,imgNext:!!imgNext,audio:!!audio,faceReveal:!!faceReveal,blackCurtain:!!blackCurtain,pageEdge:!!pageEdge});return;}
  const marchingUrl="https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-test/test/opening-mv/01_marching/valdia_march_pan_test.gif";
  const footHoldUrl="https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-test/test/opening-mv/01_marching/valdia_march_foot_hold.gif";
  const frameUrls=[1,2,3,4].map(n=>"https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-test/test/opening-mv/02_sword_clash/valdia_sword_clash_frame_"+String(n).padStart(2,'0')+".png");
@@ -333,7 +334,7 @@ function startOpeningMv(){
   if(cutTimer)clearTimeout(cutTimer);if(mvTimer)clearTimeout(mvTimer);if(fadeTimer)clearTimeout(fadeTimer);
   audio.onended=null;audio.onerror=null;audio.pause();try{audio.currentTime=0;}catch(e){}
   mv.classList.add('fadeBlack');
-  setTimeout(()=>{mv.classList.remove('show','fadeBlack','pageLift');faceReveal.style.clipPath='inset(0)';pageEdge.style.opacity='0';img.removeAttribute('src');imgNext.removeAttribute('src');img.style.opacity='0';imgNext.style.opacity='0';story.textContent='';story.style.display='';overlay.classList.add('show');openingMvActive=false;back.classList.add('show');openWorldStory();},900);
+  setTimeout(()=>{mv.classList.remove('show','fadeBlack','pageLift');faceReveal.style.clipPath='inset(0)';blackCurtain.style.clipPath='inset(0)';pageEdge.style.opacity='0';img.removeAttribute('src');imgNext.removeAttribute('src');img.style.opacity='0';imgNext.style.opacity='0';story.textContent='';story.style.display='';overlay.classList.add('show');openingMvActive=false;back.classList.add('show');openWorldStory();},900);
  };
  const loadCut=(src,onReady)=>{
   img.onload=()=>{img.onload=null;if(!finished)onReady();};
@@ -358,18 +359,18 @@ function startOpeningMv(){
   try{
    await Promise.all(frameUrls.map(preload));
    if(finished)return;
-   const zoom=2.9;
+   const zoom=3.7;
    img.style.transition='none';img.style.transform=cameraTransform(33.8,26.0,zoom);img.style.opacity='1';
    imgNext.style.transition='none';imgNext.style.transform='none';imgNext.style.opacity='0';
    currentImage=img;
    // 左兵士の顔アップを下端から紙がめくれるように見せる。
-   faceReveal.style.clipPath='inset(100% 0 0 0)';
+   faceReveal.style.clipPath='inset(0)';blackCurtain.style.clipPath='inset(0)';
    mv.classList.remove('pageLift');
    void mv.offsetWidth;
    mv.classList.add('pageLift');
-   await wait(1250);if(finished)return;
+   await wait(1300);if(finished)return;
    mv.classList.remove('pageLift');
-   faceReveal.style.clipPath='inset(0)';
+   blackCurtain.style.clipPath='inset(100% 0 0 0)';
    pageEdge.style.opacity='0';
    img.style.transition='transform 950ms cubic-bezier(.22,.61,.36,1)';
    requestAnimationFrame(()=>{if(!finished)img.style.transform=cameraTransform(71.3,28.6,zoom);});
@@ -422,7 +423,7 @@ function startOpeningMv(){
       loadCut(frameUrls[0],()=>{
        // 黒画面のうちに左兵士の顔へカメラを合わせ、全景を表示せずに開始する。
        img.style.transition='none';
-       img.style.transform=cameraTransform(33.8,26.0,2.9);
+       img.style.transform=cameraTransform(33.8,26.0,3.7);
        mv.classList.remove('fadeBlack');
        playSwordClashIntro();
       });
