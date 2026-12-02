@@ -284,6 +284,8 @@ function fadeOutPrologueAndOpenStory(){
  if(openingAudio){
   openingAudio.pause();
   try{openingAudio.currentTime=0;}catch(e){}
+  // iPhone Safariではvolume=0が反映されない場合があるため、mutedで再生許可だけ確保する。
+  openingAudio.muted=true;
   openingAudio.volume=0;
   if(bgmOn){
    try{
@@ -418,7 +420,11 @@ function startOpeningMv(){
  story.textContent='';story.style.display='none';overlay.classList.add('show');
  img.style.transition='none';img.style.transform='none';img.style.opacity='1';
  imgNext.style.transition='none';imgNext.style.transform='none';imgNext.style.opacity='0';
- mv.classList.remove('fadeBlack');mv.classList.add('show');
+ // 前回再生の状態を残さない。進軍カットは最初から見える状態で開始する。
+ blackCurtain.style.animation='none';
+ blackCurtain.style.clipPath='inset(100% 0 0 0)';
+ pageEdge.style.animation='none';pageEdge.style.top='100%';pageEdge.style.opacity='0';
+ mv.classList.remove('fadeBlack','pageLift');mv.classList.add('show');
  // ①足元を500ms静止→進軍GIFを一度だけ再生。最終部で0.9秒フェードして②へ。
  loadCut(footHoldUrl,()=>{
   cutTimer=setTimeout(()=>{
@@ -445,11 +451,14 @@ function startOpeningMv(){
  openingMvAbort=()=>{if(finished)return;finished=true;openingMvFinish=null;openingMvAbort=null;if(cutTimer)clearTimeout(cutTimer);if(mvTimer)clearTimeout(mvTimer);if(fadeTimer)clearTimeout(fadeTimer);audio.onended=null;audio.onerror=null;audio.pause();try{audio.currentTime=0;}catch(e){}mv.classList.remove('show','fadeBlack','pageLift');faceReveal.style.clipPath='inset(0)';pageEdge.style.opacity='0';img.removeAttribute('src');imgNext.removeAttribute('src');img.style.opacity='0';imgNext.style.opacity='0';openingMvActive=false;prologueReady=false;clearIntroTimers();overlay.classList.remove('show');story.className='';story.textContent='';story.style.display='';document.getElementById('stage').classList.remove('titleFade');back.classList.remove('show');skipIntro.classList.remove('show');menuTransitionBusy=false;activeBgmTrack=titleBgm;if(bgmOn){titleBgm.volume=.65;titleBgm.play().catch(()=>{});}document.querySelectorAll('.menuBtn').forEach(b=>{b.classList.remove('selected','menuFlash');b.disabled=false;});};
  // 序文タップ時に許可を得た音声をMV開始位置へ戻す。遅延タイマー内で新規play()しない。
  audio.currentTime=0;audio.volume=0;
+ // 事前再生はmutedで行い、MVの画面表示開始時にだけ音を出す。
+ audio.muted=!bgmOn;
  if(bgmOn){
   if(audio.paused)audio.play().catch(err=>console.warn('[Opening MV] 音声再生失敗。映像のみ続行:',err));
   const fadeStarted=performance.now();
   const fadeOpeningAudio=now=>{
    if(finished||!bgmOn)return;
+   audio.muted=false;
    const progress=Math.min(1,(now-fadeStarted)/1200);
    audio.volume=.82*progress;
    if(progress<1)requestAnimationFrame(fadeOpeningAudio);
