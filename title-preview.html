@@ -339,9 +339,22 @@ function startOpeningMv(){
   setTimeout(()=>{mv.classList.remove('show','fadeBlack','pageLift');faceReveal.style.clipPath='inset(0)';blackCurtain.style.clipPath='inset(0)';pageEdge.style.opacity='0';img.removeAttribute('src');imgNext.removeAttribute('src');img.style.opacity='0';imgNext.style.opacity='0';story.textContent='';story.style.display='';overlay.classList.add('show');openingMvActive=false;back.classList.add('show');openWorldStory();},900);
  };
  const loadCut=(src,onReady)=>{
-  img.onload=()=>{img.onload=null;if(!finished)onReady();};
-  img.onerror=()=>{img.onload=null;console.error('[Opening MV] 画像読み込み失敗:',src);if(!finished)finish();};
+  let settled=false;
+  const timeout=setTimeout(()=>{
+   if(settled)return;settled=true;img.onload=null;img.onerror=null;
+   console.error('[Opening MV] 画像読み込みタイムアウト:',src);
+   if(!finished)finish();
+  },10000);
+  img.onload=()=>{
+   if(settled)return;settled=true;clearTimeout(timeout);img.onload=null;img.onerror=null;
+   if(!finished){img.style.opacity='1';onReady();}
+  };
+  img.onerror=()=>{
+   if(settled)return;settled=true;clearTimeout(timeout);img.onload=null;img.onerror=null;
+   console.error('[Opening MV] 画像読み込み失敗:',src);if(!finished)finish();
+  };
   img.src=src;
+  if(img.complete&&img.naturalWidth>0){img.onload();}
  };
  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
  const preload=url=>new Promise((resolve,reject)=>{
@@ -427,6 +440,8 @@ function startOpeningMv(){
  mv.classList.remove('fadeBlack','pageLift');mv.classList.add('show');
  // ①足元を500ms静止→進軍GIFを一度だけ再生。最終部で0.9秒フェードして②へ。
  loadCut(footHoldUrl,()=>{
+  // 足元の静止画が表示できたことを確認してからBGMを始める。
+  startMvAudio();
   cutTimer=setTimeout(()=>{
    loadCut(marchingUrl,()=>{
     cutTimer=setTimeout(()=>{
@@ -449,12 +464,11 @@ function startOpeningMv(){
  });
  openingMvFinish=finish;
  openingMvAbort=()=>{if(finished)return;finished=true;openingMvFinish=null;openingMvAbort=null;if(cutTimer)clearTimeout(cutTimer);if(mvTimer)clearTimeout(mvTimer);if(fadeTimer)clearTimeout(fadeTimer);audio.onended=null;audio.onerror=null;audio.pause();try{audio.currentTime=0;}catch(e){}mv.classList.remove('show','fadeBlack','pageLift');faceReveal.style.clipPath='inset(0)';pageEdge.style.opacity='0';img.removeAttribute('src');imgNext.removeAttribute('src');img.style.opacity='0';imgNext.style.opacity='0';openingMvActive=false;prologueReady=false;clearIntroTimers();overlay.classList.remove('show');story.className='';story.textContent='';story.style.display='';document.getElementById('stage').classList.remove('titleFade');back.classList.remove('show');skipIntro.classList.remove('show');menuTransitionBusy=false;activeBgmTrack=titleBgm;if(bgmOn){titleBgm.volume=.65;titleBgm.play().catch(()=>{});}document.querySelectorAll('.menuBtn').forEach(b=>{b.classList.remove('selected','menuFlash');b.disabled=false;});};
- // 序文タップ時に許可を得た音声をMV開始位置へ戻す。遅延タイマー内で新規play()しない。
- audio.currentTime=0;audio.volume=0;
- // 事前再生はmutedで行い、MVの画面表示開始時にだけ音を出す。
- audio.muted=!bgmOn;
- if(bgmOn){
-  if(audio.paused)audio.play().catch(err=>console.warn('[Opening MV] 音声再生失敗。映像のみ続行:',err));
+ // 音声は最初の映像フレームが実際に読み込まれた後に開始する。
+ const startMvAudio=()=>{
+  audio.currentTime=0;audio.volume=0;audio.muted=!bgmOn;
+  if(!bgmOn){audio.pause();return;}
+  if(audio.paused)audio.play().catch(err=>console.warn('[Opening MV] 音声再生失敗:',err));
   const fadeStarted=performance.now();
   const fadeOpeningAudio=now=>{
    if(finished||!bgmOn)return;
@@ -464,7 +478,7 @@ function startOpeningMv(){
    if(progress<1)requestAnimationFrame(fadeOpeningAudio);
   };
   requestAnimationFrame(fadeOpeningAudio);
- }else{audio.pause();try{audio.currentTime=0;}catch(e){}}
+ };
 }
 function openWorldStory(){
  worldStoryActive=true;
