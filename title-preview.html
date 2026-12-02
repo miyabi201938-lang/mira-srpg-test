@@ -299,8 +299,8 @@ function fadeOutPrologueAndOpenStory(){
  if(openingAudio){
   openingAudio.pause();
   try{openingAudio.currentTime=0;}catch(e){}
-  // iPhone Safariではvolume=0が反映されない場合があるため、mutedで再生許可だけ確保する。
-  openingAudio.muted=true;
+  // 以前に動作していた方式：タップ中に音量0で先行再生し、MV表示時に音量を上げる。
+  openingAudio.muted=false;
   openingAudio.volume=0;
   if(bgmOn){
    try{
@@ -481,13 +481,15 @@ function startOpeningMv(){
  openingMvAbort=()=>{if(finished)return;finished=true;openingMvFinish=null;openingMvAbort=null;if(cutTimer)clearTimeout(cutTimer);if(mvTimer)clearTimeout(mvTimer);if(fadeTimer)clearTimeout(fadeTimer);audio.onended=null;audio.onerror=null;audio.pause();try{audio.currentTime=0;}catch(e){}mv.classList.remove('show','fadeBlack','pageLift');faceReveal.style.clipPath='inset(0)';pageEdge.style.opacity='0';img.removeAttribute('src');imgNext.removeAttribute('src');img.style.opacity='0';imgNext.style.opacity='0';openingMvActive=false;prologueReady=false;clearIntroTimers();overlay.classList.remove('show');story.className='';story.textContent='';story.style.display='';document.getElementById('stage').classList.remove('titleFade');back.classList.remove('show');skipIntro.classList.remove('show');menuTransitionBusy=false;activeBgmTrack=titleBgm;if(bgmOn){titleBgm.volume=.65;titleBgm.play().catch(()=>{});}document.querySelectorAll('.menuBtn').forEach(b=>{b.classList.remove('selected','menuFlash');b.disabled=false;});};
  // 音声は最初の映像フレームが実際に読み込まれた後に開始する。
  const startMvAudio=()=>{
-  audio.currentTime=0;audio.volume=0;audio.muted=!bgmOn;
+  audio.currentTime=0;
+  audio.volume=0;
+  audio.muted=false;
   if(!bgmOn){audio.pause();return;}
+  // タップ中の先行再生を維持。失敗して停止していた場合だけ再生を試みる。
   if(audio.paused)audio.play().catch(err=>console.warn('[Opening MV] 音声再生失敗:',err));
   const fadeStarted=performance.now();
   const fadeOpeningAudio=now=>{
    if(finished||!bgmOn)return;
-   audio.muted=false;
    const progress=Math.min(1,(now-fadeStarted)/1200);
    audio.volume=.82*progress;
    if(progress<1)requestAnimationFrame(fadeOpeningAudio);
