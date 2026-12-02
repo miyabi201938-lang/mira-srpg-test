@@ -1252,3 +1252,14 @@ undefined
 - ①の最後の一枚絵を0.5秒見せた後、0.9秒フェードアウトして②へ切替。②は8.46秒表示し、MV全体の既存16秒構成を維持。
 - 変更対象：`title-preview.html`、`opening-mv/01_marching/valdia_march_foot_hold.gif`、同フォルダREADME、DEVELOPMENT_PROGRESS.md。
 - GIFの抽出フレーム寸法・HTMLの切替順序・タイマー・JavaScript構文を確認。ブラウザ／実機再生は別途確認が必要。
+
+
+## 2026-12-02 MV①の停止・終端フェードの実測確認と読み込み待ち修正
+- 作業先：`miyabi201938-lang/mira-srpg-test` の `test` ブランチのみ。
+- `opening-mv/01_marching/valdia_march_pan_test.gif` をバイナリ解析：640×360px、47フレーム、総尺8,640ms。最終フレームは3,000ms保持。Netscapeループ拡張なし（1回再生）。
+- `valdia_march_foot_hold.gif`：640×360px、1フレーム、500ms、ループ拡張なし。
+- `title-preview.html` の①再生処理を修正。各GIFの読み込み完了後にタイマーを開始するため、ネットワーク遅延で停止／フェード／切替が先行しない。
+- 演出：足元ズーム500ms静止→進軍GIF再生→最終フレーム開始から500ms後（GIF開始から6,140ms）に0.9秒フェード→②を読み込み→②の読み込み完了から8,460ms表示→MV終了。
+- 原画GIF2点は変更・上書きなし。変更は `title-preview.html` のみ。
+- コミット：`686d5294106746ca08238033c5105d85adee2689`。
+- 未確認：ブラウザ／iPhone実機での見た目・再生同期。GitHubコードとGIFバイナリの構造・尺は確認済み。
