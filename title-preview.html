@@ -354,7 +354,7 @@ function startOpeningMv(){
    console.error('[Opening MV] 画像読み込み失敗:',src);if(!finished)finish();
   };
   img.src=src;
-  if(img.complete&&img.naturalWidth>0){img.onload();}
+  if(img.complete&&img.naturalWidth>0){queueMicrotask(()=>{if(img.onload)img.onload();});}
  };
  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
  const preload=url=>new Promise((resolve,reject)=>{
