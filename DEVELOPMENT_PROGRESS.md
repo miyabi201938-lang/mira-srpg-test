@@ -1244,3 +1244,11 @@ undefined
 - 対象はテスト版 `title-preview.html` のみ。公開版には変更なし。
 - GitHub testブランチの更新コミット：`daaac1ab9d027c1febdb49a2882f9cc816532fb5`、続く対象曲保持修正：`8e49911d91a3d46557a1e47fc6445c75a5660685`。
 - コード再取得とJavaScript構文解析は確認済み。iPhone実機Safariでの音声再生・フェードインはユーザー確認待ち。
+
+## 2026-12-02 MV①進軍映像：足元ズーム停止・終端停止・②へのフェード接続
+- 作業対象：`mira-srpg-test` / `test` のみ。本番版は変更しない。
+- 元GIF `opening-mv/01_marching/valdia_march_pan_test.gif` は保持。冒頭フレームだけを抽出した静止GIF `valdia_march_foot_hold.gif` を追加し、500ms表示してから元GIFを再生する。これにより足元ズームを追加0.5秒保持し、その後パンへ進む。
+- 元GIFは640×360px・47フレーム。各フレームの遅延値を解析し、ループ拡張がない一回再生形式であることを確認。元GIFの最終フレームは3000ms保持のため、最終フレーム開始から500ms後にフェード開始するタイマーを設定。
+- ①の最後の一枚絵を0.5秒見せた後、0.9秒フェードアウトして②へ切替。②は8.46秒表示し、MV全体の既存16秒構成を維持。
+- 変更対象：`title-preview.html`、`opening-mv/01_marching/valdia_march_foot_hold.gif`、同フォルダREADME、DEVELOPMENT_PROGRESS.md。
+- GIFの抽出フレーム寸法・HTMLの切替順序・タイマー・JavaScript構文を確認。ブラウザ／実機再生は別途確認が必要。

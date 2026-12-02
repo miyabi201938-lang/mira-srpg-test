@@ -320,27 +320,37 @@ function startOpeningMv(){
   "https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-test/test/opening-mv/01_marching/valdia_march_pan_test.gif",
   "https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-test/test/opening-mv/02_sword_clash/valdia_sword_clash_test_fade.gif"
  ];
- let cutIndex=0,cutTimer=null,mvTimer=null,finished=false;
+ let cutIndex=0,cutTimer=null,mvTimer=null,fadeTimer=null,finished=false;
  const finish=()=>{
   if(finished)return;finished=true;openingMvFinish=null;openingMvAbort=null;
-  if(cutTimer)clearInterval(cutTimer);if(mvTimer)clearTimeout(mvTimer);
+  if(cutTimer)clearTimeout(cutTimer);if(mvTimer)clearTimeout(mvTimer);if(fadeTimer)clearTimeout(fadeTimer);
   audio.onended=null;audio.onerror=null;audio.pause();try{audio.currentTime=0;}catch(e){}
   mv.classList.add('fadeBlack');
   setTimeout(()=>{mv.classList.remove('show','fadeBlack');img.removeAttribute('src');story.textContent='';story.style.display='';overlay.classList.add('show');openingMvActive=false;back.classList.add('show');openWorldStory();},900);
  };
- // 映像の終了条件は音源イベントに依存させず、2カット各8秒＝16秒で固定。
- // 音源が短い／読み込めない場合も、MV画面を最低16秒維持する。
- audio.onended=()=>{console.info('[Opening MV] 音源終了。映像は固定尺終了まで継続。');};
+ // ①は足元の冒頭一枚を0.5秒静止表示してから元GIFを一度だけ再生。
+ // 最終一枚絵が現れて0.5秒後に0.9秒フェードアウトし、②へ切り替える。
+ // ②は8.46秒表示し、MV全体の尺は従来どおり16秒。
+ audio.onended=()=>{console.info('[Opening MV] 音源終了。映像は設定尺終了まで継続。');};
  audio.onerror=()=>console.warn('[Opening MV] 音源読み込み失敗。映像のみ続行。');
- // 序文レイヤーを完全に空にし、MV中に下から文字が漏れないよう黒いオーバーレイを維持
  story.textContent='';story.style.display='none';overlay.classList.add('show');
  mv.classList.remove('fadeBlack');mv.classList.add('show');
  img.onerror=()=>console.error('[Opening MV] GIF読み込み失敗:',img.src);
- img.src=cuts[cutIndex];
- cutTimer=setInterval(()=>{cutIndex=(cutIndex+1)%cuts.length;img.src=cuts[cutIndex];},8000);
- mvTimer=setTimeout(finish,16000);
+ img.src="https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-test/test/opening-mv/01_marching/valdia_march_foot_hold.gif";
+ cutTimer=setTimeout(()=>{
+  img.src=cuts[0];
+  cutTimer=setTimeout(()=>{
+   mv.classList.add('fadeBlack');
+   fadeTimer=setTimeout(()=>{
+    if(finished)return;
+    mv.classList.remove('fadeBlack');
+    cutIndex=1;img.src=cuts[cutIndex];
+    mvTimer=setTimeout(finish,8460);
+   },900);
+  },6140);
+ },500);
  openingMvFinish=finish;
- openingMvAbort=()=>{if(finished)return;finished=true;openingMvFinish=null;openingMvAbort=null;if(cutTimer)clearInterval(cutTimer);if(mvTimer)clearTimeout(mvTimer);audio.onended=null;audio.onerror=null;audio.pause();try{audio.currentTime=0;}catch(e){}mv.classList.remove('show','fadeBlack');img.removeAttribute('src');openingMvActive=false;prologueReady=false;clearIntroTimers();overlay.classList.remove('show');story.className='';story.textContent='';story.style.display='';document.getElementById('stage').classList.remove('titleFade');back.classList.remove('show');skipIntro.classList.remove('show');menuTransitionBusy=false;activeBgmTrack=titleBgm;if(bgmOn){titleBgm.volume=.65;titleBgm.play().catch(()=>{});}document.querySelectorAll('.menuBtn').forEach(b=>{b.classList.remove('selected','menuFlash');b.disabled=false;});};
+ openingMvAbort=()=>{if(finished)return;finished=true;openingMvFinish=null;openingMvAbort=null;if(cutTimer)clearTimeout(cutTimer);if(mvTimer)clearTimeout(mvTimer);if(fadeTimer)clearTimeout(fadeTimer);audio.onended=null;audio.onerror=null;audio.pause();try{audio.currentTime=0;}catch(e){}mv.classList.remove('show','fadeBlack');img.removeAttribute('src');openingMvActive=false;prologueReady=false;clearIntroTimers();overlay.classList.remove('show');story.className='';story.textContent='';story.style.display='';document.getElementById('stage').classList.remove('titleFade');back.classList.remove('show');skipIntro.classList.remove('show');menuTransitionBusy=false;activeBgmTrack=titleBgm;if(bgmOn){titleBgm.volume=.65;titleBgm.play().catch(()=>{});}document.querySelectorAll('.menuBtn').forEach(b=>{b.classList.remove('selected','menuFlash');b.disabled=false;});};
  // タップ時に許可を得た音声をMV開始位置へ戻す。遅延タイマー内で新規play()しない。
  audio.currentTime=0;
  audio.volume=0;
