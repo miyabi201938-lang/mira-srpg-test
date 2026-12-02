@@ -1263,3 +1263,8 @@ undefined
 - 原画GIF2点は変更・上書きなし。変更は `title-preview.html` のみ。
 - コミット：`686d5294106746ca08238033c5105d85adee2689`。
 - 未確認：ブラウザ／iPhone実機での見た目・再生同期。GitHubコードとGIFバイナリの構造・尺は確認済み。
+
+## 2026-12-02 MVカットごとのループ仕様を明文化
+- 再確認で① `valdia_march_pan_test.gif` はNetscapeループ拡張なし、47フレームを一度だけ再生することを実測。
+- ② `valdia_sword_clash_test_fade.gif` はループ拡張値0（無限ループ）の既存GIF。②はそのアニメーションを8.46秒表示してMVを終了する設計であり、①の「ループさせない」と混同しないようHTMLコメントと①READMEを修正。
+- 映像・GIF本体・BGM制御は変更なし。testブランチのみ。
