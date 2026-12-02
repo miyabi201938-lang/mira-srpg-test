@@ -368,13 +368,22 @@ function startOpeningMv(){
    mv.classList.remove('pageLift');
    void mv.offsetWidth;
    mv.classList.add('pageLift');
+   // 1回目：左兵士の顔を下端からめくって見せる。
    await wait(1300);if(finished)return;
    mv.classList.remove('pageLift');
-   blackCurtain.style.clipPath='inset(100% 0 0 0)';
-   pageEdge.style.opacity='0';
+   // いったん黒幕を全面に戻し、隠れた状態で右兵士へカメラを移動する。
+   blackCurtain.style.clipPath='inset(0)';
+   pageEdge.style.top='100%';pageEdge.style.opacity='0';
    img.style.transition='transform 950ms cubic-bezier(.22,.61,.36,1)';
    requestAnimationFrame(()=>{if(!finished)img.style.transform=cameraTransform(71.3,28.6,zoom);});
    await wait(950);if(finished)return;
+   // 2回目：右兵士の顔も、同じ黒幕が下からめくれて現れる。
+   void mv.offsetWidth;
+   mv.classList.add('pageLift');
+   await wait(1300);if(finished)return;
+   mv.classList.remove('pageLift');
+   blackCurtain.style.clipPath='inset(100% 0 0 0)';
+   pageEdge.style.top='-10%';pageEdge.style.opacity='0';
    await wait(450);if(finished)return;
    // にらみ合いを終え、全景へ戻して攻防に入る。
    img.style.transition='transform 450ms ease-in-out';
