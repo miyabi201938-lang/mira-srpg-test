@@ -20,7 +20,7 @@
   },
   "rows": [
     "FFFFFFFFFFFFFFFFFFFFFW",
-    "FFFFFFFFFFFFFRFRFFFWF",
+    "FFFFFFFFFFFFFFFFRFRFFWF",
     "FFFFFFFFFFFFFFFRRRWWFF",
     "FFFFFFFFFFFFFFFWRRRWFF",
     "FFFFFFFFFFFFFFFRWRWWFF",
@@ -28,8 +28,8 @@
     "FFFCCCCCCCFFRWWWWFFFFF",
     "FFFCCCCCCCFFWRWWFFFFFF",
     "FFFCCCCCCCFFRFRFFFFFFF",
-    "FFFFFFFFCCCBWWFFFFFFFF",
-    "FFFFFFFFFFFBWFFFFFFFFF",
+    "FFFFFFFCCCBWWFFFFFFFFF",
+    "FFFFFFFFFFBWFFFFFFFFFF",
     "FFFFFFFRWWFFFFWFFFFFFF",
     "FFFFWFFWRRWFFFFFWWFFFF",
     "FFFFFFFRRRFFFFFFFFWFFF",
@@ -42,5 +42,8 @@
     "camp": "C is a clearing zone, not automatic passability; camp objects use separate footprints.",
     "forest": "Split F into normal forest and deep forest after density review.",
     "gameplay": "Terrain effects are stored separately from visual labels."
-  }
+  },
+  "notes": [
+    "2026-12-02 center-marker transcription synchronized from the 352-record CSV extraction; still a visual draft, not gameplay-final. Full-hex and river/bridge connectivity review remains pending."
+  ]
 }
