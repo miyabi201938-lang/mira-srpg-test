@@ -281,7 +281,7 @@ function openPrologueLine(){
  overlay.classList.add('show');back.classList.add('show');next.classList.remove('show');skipIntro.classList.add('show');clearIntroTimers();
  prologueReady=false;
  story.className='prologueLine';story.style.display='block';story.style.visibility='visible';story.style.opacity='1';story.style.transition='none';story.style.animation='none';story.textContent='';requestAnimationFrame(()=>{story.style.transition='';story.style.animation='';});
- const line='誇りと信念の鎮魂歌として、ここに記す。';
+ const line='誇りと信念に生きた者達への、鎮魂のために。';
  let i=0;
  function typeLine(){if(i<line.length){const ch=line[i++];const span=document.createElement('span');span.textContent=ch;span.style.setProperty('--char-index',i-1);story.appendChild(span);if(ch==='、'){introTimers.push(setTimeout(typeLine,1200));}else if(ch==='。'||ch==='！'||ch==='？'){introTimers.push(setTimeout(typeLine,1040));}else{introTimers.push(setTimeout(typeLine,440));}}else{next.classList.remove('show');const fadeRemaining=Math.max(0,2000+(line.length-1)*330-1040);introTimers.push(setTimeout(()=>{stopProloguePencil(true);prologueReady=true;next.classList.remove('show');},fadeRemaining));}}
  // 序文の文字出現を開始音から0.3秒遅らせる
