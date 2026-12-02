@@ -1285,3 +1285,34 @@ undefined
 - 設定変更コミット：`228234d1e4caab8c9101f19cf56360bf416258ff`。変更後のworkflowをGitHubから再取得し、`test` を対象にしていることを確認。
 - GitHub Actionsで `Deploy to GitHub Pages` が test ブランチのpushにより起動したことを確認（run ID `46787306268`）。公開完了・最終URLの応答確認は別途Actions完了後に確認する。
 - 次回：Actionsの完了状態を確認し、`https://miyabi201938-lang.github.io/mira-srpg-test/title-preview.html` で序文・鉛筆SE・MVをユーザーが再生確認する。ブラウザ／実機再生は未確認。
+
+
+---
+
+# 2026-12-02 オープニングMV②「剣の攻防」終端付きシーケンス作業
+
+## ユーザー確認済みの演出順
+- 既存原画4枚を実際にGitHubのtestブランチから取得・目視確認。
+- 順序：01→02→03を2回繰り返し、その後01→02→03→04で終了（全体順：01,02,03,01,02,03,01,02,03,04）。
+- 各カット600ms保持、切替フェード100msは従来の採用基準を引き継ぐ。
+- 最終04は500ms保持後にフェードアウト。
+- 原画4枚と既存ループGIFは変更・置換しない。新規GIF名：`opening-mv/02_sword_clash/valdia_sword_clash_sequence_test.gif`。
+- 左右兵士の個別ズーム演出は今回の承認範囲に含めない。
+
+## 実施したこと
+- `tools/build_sword_clash_sequence.py` を追加。原画PNGから指定順・保持時間・100msフェードでGIFを生成する処理を記述。
+- `.github/workflows/build-sword-clash-sequence.yml` を追加。testブランチ上の関連ファイル変更を契機に生成し、出力GIFを同じtestブランチへコミットする構成。
+- `opening-mv/02_sword_clash/README.md` と `SCENE_PROGRESS.md` にユーザー確認済みの順序と未完了状態を追記。
+
+## 未完了・未確認
+- GitHub Actionsの実行結果を取得できていない。出力GIFはtestブランチ上でまだ確認できていない。
+- GIF生成後の実ファイル再取得・再生確認は未実施。
+- `title-preview.html` への接続・表示時間調整は未実施。現状の②は従来のループGIFを表示するコードのまま。
+- 実機ブラウザでの確認も未実施。
+
+## 次回の開始手順
+1. testブランチのActions実行状況と `valdia_sword_clash_sequence_test.gif` の有無を確認。
+2. GIFが生成されていなければ、workflow実行原因を調査してから再生成。原画は変更しない。
+3. 生成後、GitHubからGIFを再取得し、順序・停止・最終500ms保持・フェードを確認。
+4. 確認後に `title-preview.html` の②表示を新GIFへ切り替え、表示時間をGIF実尺に合わせる。
+5. title-previewを再取得してコード検証し、テストURLで実機再生を確認する。
