@@ -272,6 +272,7 @@ function fadeOutPrologueAndOpenStory(){
  // 音量0で先に再生を開始し、MV開始時に先頭へ戻して自然にフェードインする。
  const openingAudio=document.getElementById('openingMvAudio');
  openingMvAudioPrimed=false;
+ if(openingAudio)activeBgmTrack=openingAudio;
  if(openingAudio){
   openingAudio.pause();
   try{openingAudio.currentTime=0;}catch(e){}
