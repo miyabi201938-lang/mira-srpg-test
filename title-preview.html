@@ -72,7 +72,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090b;col
 /* Opening MV test overlay */
 #openingMv{position:absolute;inset:0;z-index:10;display:none;background:#000;overflow:hidden;align-items:center;justify-content:center}
 #openingMv.show{display:flex}
-#openingMv img{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;filter:sepia(.72) saturate(.7) contrast(1.06);}
+#openingMv img{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;object-position:center;transform-origin:0 0;opacity:0;transition:opacity 100ms linear;filter:sepia(.72) saturate(.7) contrast(1.06);}
 #openingMv.fadeBlack{animation:openingMvBlack 900ms ease forwards}
 @keyframes openingMvBlack{to{opacity:0}}
 
@@ -105,7 +105,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090b;col
 <div id="toast">タイトル画面操作テスト（画像素材はGitHubマスターを使用）</div>
 </div>
 
-<div id="openingMv" aria-hidden="true"><img id="openingMvImage" alt="" src=""></div>
+<div id="openingMv" aria-hidden="true"><img id="openingMvImage" alt="" src=""><img id="openingMvImageNext" alt="" src=""></div>
 <audio id="openingMvAudio" preload="auto" src="https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-test/test/music/%E9%89%84%E3%81%A8%E7%81%B0%20-%20Chant%20Take%202.mp3"></audio>
 <script>
 let audioCtx;
@@ -313,48 +313,105 @@ function fadeOutPrologueAndOpenStory(){
 }
 function startOpeningMv(){
  if(openingMvActive)return; openingMvActive=true; back.classList.add('show');skipIntro.classList.add('show');next.classList.remove('show');
- const mv=document.getElementById('openingMv'),img=document.getElementById('openingMvImage'),audio=document.getElementById('openingMvAudio');
+ const mv=document.getElementById('openingMv'),img=document.getElementById('openingMvImage'),imgNext=document.getElementById('openingMvImageNext'),audio=document.getElementById('openingMvAudio');
  activeBgmTrack=audio;
- if(!mv||!img||!audio){console.error('[Opening MV] 必須要素が見つかりません', {mv:!!mv,img:!!img,audio:!!audio});return;}
- const cuts=[
-  "https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-test/test/opening-mv/01_marching/valdia_march_pan_test.gif",
-  "https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-test/test/opening-mv/02_sword_clash/valdia_sword_clash_test_fade.gif"
- ];
- let cutIndex=0,cutTimer=null,mvTimer=null,fadeTimer=null,finished=false;
+ if(!mv||!img||!imgNext||!audio){console.error('[Opening MV] 必須要素が見つかりません',{mv:!!mv,img:!!img,imgNext:!!imgNext,audio:!!audio});return;}
+ const marchingUrl="https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-test/test/opening-mv/01_marching/valdia_march_pan_test.gif";
+ const footHoldUrl="https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-test/test/opening-mv/01_marching/valdia_march_foot_hold.gif";
+ const frameUrls=[1,2,3,4].map(n=>"https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-test/test/opening-mv/02_sword_clash/valdia_sword_clash_frame_"+String(n).padStart(2,'0')+".png");
+ let cutTimer=null,mvTimer=null,fadeTimer=null,finished=false;
+ let currentImage=img;
  const finish=()=>{
   if(finished)return;finished=true;openingMvFinish=null;openingMvAbort=null;
   if(cutTimer)clearTimeout(cutTimer);if(mvTimer)clearTimeout(mvTimer);if(fadeTimer)clearTimeout(fadeTimer);
   audio.onended=null;audio.onerror=null;audio.pause();try{audio.currentTime=0;}catch(e){}
   mv.classList.add('fadeBlack');
-  setTimeout(()=>{mv.classList.remove('show','fadeBlack');img.removeAttribute('src');story.textContent='';story.style.display='';overlay.classList.add('show');openingMvActive=false;back.classList.add('show');openWorldStory();},900);
+  setTimeout(()=>{mv.classList.remove('show','fadeBlack');img.removeAttribute('src');imgNext.removeAttribute('src');img.style.opacity='0';imgNext.style.opacity='0';story.textContent='';story.style.display='';overlay.classList.add('show');openingMvActive=false;back.classList.add('show');openWorldStory();},900);
  };
- // ①足元ズームを0.5秒静止→進軍GIFを一度だけ再生。
- // 元GIFは47フレーム・8.64秒、最終フレームは3秒保持。
- // 最終フレーム開始（5.64秒）から0.5秒後に0.9秒フェードし、②へ。
- // 画像の読み込み完了後に各タイマーを開始し、通信遅延で演出が先走らないようにする。
- // ②は読み込み完了から8.46秒表示。①はループ拡張なしで一度だけ再生し、②は既存GIFのループアニメを表示時間内だけ再生する。
+ const loadCut=(src,onReady)=>{
+  img.onload=()=>{img.onload=null;if(!finished)onReady();};
+  img.onerror=()=>{img.onload=null;console.error('[Opening MV] 画像読み込み失敗:',src);if(!finished)finish();};
+  img.src=src;
+ };
+ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ const preload=url=>new Promise((resolve,reject)=>{
+  const image=new Image();
+  image.onload=()=>resolve(url);
+  image.onerror=()=>reject(new Error('画像読み込み失敗: '+url));
+  image.src=url;
+ });
+ const loadInto=(target,src)=>new Promise((resolve,reject)=>{
+  target.onload=()=>{target.onload=null;target.onerror=null;resolve();};
+  target.onerror=()=>{target.onload=null;target.onerror=null;reject(new Error('画像読み込み失敗: '+src));};
+  target.src=src;
+  if(target.complete&&target.naturalWidth>0){target.onload=null;target.onerror=null;resolve();}
+ });
+ const cameraTransform=(xPercent,yPercent,scale)=>`translate(${50-xPercent*scale}%,${50-yPercent*scale}%) scale(${scale})`;
+ const playSwordClashIntro=async()=>{
+  try{
+   await Promise.all(frameUrls.map(preload));
+   if(finished)return;
+   img.style.transition='none';img.style.transform='none';img.style.opacity='1';
+   imgNext.style.transition='none';imgNext.style.transform='none';imgNext.style.opacity='0';
+   currentImage=img;
+   // 原画01の全景から左兵士の顔へ寄り、間を置いて右兵士へ視線を移す。
+   await wait(250);if(finished)return;
+   const zoom=2.9;
+   img.style.transition='transform 1100ms cubic-bezier(.22,.61,.36,1)';
+   requestAnimationFrame(()=>{if(!finished)img.style.transform=cameraTransform(33.8,26.0,zoom);});
+   await wait(1100);if(finished)return;
+   await wait(450);if(finished)return;
+   img.style.transition='transform 950ms cubic-bezier(.22,.61,.36,1)';
+   requestAnimationFrame(()=>{if(!finished)img.style.transform=cameraTransform(71.3,28.6,zoom);});
+   await wait(950);if(finished)return;
+   await wait(450);if(finished)return;
+   // にらみ合いを終え、全景へ戻して攻防に入る。
+   img.style.transition='transform 450ms ease-in-out';
+   requestAnimationFrame(()=>{if(!finished)img.style.transform='none';});
+   await wait(450);if(finished)return;
+
+   // 原画4枚を01→02→03、01→02→03、01→02→03→04で再生。
+   // 各カット600ms、切替100ms。最後の04だけ500ms保持して終了。
+   const order=[1,2,3,1,2,3,1,2,3,4];
+   for(let i=0;i<order.length;i++){
+    if(i>0){
+     const outgoing=currentImage;
+     const incoming=outgoing===img?imgNext:img;
+     incoming.style.transition='none';incoming.style.transform='none';incoming.style.opacity='0';
+     await loadInto(incoming,frameUrls[order[i]-1]);
+     if(finished)return;
+     incoming.style.transition='opacity 100ms linear';
+     outgoing.style.transition='opacity 100ms linear';
+     requestAnimationFrame(()=>{if(!finished){incoming.style.opacity='1';outgoing.style.opacity='0';}});
+     await wait(100);if(finished)return;
+     outgoing.removeAttribute('src');outgoing.style.transition='none';outgoing.style.transform='none';
+     currentImage=incoming;
+    }
+    await wait(i===order.length-1?500:600);
+    if(finished)return;
+   }
+   finish();
+  }catch(error){console.error('[Opening MV] 剣の攻防シーン準備失敗:',error);if(!finished)finish();}
+ };
  audio.onended=()=>{console.info('[Opening MV] 音源終了。映像は設定尺終了まで継続。');};
  audio.onerror=()=>console.warn('[Opening MV] 音源読み込み失敗。映像のみ続行。');
  story.textContent='';story.style.display='none';overlay.classList.add('show');
+ img.style.transition='none';img.style.transform='none';img.style.opacity='1';
+ imgNext.style.transition='none';imgNext.style.transform='none';imgNext.style.opacity='0';
  mv.classList.remove('fadeBlack');mv.classList.add('show');
- const loadCut=(src,onReady)=>{
-  img.onload=()=>{img.onload=null;if(!finished)onReady();};
-  img.onerror=()=>{img.onload=null;console.error('[Opening MV] GIF読み込み失敗:',src);if(!finished)finish();};
-  img.src=src;
- };
- loadCut("https://raw.githubusercontent.com/miyabi201938-lang/mira-srpg-test/test/opening-mv/01_marching/valdia_march_foot_hold.gif",()=>{
+ // ①足元を500ms静止→進軍GIFを一度だけ再生。最終部で0.9秒フェードして②へ。
+ loadCut(footHoldUrl,()=>{
   cutTimer=setTimeout(()=>{
-   loadCut(cuts[0],()=>{
+   loadCut(marchingUrl,()=>{
     cutTimer=setTimeout(()=>{
      if(finished)return;
      mv.classList.add('fadeBlack');
      fadeTimer=setTimeout(()=>{
       if(finished)return;
-      // ②の画像を読み込み終えるまで黒画面を維持し、①が一瞬再表示されるのを防ぐ。
-      cutIndex=1;
-      loadCut(cuts[cutIndex],()=>{
+      // 黒画面を維持したまま②の原画01を読み込み、完了後ににらみ合いを開始。
+      loadCut(frameUrls[0],()=>{
        mv.classList.remove('fadeBlack');
-       mvTimer=setTimeout(finish,8460);
+       playSwordClashIntro();
       });
      },900);
     },6140);
@@ -362,15 +419,11 @@ function startOpeningMv(){
   },500);
  });
  openingMvFinish=finish;
- openingMvAbort=()=>{if(finished)return;finished=true;openingMvFinish=null;openingMvAbort=null;if(cutTimer)clearTimeout(cutTimer);if(mvTimer)clearTimeout(mvTimer);if(fadeTimer)clearTimeout(fadeTimer);audio.onended=null;audio.onerror=null;audio.pause();try{audio.currentTime=0;}catch(e){}mv.classList.remove('show','fadeBlack');img.removeAttribute('src');openingMvActive=false;prologueReady=false;clearIntroTimers();overlay.classList.remove('show');story.className='';story.textContent='';story.style.display='';document.getElementById('stage').classList.remove('titleFade');back.classList.remove('show');skipIntro.classList.remove('show');menuTransitionBusy=false;activeBgmTrack=titleBgm;if(bgmOn){titleBgm.volume=.65;titleBgm.play().catch(()=>{});}document.querySelectorAll('.menuBtn').forEach(b=>{b.classList.remove('selected','menuFlash');b.disabled=false;});};
- // タップ時に許可を得た音声をMV開始位置へ戻す。遅延タイマー内で新規play()しない。
- audio.currentTime=0;
- audio.volume=0;
+ openingMvAbort=()=>{if(finished)return;finished=true;openingMvFinish=null;openingMvAbort=null;if(cutTimer)clearTimeout(cutTimer);if(mvTimer)clearTimeout(mvTimer);if(fadeTimer)clearTimeout(fadeTimer);audio.onended=null;audio.onerror=null;audio.pause();try{audio.currentTime=0;}catch(e){}mv.classList.remove('show','fadeBlack');img.removeAttribute('src');imgNext.removeAttribute('src');img.style.opacity='0';imgNext.style.opacity='0';openingMvActive=false;prologueReady=false;clearIntroTimers();overlay.classList.remove('show');story.className='';story.textContent='';story.style.display='';document.getElementById('stage').classList.remove('titleFade');back.classList.remove('show');skipIntro.classList.remove('show');menuTransitionBusy=false;activeBgmTrack=titleBgm;if(bgmOn){titleBgm.volume=.65;titleBgm.play().catch(()=>{});}document.querySelectorAll('.menuBtn').forEach(b=>{b.classList.remove('selected','menuFlash');b.disabled=false;});};
+ // 序文タップ時に許可を得た音声をMV開始位置へ戻す。遅延タイマー内で新規play()しない。
+ audio.currentTime=0;audio.volume=0;
  if(bgmOn){
-  if(audio.paused){
-   // 事前再生が失敗した場合の保険。通常はタップ時から再生中。
-   audio.play().catch(err=>console.warn('[Opening MV] 音声再生失敗。映像のみ続行:',err));
-  }
+  if(audio.paused)audio.play().catch(err=>console.warn('[Opening MV] 音声再生失敗。映像のみ続行:',err));
   const fadeStarted=performance.now();
   const fadeOpeningAudio=now=>{
    if(finished||!bgmOn)return;
@@ -380,7 +433,6 @@ function startOpeningMv(){
   };
   requestAnimationFrame(fadeOpeningAudio);
  }else{audio.pause();try{audio.currentTime=0;}catch(e){}}
-
 }
 function openWorldStory(){
  worldStoryActive=true;
