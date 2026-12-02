@@ -24,3 +24,11 @@
 - `tools/build_sword_clash_sequence.py` と `.github/workflows/build-sword-clash-sequence.yml` をtestブランチに追加。
 - **未完了：** Actions実行状況を取得できず、出力GIFはまだGitHub上で確認できていない。GIF生成・再生確認・title-preview接続は未実施。
 - 個別ズーム演出は未承認・未実装。
+
+
+## 2026-12-02 追加演出：顔のズーム・にらみ合い（ユーザー承認済み）
+- 原画01の左兵士の顔へカメラズームし、続いて右兵士の顔へズーム。静かなにらみ合いの後、全景へ戻して攻防を開始する。
+- 顔のズームは原画01の切り出し・拡大のみ。原画の描き換え・上書きなし。
+- 攻防の順番は01→02→03を2回、その後01→02→03→04。04は決着専用で最後に一度だけ表示し、500ms保持。
+- 生成物：`valdia_sword_clash_intro_sequence_test.gif`（顔ズーム＋攻防の通し版）。別途 `valdia_sword_clash_sequence_test.gif`（攻防のみ）も維持。
+- 実装スクリプトを更新。GitHub Actionsでの生成・生成物の再取得・目視確認・title-preview接続はこれから。
