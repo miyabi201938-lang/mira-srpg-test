@@ -1342,3 +1342,13 @@ undefined
 - インラインJavaScriptの構文チェックは成功。
 - 対象コミット：`1c4ed13c23666db143b6633c26f049751df8c430`。再取得したtitle-preview blob SHA：`f0995544226c5f42847ad1b6385dd88ba574c2b0`。
 - **未確認：** GitHub Pagesへの最新反映、PC／スマホの実ブラウザ再生、ズーム位置の見た目、画像ロード遅延時の動作。テストURLでユーザー確認が必要。
+
+
+## 2026-12-02 序文後MV全体のズーム／切り取り修正
+- ユーザー報告：「序文の後からのすべて」のMV映像が全体的に拡大表示される。
+- 原因：`title-preview.html` の `#openingMv` が画面全体（`inset:0`）を占有し、画像を `object-fit:cover` で表示していたため、画面比率が16:9と異なる端末で映像が拡大・トリミングされていた。
+- 修正：MV枠をタイトル画面 `#stage` と同じ16:9比率・中央配置（`width:min(100vw,177.7778dvh)` / `height:min(56.25vw,100dvh)`）へ変更。映像は `object-fit:contain` とし、全体を欠けずに表示。余白は黒背景。
+- 顔の左右ズーム、画像切替、MV再生タイマー、BGM／SE、各素材は変更なし。
+- 対象：`mira-srpg-test` の `test` ブランチ、`title-preview.html` のみ。公開版は変更していない。
+- コミット：`6c489ea1a413226a4abc113f0f092c23a33fa935`。GitHubから再取得し、CSS反映とJavaScript構文チェック成功を確認。更新blob SHA：`de67bb9328db3cebd5c1f7244304d18f1344917e`。
+- 未確認：GitHub Pages反映後のPC／スマホ実ブラウザ表示。テストURLを再読み込みしてMV全体の収まりを確認する。
