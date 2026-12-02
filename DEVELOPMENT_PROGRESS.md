@@ -1276,3 +1276,12 @@ undefined
 - 変更対象：`title-preview.html` のみ。GIF原画・①②の素材・再生時間・BGM制御は変更なし。
 - コミット：`4768f787df6c7571d598febfafe1910cb4802d68`。GitHubから修正箇所を再取得して反映確認済み。
 - 未確認：ブラウザ／iPhone実機での見た目・実際のネットワーク遅延時の再生確認。次回はテスト確認URLで①→②の切替を実機確認する。
+
+
+## 2026-12-02 GitHub Pagesをtestブランチから自動公開する設定へ変更
+- ユーザー承認のもと、テスト用リポジトリ `mira-srpg-test` のみで公開ワークフローを変更。本番リポジトリ `mira-srpg-public` は変更していない。
+- 原因：`.github/workflows/deploy.yml` の push 対象が `main` のみで、`test` の更新が独自デプロイworkflowを起動しなかった。
+- 修正：`.github/workflows/deploy.yml` の push.branches を `main` から `test` に変更。ゲーム本体・MV・音声・画像素材は変更なし。
+- 設定変更コミット：`228234d1e4caab8c9101f19cf56360bf416258ff`。変更後のworkflowをGitHubから再取得し、`test` を対象にしていることを確認。
+- GitHub Actionsで `Deploy to GitHub Pages` が test ブランチのpushにより起動したことを確認（run ID `46787306268`）。公開完了・最終URLの応答確認は別途Actions完了後に確認する。
+- 次回：Actionsの完了状態を確認し、`https://miyabi201938-lang.github.io/mira-srpg-test/title-preview.html` で序文・鉛筆SE・MVをユーザーが再生確認する。ブラウザ／実機再生は未確認。
