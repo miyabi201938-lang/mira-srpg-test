@@ -350,9 +350,12 @@ function startOpeningMv(){
      mv.classList.add('fadeBlack');
      fadeTimer=setTimeout(()=>{
       if(finished)return;
-      mv.classList.remove('fadeBlack');
+      // ②の画像を読み込み終えるまで黒画面を維持し、①が一瞬再表示されるのを防ぐ。
       cutIndex=1;
-      loadCut(cuts[cutIndex],()=>{mvTimer=setTimeout(finish,8460);});
+      loadCut(cuts[cutIndex],()=>{
+       mv.classList.remove('fadeBlack');
+       mvTimer=setTimeout(finish,8460);
+      });
      },900);
     },6140);
    });
