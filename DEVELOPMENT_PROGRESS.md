@@ -1407,3 +1407,10 @@ undefined
 - 修正：キャッシュ済み画像の `onload` 呼び出しを `queueMicrotask()` で非同期化し、`startMvAudio` の初期化完了後にコールバックが実行されるようにした。
 - 変更対象は `title-preview.html` のみ。素材・演出尺は変更なし。testブランチへコミット。
 - 実機での再生成功は未確認。再テスト待ち。
+
+
+## 2026-12-02 MV BGM ON/OFF切替時のミュート解除修正
+- 実機症状：MVは進行するが、BGM設定がONでも音が出ず、OFF→ONに切り替えると再生される。
+- 原因候補：MV開始時にBGM OFFなら `openingMvAudio.muted=true` が設定される。その後BGMをONにしても、共通トグル処理が `play()` のみで `muted=false` に戻していなかった。
+- 修正：BGM ON時、対象トラックがMV音源なら `muted=false` を設定してから再生。BGM OFF時はMV音源を停止し `muted=true` にする。
+- `title-preview.html` のみ変更。素材・映像タイミングは変更なし。testブランチに保存。実機再確認待ち。
